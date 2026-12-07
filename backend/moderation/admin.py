@@ -1,3 +1,15 @@
 from django.contrib import admin
+from .models import EntreeAudit, Signalement
 
-# Register your models here.
+
+@admin.register(Signalement)
+class SignalementAdmin(admin.ModelAdmin):
+    list_display = ('publication', 'emetteur', 'motif', 'statut', 'signale_le', 'traite_par')
+    list_filter = ('motif', 'statut')
+    search_fields = ('commentaire',)
+
+
+@admin.register(EntreeAudit)
+class EntreeAuditAdmin(admin.ModelAdmin):
+    list_display = ('acteur', 'action', 'cible_type', 'cible_id', 'date_action', 'adresse_ip')
+    list_filter = ('action',)

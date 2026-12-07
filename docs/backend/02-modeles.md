@@ -141,10 +141,17 @@ class Utilisateur(AbstractUser):
         ACTIF = 'actif', 'Actif'
         SUSPENDU = 'suspendu', 'Suspendu'
 
+    class Genre(models.TextChoices):
+        FEMME = 'femme', 'Femme'
+        HOMME = 'homme', 'Homme'
+        AUTRE = 'autre', 'Autre'
+        NON_RENSEIGNE = 'non_renseigne', 'Je ne souhaite pas répondre'
+
     username = None
     email = models.EmailField('adresse universitaire', unique=True)
     email_verifie_le = models.DateTimeField(null=True, blank=True)
     pseudo = models.CharField(max_length=40, blank=True)
+    genre = models.CharField(max_length=20, choices=Genre.choices, blank=True)
     role_global = models.CharField(max_length=10, choices=Role.choices, default=Role.ETUDIANT)
     statut = models.CharField(max_length=10, choices=Statut.choices, default=Statut.EN_ATTENTE)
     suspendu_jusqu_au = models.DateTimeField(null=True, blank=True)

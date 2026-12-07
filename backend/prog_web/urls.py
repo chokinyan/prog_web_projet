@@ -30,5 +30,6 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("", include("comptes.urls")),
     path("", include("forum.urls")),
+    path('api/', include('moderation.urls')),
     path("moderation/", include("moderation.urls")),
 ]
