@@ -1,230 +1,526 @@
 <!doctype html>
 <html lang="fr">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Utilisateurs · Admin · Agora</title>
-    <link rel="stylesheet" href="assets/css/style.css" />
-    <script src="assets/js/script.js" defer></script>
-  </head>
-  <body>
-    <a class="evitement" href="#contenu">Aller au contenu</a>
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Utilisateurs · Admin · Agora</title>
+		<link rel="stylesheet" href="assets/css/style.css" />
+		<script src="assets/js/script.js" defer></script>
+	</head>
+	<body>
+		<a class="evitement" href="#contenu">Aller au contenu</a>
 
-    <div class="app">
-      <!-- ===== Marge « admin » : mêmes composants que la marge étudiant ===== -->
-      <nav class="marge" id="menu" popover aria-label="Navigation de l'administration">
-        <button class="marge__fermer" type="button" popovertarget="menu" popovertargetaction="hide" aria-label="Fermer le menu">
-          <svg class="icon icon--22" aria-hidden="true"><use href="assets/css/icons.svg#x"></use></svg>
-        </button>
-        <a class="marge__logo" href="admin-tableau-de-bord.html">
-          <span class="marge__nom">Agora</span>
-          <span class="marge__sous-titre">salle des profs ✎</span>
-        </a>
+		<div class="app">
+			<!-- ===== Marge « admin » : mêmes composants que la marge étudiant ===== -->
+			<nav
+				class="marge"
+				id="menu"
+				popover
+				aria-label="Navigation de l'administration">
+				<button
+					class="marge__fermer"
+					type="button"
+					popovertarget="menu"
+					popovertargetaction="hide"
+					aria-label="Fermer le menu">
+					<svg class="icon icon--22" aria-hidden="true">
+						<use href="assets/css/icons.svg#x"></use>
+					</svg>
+				</button>
+				<a class="marge__logo" href="admin-tableau-de-bord.html">
+					<span class="marge__nom">Agora</span>
+					<span class="marge__sous-titre">salle des profs ✎</span>
+				</a>
 
-        <a class="nav-item" href="admin-tableau-de-bord.html">
-          <svg class="icon" aria-hidden="true"><use href="assets/css/icons.svg#chart"></use></svg>
-          <span class="nav-item__label">Tableau de bord</span>
-        </a>
-        <a class="nav-item" href="admin-utilisateurs.html" aria-current="page">
-          <svg class="icon" aria-hidden="true"><use href="assets/css/icons.svg#users"></use></svg>
-          <span class="nav-item__label">Utilisateurs</span>
-        </a>
-        <a class="nav-item" href="#">
-          <svg class="icon" aria-hidden="true"><use href="assets/css/icons.svg#mail"></use></svg>
-          <span class="nav-item__label">Invitations</span>
-          <span class="nav-item__compteur">4</span>
-        </a>
-        <a class="nav-item" href="#">
-          <svg class="icon" aria-hidden="true"><use href="assets/css/icons.svg#layers"></use></svg>
-          <span class="nav-item__label">Espaces</span>
-        </a>
+				<a class="nav-item" href="admin-tableau-de-bord.html">
+					<svg class="icon" aria-hidden="true">
+						<use href="assets/css/icons.svg#chart"></use>
+					</svg>
+					<span class="nav-item__label">Tableau de bord</span>
+				</a>
+				<a
+					class="nav-item"
+					href="admin-utilisateurs.html"
+					aria-current="page">
+					<svg class="icon" aria-hidden="true">
+						<use href="assets/css/icons.svg#users"></use>
+					</svg>
+					<span class="nav-item__label">Utilisateurs</span>
+				</a>
+				<a class="nav-item" href="#">
+					<svg class="icon" aria-hidden="true">
+						<use href="assets/css/icons.svg#mail"></use>
+					</svg>
+					<span class="nav-item__label">Invitations</span>
+					<span class="nav-item__compteur">4</span>
+				</a>
+				<a class="nav-item" href="#">
+					<svg class="icon" aria-hidden="true">
+						<use href="assets/css/icons.svg#layers"></use>
+					</svg>
+					<span class="nav-item__label">Espaces</span>
+				</a>
 
-        <p class="marge__rubrique">Modération</p>
-        <a class="nav-item" href="admin-signalements.html">
-          <svg class="icon" aria-hidden="true"><use href="assets/css/icons.svg#flag"></use></svg>
-          <span class="nav-item__label">Signalements</span>
-          <span class="nav-item__compteur">5</span>
-        </a>
-        <a class="nav-item" href="#">
-          <svg class="icon" aria-hidden="true"><use href="assets/css/icons.svg#shield"></use></svg>
-          <span class="nav-item__label">Journal d'audit</span>
-        </a>
+				<p class="marge__rubrique">Modération</p>
+				<a class="nav-item" href="admin-signalements.html">
+					<svg class="icon" aria-hidden="true">
+						<use href="assets/css/icons.svg#flag"></use>
+					</svg>
+					<span class="nav-item__label">Signalements</span>
+					<span class="nav-item__compteur">5</span>
+				</a>
+				<a class="nav-item" href="#">
+					<svg class="icon" aria-hidden="true">
+						<use href="assets/css/icons.svg#shield"></use>
+					</svg>
+					<span class="nav-item__label">Journal d'audit</span>
+				</a>
 
-        <p class="marge__rubrique">Système</p>
-        <a class="nav-item" href="#">
-          <svg class="icon" aria-hidden="true"><use href="assets/css/icons.svg#settings"></use></svg>
-          <span class="nav-item__label">Paramètres</span>
-        </a>
+				<p class="marge__rubrique">Système</p>
+				<a class="nav-item" href="#">
+					<svg class="icon" aria-hidden="true">
+						<use href="assets/css/icons.svg#settings"></use>
+					</svg>
+					<span class="nav-item__label">Paramètres</span>
+				</a>
 
-        <a class="btn btn--lien marge__retour" href="fil.html">
-          <svg aria-hidden="true"><use href="assets/css/icons.svg#arrow-left"></use></svg>
-          Retour au forum
-        </a>
-        <div class="marge__moi">
-          <span class="avatar avatar--m" aria-hidden="true">CH</span>
-          <div>
-            <p class="marge__moi-nom">Chokinyan</p>
-            <p class="marge__moi-role">administrateur</p>
-          </div>
-        </div>
-      </nav>
+				<a class="btn btn--lien marge__retour" href="fil.html">
+					<svg aria-hidden="true">
+						<use href="assets/css/icons.svg#arrow-left"></use>
+					</svg>
+					Retour au forum
+				</a>
+				<div class="marge__moi">
+					<span class="avatar avatar--m" aria-hidden="true">CH</span>
+					<div>
+						<p class="marge__moi-nom">Chokinyan</p>
+						<p class="marge__moi-role">administrateur</p>
+					</div>
+				</div>
+			</nav>
 
-      <div class="app__principal">
-        <!-- ===== Barre du haut, type « Titre » ===== -->
-        <header class="barre-haut">
-          <p class="barre-haut__titre">Utilisateurs <span class="note">412 inscrits</span></p>
-          <div class="barre-haut__actions">
-            <button class="bascule-theme" type="button" data-bascule-theme>☾ nuit</button>
-            <a class="lien-icone" href="#" aria-label="Notifications">
-              <svg class="icon icon--22" aria-hidden="true"><use href="assets/css/icons.svg#bell"></use></svg>
-            </a>
-            <span class="avatar avatar--s" aria-hidden="true">CH</span>
-          </div>
-        </header>
+			<div class="app__principal">
+				<!-- ===== Barre du haut, type « Titre » ===== -->
+				<header class="barre-haut">
+					<p class="barre-haut__titre">
+						Utilisateurs <span class="note">412 inscrits</span>
+					</p>
+					<div class="barre-haut__actions">
+						<button
+							class="bascule-theme"
+							type="button"
+							data-bascule-theme>
+							☾ nuit
+						</button>
+						<a
+							class="lien-icone"
+							href="#"
+							aria-label="Notifications">
+							<svg class="icon icon--22" aria-hidden="true">
+								<use href="assets/css/icons.svg#bell"></use>
+							</svg>
+						</a>
+						<span class="avatar avatar--s" aria-hidden="true"
+							>CH</span
+						>
+					</div>
+				</header>
 
-        <header class="barre-mobile">
-          <button class="barre-mobile__bouton" type="button" popovertarget="menu" aria-label="Ouvrir le menu">
-            <svg class="icon icon--22" aria-hidden="true"><use href="assets/css/icons.svg#menu"></use></svg>
-          </button>
-          <span class="barre-mobile__titre">Utilisateurs</span>
-          <div class="barre-mobile__actions">
-            <button class="bascule-theme" type="button" data-bascule-theme aria-label="Changer de thème">☾</button>
-            <span class="avatar avatar--s" aria-hidden="true">CH</span>
-          </div>
-        </header>
+				<header class="barre-mobile">
+					<button
+						class="barre-mobile__bouton"
+						type="button"
+						popovertarget="menu"
+						aria-label="Ouvrir le menu">
+						<svg class="icon icon--22" aria-hidden="true">
+							<use href="assets/css/icons.svg#menu"></use>
+						</svg>
+					</button>
+					<span class="barre-mobile__titre">Utilisateurs</span>
+					<div class="barre-mobile__actions">
+						<button
+							class="bascule-theme"
+							type="button"
+							data-bascule-theme
+							aria-label="Changer de thème">
+							☾
+						</button>
+						<span class="avatar avatar--s" aria-hidden="true"
+							>CH</span
+						>
+					</div>
+				</header>
 
-        <main class="page page--empilee" id="contenu">
-          <h1 class="sr-only">Utilisateurs</h1>
-          <div class="outils">
-            <div class="champ">
-              <label class="champ__libelle" for="filtre-utilisateurs">Rechercher</label>
-              <input class="champ__saisie" id="filtre-utilisateurs" type="search" placeholder="nom, e-mail, promo…" data-filtre-table="registre-utilisateurs" />
-            </div>
-            <a class="btn btn--crayon" href="#">Exporter (CSV)</a>
-            <a class="btn btn--encre" href="#">
-              <svg aria-hidden="true"><use href="assets/css/icons.svg#plus"></use></svg>
-              Inviter des étudiants
-            </a>
-          </div>
+				<main class="page page--empilee" id="contenu">
+					<h1 class="sr-only">Utilisateurs</h1>
+					<div class="outils">
+						<div class="champ">
+							<label
+								class="champ__libelle"
+								for="filtre-utilisateurs"
+								>Rechercher</label
+							>
+							<input
+								class="champ__saisie"
+								id="filtre-utilisateurs"
+								type="search"
+								placeholder="nom, e-mail, promo…"
+								data-filtre-table="registre-utilisateurs" />
+						</div>
+						<a class="btn btn--crayon" href="#">Exporter (CSV)</a>
+						<a class="btn btn--encre" href="#">
+							<svg aria-hidden="true">
+								<use href="assets/css/icons.svg#plus"></use>
+							</svg>
+							Inviter des étudiants
+						</a>
+					</div>
 
-          <div>
-            <div class="intercalaires" role="tablist" aria-label="Filtrer les utilisateurs" data-onglets-table="registre-utilisateurs">
-              <button class="intercalaire" type="button" role="tab" aria-selected="true" data-statut="">Tous · 412</button>
-              <button class="intercalaire" type="button" role="tab" aria-selected="false" data-statut="attente">En attente · 9</button>
-              <button class="intercalaire" type="button" role="tab" aria-selected="false" data-statut="moderateur">Modérateurs · 3</button>
-              <button class="intercalaire" type="button" role="tab" aria-selected="false" data-statut="suspendu">Suspendus · 2</button>
-            </div>
-            <div class="registre-defile">
-              <table class="registre" id="registre-utilisateurs">
-                <thead>
-                  <tr><th>Utilisateur</th><th>Espace</th><th>Rôle</th><th>Statut</th><th>Dernière activité</th><th><span class="sr-only">Actions</span></th></tr>
-                </thead>
-                <tbody>
-                <tr data-statut="admin actif">
-                  <td>
-                    <div class="personne">
-                      <span class="avatar avatar--s" aria-hidden="true">CH</span>
-                      <div><p class="personne__nom">Chokinyan</p><p class="personne__email">chokinyan@uha.fr</p></div>
-                    </div>
-                  </td>
-                  <td>ENSISA · 1A IR</td>
-                  <td><span class="surligneur surligneur--jaune">Admin</span></td>
-                  <td><span class="tampon tampon--vert">Actif</span></td>
-                  <td class="registre__meta">en ligne</td>
-                  <td><a class="btn btn--lien" href="#">Gérer</a></td>
-                </tr>
-                <tr data-statut="actif">
-                  <td>
-                    <div class="personne">
-                      <span class="avatar avatar--s" aria-hidden="true">LM</span>
-                      <div><p class="personne__nom">Lucas Martin</p><p class="personne__email">lucas.martin@uha.fr</p></div>
-                    </div>
-                  </td>
-                  <td>ENSISA · 1A IR</td>
-                  <td><span class="surligneur surligneur--papier">Étudiant</span></td>
-                  <td><span class="tampon tampon--vert">Actif</span></td>
-                  <td class="registre__meta">il y a 3 h</td>
-                  <td><a class="btn btn--lien" href="#">Gérer</a></td>
-                </tr>
-                <tr data-statut="actif">
-                  <td>
-                    <div class="personne">
-                      <span class="avatar avatar--s" aria-hidden="true">ER</span>
-                      <div><p class="personne__nom">Emma Roux</p><p class="personne__email">emma.roux@uha.fr</p></div>
-                    </div>
-                  </td>
-                  <td>ENSISA · 1A IR</td>
-                  <td><span class="surligneur surligneur--papier">Étudiant</span></td>
-                  <td><span class="tampon tampon--vert">Actif</span></td>
-                  <td class="registre__meta">il y a 20 min</td>
-                  <td><a class="btn btn--lien" href="#">Gérer</a></td>
-                </tr>
-                <tr data-statut="moderateur actif">
-                  <td>
-                    <div class="personne">
-                      <span class="avatar avatar--s" aria-hidden="true">SB</span>
-                      <div><p class="personne__nom">Sarah Bernard</p><p class="personne__email">sarah.bernard@uha.fr</p></div>
-                    </div>
-                  </td>
-                  <td>ENSISA · 2A IR</td>
-                  <td><span class="surligneur surligneur--bleu">Modératrice</span></td>
-                  <td><span class="tampon tampon--vert">Actif</span></td>
-                  <td class="registre__meta">il y a 1 j</td>
-                  <td><a class="btn btn--lien" href="#">Gérer</a></td>
-                </tr>
-                <tr data-statut="attente">
-                  <td>
-                    <div class="personne">
-                      <span class="avatar avatar--s" aria-hidden="true">HT</span>
-                      <div><p class="personne__nom">Hugo Thomas</p><p class="personne__email">hugo.thomas@uha.fr</p></div>
-                    </div>
-                  </td>
-                  <td>ENSISA · 1A IR</td>
-                  <td><span class="surligneur surligneur--papier">Étudiant</span></td>
-                  <td><span class="tampon tampon--bleu">En attente</span></td>
-                  <td class="registre__meta">—</td>
-                  <td><a class="btn btn--lien" href="#">Gérer</a></td>
-                </tr>
-                <tr data-statut="suspendu">
-                  <td>
-                    <div class="personne">
-                      <span class="avatar avatar--s" aria-hidden="true">IP</span>
-                      <div><p class="personne__nom">Inès Petit</p><p class="personne__email">ines.petit@uha.fr</p></div>
-                    </div>
-                  </td>
-                  <td>ENSISA · 1A IR</td>
-                  <td><span class="surligneur surligneur--papier">Étudiant</span></td>
-                  <td><span class="tampon tampon--rouge">Suspendue</span></td>
-                  <td class="registre__meta">il y a 6 j</td>
-                  <td><a class="btn btn--lien" href="#">Gérer</a></td>
-                </tr>
-                <tr data-statut="actif">
-                  <td>
-                    <div class="personne">
-                      <span class="avatar avatar--s" aria-hidden="true">MK</span>
-                      <div><p class="personne__nom">Maxime Kern</p><p class="personne__email">maxime.kern@uha.fr</p></div>
-                    </div>
-                  </td>
-                  <td>ENSISA · 2A IR</td>
-                  <td><span class="surligneur surligneur--papier">Étudiant</span></td>
-                  <td><span class="tampon tampon--vert">Actif</span></td>
-                  <td class="registre__meta">il y a 2 j</td>
-                  <td><a class="btn btn--lien" href="#">Gérer</a></td>
-                </tr>
-                </tbody>
-              </table>
-            </div>
-            <nav class="pagination" aria-label="Pagination">
-              <p class="pagination__resume">page 1 sur 59 · 7 par page</p>
-              <a class="btn btn--crayon" href="#" aria-disabled="true">
-                <svg aria-hidden="true"><use href="assets/css/icons.svg#arrow-left"></use></svg>
-                Précédent
-              </a>
-              <a class="btn btn--crayon" href="#">Suivant</a>
-            </nav>
-          </div>
-        </main>
-      </div>
-    </div>
-  </body>
+					<div>
+						<div
+							class="intercalaires"
+							role="tablist"
+							aria-label="Filtrer les utilisateurs"
+							data-onglets-table="registre-utilisateurs">
+							<button
+								class="intercalaire"
+								type="button"
+								role="tab"
+								aria-selected="true"
+								data-statut="">
+								Tous · 412
+							</button>
+							<button
+								class="intercalaire"
+								type="button"
+								role="tab"
+								aria-selected="false"
+								data-statut="attente">
+								En attente · 9
+							</button>
+							<button
+								class="intercalaire"
+								type="button"
+								role="tab"
+								aria-selected="false"
+								data-statut="moderateur">
+								Modérateurs · 3
+							</button>
+							<button
+								class="intercalaire"
+								type="button"
+								role="tab"
+								aria-selected="false"
+								data-statut="suspendu">
+								Suspendus · 2
+							</button>
+						</div>
+						<div class="registre-defile">
+							<table class="registre" id="registre-utilisateurs">
+								<thead>
+									<tr>
+										<th>Utilisateur</th>
+										<th>Espace</th>
+										<th>Rôle</th>
+										<th>Statut</th>
+										<th>Dernière activité</th>
+										<th>
+											<span class="sr-only">Actions</span>
+										</th>
+									</tr>
+								</thead>
+								<tbody>
+									<tr data-statut="admin actif">
+										<td>
+											<div class="personne">
+												<span
+													class="avatar avatar--s"
+													aria-hidden="true"
+													>CH</span
+												>
+												<div>
+													<p class="personne__nom">
+														Chokinyan
+													</p>
+													<p class="personne__email">
+														chokinyan@uha.fr
+													</p>
+												</div>
+											</div>
+										</td>
+										<td>ENSISA · 1A IR</td>
+										<td>
+											<span
+												class="surligneur surligneur--jaune"
+												>Admin</span
+											>
+										</td>
+										<td>
+											<span class="tampon tampon--vert"
+												>Actif</span
+											>
+										</td>
+										<td class="registre__meta">en ligne</td>
+										<td>
+											<a class="btn btn--lien" href="#"
+												>Gérer</a
+											>
+										</td>
+									</tr>
+									<tr data-statut="actif">
+										<td>
+											<div class="personne">
+												<span
+													class="avatar avatar--s"
+													aria-hidden="true"
+													>LM</span
+												>
+												<div>
+													<p class="personne__nom">
+														Lucas Martin
+													</p>
+													<p class="personne__email">
+														lucas.martin@uha.fr
+													</p>
+												</div>
+											</div>
+										</td>
+										<td>ENSISA · 1A IR</td>
+										<td>
+											<span
+												class="surligneur surligneur--papier"
+												>Étudiant</span
+											>
+										</td>
+										<td>
+											<span class="tampon tampon--vert"
+												>Actif</span
+											>
+										</td>
+										<td class="registre__meta">
+											il y a 3 h
+										</td>
+										<td>
+											<a class="btn btn--lien" href="#"
+												>Gérer</a
+											>
+										</td>
+									</tr>
+									<tr data-statut="actif">
+										<td>
+											<div class="personne">
+												<span
+													class="avatar avatar--s"
+													aria-hidden="true"
+													>ER</span
+												>
+												<div>
+													<p class="personne__nom">
+														Emma Roux
+													</p>
+													<p class="personne__email">
+														emma.roux@uha.fr
+													</p>
+												</div>
+											</div>
+										</td>
+										<td>ENSISA · 1A IR</td>
+										<td>
+											<span
+												class="surligneur surligneur--papier"
+												>Étudiant</span
+											>
+										</td>
+										<td>
+											<span class="tampon tampon--vert"
+												>Actif</span
+											>
+										</td>
+										<td class="registre__meta">
+											il y a 20 min
+										</td>
+										<td>
+											<a class="btn btn--lien" href="#"
+												>Gérer</a
+											>
+										</td>
+									</tr>
+									<tr data-statut="moderateur actif">
+										<td>
+											<div class="personne">
+												<span
+													class="avatar avatar--s"
+													aria-hidden="true"
+													>SB</span
+												>
+												<div>
+													<p class="personne__nom">
+														Sarah Bernard
+													</p>
+													<p class="personne__email">
+														sarah.bernard@uha.fr
+													</p>
+												</div>
+											</div>
+										</td>
+										<td>ENSISA · 2A IR</td>
+										<td>
+											<span
+												class="surligneur surligneur--bleu"
+												>Modératrice</span
+											>
+										</td>
+										<td>
+											<span class="tampon tampon--vert"
+												>Actif</span
+											>
+										</td>
+										<td class="registre__meta">
+											il y a 1 j
+										</td>
+										<td>
+											<a class="btn btn--lien" href="#"
+												>Gérer</a
+											>
+										</td>
+									</tr>
+									<tr data-statut="attente">
+										<td>
+											<div class="personne">
+												<span
+													class="avatar avatar--s"
+													aria-hidden="true"
+													>HT</span
+												>
+												<div>
+													<p class="personne__nom">
+														Hugo Thomas
+													</p>
+													<p class="personne__email">
+														hugo.thomas@uha.fr
+													</p>
+												</div>
+											</div>
+										</td>
+										<td>ENSISA · 1A IR</td>
+										<td>
+											<span
+												class="surligneur surligneur--papier"
+												>Étudiant</span
+											>
+										</td>
+										<td>
+											<span class="tampon tampon--bleu"
+												>En attente</span
+											>
+										</td>
+										<td class="registre__meta">—</td>
+										<td>
+											<a class="btn btn--lien" href="#"
+												>Gérer</a
+											>
+										</td>
+									</tr>
+									<tr data-statut="suspendu">
+										<td>
+											<div class="personne">
+												<span
+													class="avatar avatar--s"
+													aria-hidden="true"
+													>IP</span
+												>
+												<div>
+													<p class="personne__nom">
+														Inès Petit
+													</p>
+													<p class="personne__email">
+														ines.petit@uha.fr
+													</p>
+												</div>
+											</div>
+										</td>
+										<td>ENSISA · 1A IR</td>
+										<td>
+											<span
+												class="surligneur surligneur--papier"
+												>Étudiant</span
+											>
+										</td>
+										<td>
+											<span class="tampon tampon--rouge"
+												>Suspendue</span
+											>
+										</td>
+										<td class="registre__meta">
+											il y a 6 j
+										</td>
+										<td>
+											<a class="btn btn--lien" href="#"
+												>Gérer</a
+											>
+										</td>
+									</tr>
+									<tr data-statut="actif">
+										<td>
+											<div class="personne">
+												<span
+													class="avatar avatar--s"
+													aria-hidden="true"
+													>MK</span
+												>
+												<div>
+													<p class="personne__nom">
+														Maxime Kern
+													</p>
+													<p class="personne__email">
+														maxime.kern@uha.fr
+													</p>
+												</div>
+											</div>
+										</td>
+										<td>ENSISA · 2A IR</td>
+										<td>
+											<span
+												class="surligneur surligneur--papier"
+												>Étudiant</span
+											>
+										</td>
+										<td>
+											<span class="tampon tampon--vert"
+												>Actif</span
+											>
+										</td>
+										<td class="registre__meta">
+											il y a 2 j
+										</td>
+										<td>
+											<a class="btn btn--lien" href="#"
+												>Gérer</a
+											>
+										</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+						<nav class="pagination" aria-label="Pagination">
+							<p class="pagination__resume">
+								page 1 sur 59 · 7 par page
+							</p>
+							<a
+								class="btn btn--crayon"
+								href="#"
+								aria-disabled="true">
+								<svg aria-hidden="true">
+									<use
+										href="assets/css/icons.svg#arrow-left"></use>
+								</svg>
+								Précédent
+							</a>
+							<a class="btn btn--crayon" href="#">Suivant</a>
+						</nav>
+					</div>
+				</main>
+			</div>
+		</div>
+	</body>
 </html>

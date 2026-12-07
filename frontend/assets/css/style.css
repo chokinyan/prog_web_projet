@@ -5,14 +5,14 @@
    ordre, ce qui évite les @import en cascade.)
    L'ordre compte : tokens d'abord, puis base, puis les composants.
    ========================================================================= */
-@import url("tokens.css");
-@import url("components/base.css");
-@import url("components/buttons.css");
-@import url("components/marques.css");
-@import url("components/formulaires.css");
-@import url("components/navigation.css");
-@import url("components/contenu.css");
-@import url("components/admin.css");
-@import url("components/accueil.css");
-@import url("components/connexion.css");
-@import url("components/layout.css");
+@import url('tokens.css');
+@import url('components/base.css');
+@import url('components/buttons.css');
+@import url('components/marques.css');
+@import url('components/formulaires.css');
+@import url('components/navigation.css');
+@import url('components/contenu.css');
+@import url('components/admin.css');
+@import url('components/accueil.css');
+@import url('components/connexion.css');
+@import url('components/layout.css');

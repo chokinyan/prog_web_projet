@@ -244,16 +244,16 @@ C'est l'étape la plus mécanique. On ne réécrit pas les pages : on les
 
 ### d) Les remplacements à faire partout
 
-| Dans le HTML statique | Dans le template |
-|---|---|
-| `href="assets/css/style.css"` | `href="{% static 'css/style.css' %}"` (dans `base.html`) |
-| `<use href="assets/css/icons.svg#bell">` | `<use href="{% static 'css/icons.svg' %}#bell">` |
-| `href="fil.html"` | `href="{% url 'forum:fil' slug=espace.slug %}"` |
-| `href="sujet.html"` | `href="{{ sujet.get_absolute_url }}"` |
-| texte en dur (« Lucas M. », « 12 ») | `{{ sujet.nom_affiche }}`, `{{ sujet.score }}` |
-| « il y a 3 h » | `il y a {{ sujet.cree_le\|timesince }}` |
-| `aria-current="page"` en dur | `{% if espace == espace_courant %}aria-current="page"{% endif %}` |
-| `<form … method="get">` | `<form method="post" action="{% url … %}">{% csrf_token %}` |
+| Dans le HTML statique                      | Dans le template                                                    |
+| ------------------------------------------ | ------------------------------------------------------------------- |
+| `href="assets/css/style.css"`            | `href="{% static 'css/style.css' %}"` (dans `base.html`)        |
+| `<use href="assets/css/icons.svg#bell">` | `<use href="{% static 'css/icons.svg' %}#bell">`                  |
+| `href="fil.html"`                        | `href="{% url 'forum:fil' slug=espace.slug %}"`                   |
+| `href="sujet.html"`                      | `href="{{ sujet.get_absolute_url }}"`                             |
+| texte en dur (« Lucas M. », « 12 »)    | `{{ sujet.nom_affiche }}`, `{{ sujet.score }}`                  |
+| « il y a 3 h »                           | `il y a {{ sujet.cree_le\|timesince }}`                            |
+| `aria-current="page"` en dur             | `{% if espace == espace_courant %}aria-current="page"{% endif %}` |
+| `<form … method="get">`                 | `<form method="post" action="{% url … %}">{% csrf_token %}`      |
 
 > `script.js` lit le chemin du sprite d'icônes sur une icône déjà présente
 > dans la page (`Outils.cheminSprite()`). Il fonctionne donc sans
