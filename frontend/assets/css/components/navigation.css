@@ -90,7 +90,7 @@
 .marge__sous-titre {
   font: 400 21px/22px var(--font-hand);
   color: var(--pen);
-  transform: rotate(-2deg);
+  transform: rotate(2deg);
   transform-origin: left;
 }
 .marge__rubrique {

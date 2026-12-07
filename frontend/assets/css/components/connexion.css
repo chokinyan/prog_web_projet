@@ -1,0 +1,126 @@
+/* =========================================================================
+   Écrans d'entrée : Connexion, Connexion par mot de passe, Inscription
+   Maquettes « 01 · Connexion » et « 01b · Connexion — mot de passe »
+   <main class="entree">
+     <section class="entree__couverture">  ← étiquette de cahier sur fond marine
+     <section class="entree__feuille">     ← le formulaire
+   </main>
+   ========================================================================= */
+
+.entree {
+  display: grid;
+  grid-template-columns: 620px minmax(0, 1fr);
+  min-height: 100vh;
+  background: var(--paper-raised);
+}
+
+/* --- Couverture du cahier (colonne de gauche) ----------------------------- */
+.entree__couverture {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-10);
+  padding: var(--space-16);
+  background: var(--cover);
+  border-right: 8px solid var(--ink);
+}
+.entree__accroche {
+  width: 400px;
+  max-width: 100%;
+  font: 400 17px/26px var(--font-body);
+  color: var(--paper-raised);
+  text-align: center;
+  opacity: 0.8;
+}
+.etiquette__sous-titre {
+  font: 400 21px/22px var(--font-hand);
+  color: var(--pen);
+}
+
+/* --- Feuille (colonne de droite) ----------------------------------------- */
+.entree__feuille {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-14) var(--space-6);
+}
+.formulaire {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-3);
+  width: 380px;
+  max-width: 100%;
+}
+.formulaire--large {
+  gap: var(--space-6);
+}
+.formulaire__salut {
+  align-self: flex-start;
+  font: 700 30px/32px var(--font-hand);   /* Cahier/Note L */
+  color: var(--pen);
+  transform: rotate(4deg);
+  transform-origin: left;
+}
+.formulaire__sous-titre {
+  font: 400 17px/26px var(--font-body);
+  color: var(--ink-soft);
+}
+.formulaire__astuce {
+  font: 400 18px/20px var(--font-hand);
+  color: var(--pen);
+}
+.formulaire__liens {
+  display: flex;
+  justify-content: center;
+}
+.formulaire .postit {
+  margin-top: var(--space-2);
+}
+.formulaire__retour {
+  align-self: flex-start;
+}
+/* Deux champs côte à côte (prénom / nom) */
+.formulaire__ligne {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+}
+
+/* Message d'erreur global (ex. : identifiants incorrects) */
+.formulaire__erreur {
+  padding: var(--space-3) var(--space-4);
+  border-left: 3px solid var(--red-pen);
+  background: var(--hl-pink);
+  font: 400 15px/22px var(--font-body);
+  color: var(--ink);
+}
+
+/* --- Mobile (page « M2 · Connexion ») : la couverture passe en bandeau ---- */
+@media (max-width: 1000px) {
+  .entree {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .entree__couverture {
+    padding: var(--space-10) var(--space-4);
+    border-right: 0;
+    border-bottom: 8px solid var(--ink);
+  }
+  .entree__couverture .etiquette__ligne,
+  .entree__accroche {
+    display: none;
+  }
+  .entree__couverture .etiquette {
+    width: auto;
+    padding: var(--space-4) var(--space-6);
+    gap: 0;
+  }
+  .entree__couverture .etiquette__titre {
+    font-size: 48px;
+    line-height: 56px;
+  }
+  .entree__feuille {
+    padding: var(--space-8) var(--space-4);
+  }
+}

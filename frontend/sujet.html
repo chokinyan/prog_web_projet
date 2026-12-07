@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Complexité d'un parcours d'arbre · Agora</title>
+    <link rel="stylesheet" href="assets/css/style.css" />
+    <script src="assets/js/script.js" defer></script>
+  </head>
+  <body>
+    <a class="evitement" href="#contenu">Aller au contenu</a>
+
+    <div class="app">
+      <!-- ===== Marge (sidebar). Sur mobile : tiroir ouvert par le bouton menu ===== -->
+      <nav class="marge" id="menu" popover aria-label="Navigation du forum">
+        <button class="marge__fermer" type="button" popovertarget="menu" popovertargetaction="hide" aria-label="Fermer le menu">
+          <svg class="icon icon--22" aria-hidden="true"><use href="assets/css/icons.svg#x"></use></svg>
+        </button>
+        <a class="marge__logo" href="fil.html">
+          <span class="marge__nom">Agora</span>
+          <span class="marge__sous-titre">cahier de la promo</span>
+        </a>
+
+        <a class="nav-item" href="fil.html">
+          <svg class="icon" aria-hidden="true"><use href="assets/css/icons.svg#home"></use></svg>
+          <span class="nav-item__label">Accueil</span>
+        </a>
+        <a class="nav-item" href="#">
+          <svg class="icon" aria-hidden="true"><use href="assets/css/icons.svg#bell"></use></svg>
+          <span class="nav-item__label">Notifications</span>
+          <span class="nav-item__compteur">3</span>
+        </a>
+
+        <p class="marge__rubrique">Mes espaces</p>
+        <a class="nav-item" href="fil.html" aria-current="page">
+          <svg class="icon" aria-hidden="true"><use href="assets/css/icons.svg#users"></use></svg>
+          <span class="nav-item__label">ENSISA · 1A IR</span>
+        </a>
+        <a class="nav-item" href="#">
+          <svg class="icon" aria-hidden="true"><use href="assets/css/icons.svg#layers"></use></svg>
+          <span class="nav-item__label">ENSISA · Tous</span>
+        </a>
+        <a class="nav-item" href="#">
+          <svg class="icon" aria-hidden="true"><use href="assets/css/icons.svg#message"></use></svg>
+          <span class="nav-item__label">Vie associative</span>
+        </a>
+
+        <p class="marge__rubrique">Cours</p>
+        <a class="nav-item" href="#">
+          <svg class="icon" aria-hidden="true"><use href="assets/css/icons.svg#book"></use></svg>
+          <span class="nav-item__label">Algo &amp; structures</span>
+        </a>
+        <a class="nav-item" href="#">
+          <svg class="icon" aria-hidden="true"><use href="assets/css/icons.svg#book"></use></svg>
+          <span class="nav-item__label">Archi des ordinateurs</span>
+        </a>
+        <a class="nav-item" href="#">
+          <svg class="icon" aria-hidden="true"><use href="assets/css/icons.svg#book"></use></svg>
+          <span class="nav-item__label">Maths discrètes</span>
+        </a>
+        <a class="nav-item" href="#">
+          <svg class="icon" aria-hidden="true"><use href="assets/css/icons.svg#book"></use></svg>
+          <span class="nav-item__label">Maths et signal</span>
+        </a>
+
+        <div class="marge__moi">
+          <span class="avatar avatar--m" aria-hidden="true">CH</span>
+          <div>
+            <p class="marge__moi-nom">Chokinyan</p>
+            <p class="marge__moi-role">1A IR · vérifié</p>
+          </div>
+        </div>
+      </nav>
+
+      <div class="app__principal">
+        <!-- ===== Barre du haut (bureau) ===== -->
+        <header class="barre-haut">
+          <form class="recherche" role="search" action="#">
+            <svg class="icon icon--18" aria-hidden="true"><use href="assets/css/icons.svg#search"></use></svg>
+            <label class="sr-only" for="recherche">Rechercher</label>
+            <input id="recherche" type="search" placeholder="Chercher un sujet, un cours, quelqu'un…" data-recherche />
+          </form>
+          <div class="barre-haut__actions">
+            <button class="bascule-theme" type="button" data-bascule-theme>☾ nuit</button>
+            <a class="lien-icone" href="#" aria-label="Notifications (3 non lues)">
+              <svg class="icon icon--22" aria-hidden="true"><use href="assets/css/icons.svg#bell"></use></svg>
+            </a>
+            <a class="avatar avatar--s" href="#" aria-label="Mon profil">CH</a>
+          </div>
+        </header>
+
+        <!-- ===== Barre du haut (mobile) ===== -->
+        <header class="barre-mobile">
+          <button class="barre-mobile__bouton" type="button" popovertarget="menu" aria-label="Ouvrir le menu">
+            <svg class="icon icon--22" aria-hidden="true"><use href="assets/css/icons.svg#menu"></use></svg>
+          </button>
+          <a class="barre-mobile__bouton" href="fil.html" aria-label="Retour au fil">
+            <svg class="icon icon--22" aria-hidden="true"><use href="assets/css/icons.svg#arrow-left"></use></svg>
+          </a>
+          <span class="barre-mobile__titre">Algo &amp; structures</span>
+          <div class="barre-mobile__actions">
+            <button class="bascule-theme" type="button" data-bascule-theme aria-label="Changer de thème">☾</button>
+            <a class="lien-icone" href="#" aria-label="Notifications">
+              <svg class="icon icon--22" aria-hidden="true"><use href="assets/css/icons.svg#bell"></use></svg>
+            </a>
+            <span class="avatar avatar--s" aria-hidden="true">CH</span>
+          </div>
+        </header>
+
+        <!-- ===== Contenu ===== -->
+        <main class="page page--sujet" id="contenu">
+          <div class="page__colonne">
+            <a class="btn btn--lien" href="fil.html" style="align-self: flex-start">
+              <svg aria-hidden="true"><use href="assets/css/icons.svg#arrow-left"></use></svg>
+              Retour à ENSISA · 1A IR
+            </a>
+
+            <!-- ===== La question ===== -->
+            <article class="question">
+              <div class="question__meta">
+                <span class="surligneur surligneur--jaune">Algo &amp; structures</span>
+                <span class="tampon tampon--vert">Résolu</span>
+                <span class="question__vues">il y a 3 h · 214 vues</span>
+              </div>
+
+              <div class="question__titre">
+                <h1 class="t-display">Complexité d'un parcours d'arbre : pourquoi O(n) et pas O(n log n) ?</h1>
+                <span class="note note--rouge">TD 3, exo 3</span>
+              </div>
+
+              <div class="question__auteur">
+                <span class="avatar avatar--m" aria-hidden="true">LM</span>
+                <div>
+                  <p class="identite-ligne__nom">Lucas M.</p>
+                  <p class="identite-ligne__detail">1A IR · membre depuis septembre</p>
+                </div>
+              </div>
+
+              <div class="t-body">
+                <p>Je bloque sur l'exercice 3 du TD. J'ai un parcours en profondeur classique : à chaque nœud, un appel récursif sur chaque enfant, puis un traitement constant.</p>
+                <p style="margin-top: var(--space-3)">En comptant les appels, je trouve un facteur log n à cause de la hauteur de l'arbre, mais la correction annonce O(n). Où est mon erreur ?</p>
+              </div>
+
+              <pre class="code"><code>parcours(noeud):
+    si noeud est vide : retourner
+    parcours(noeud.gauche)
+    traiter(noeud)
+    parcours(noeud.droite)</code></pre>
+
+              <div class="question__actions">
+                <!-- Vote « utile » : bouton bascule (aria-pressed) géré par script.js -->
+                <button class="btn btn--crayon" type="button" aria-pressed="false" data-vote-utile data-score="12">
+                  <svg aria-hidden="true"><use href="assets/css/icons.svg#arrow-up"></use></svg>
+                  <span data-score-affiche>12</span> · utile
+                </button>
+                <a class="btn btn--lien" href="#ta-reponse">Répondre</a>
+                <button class="btn btn--lien" type="button" aria-pressed="false" data-suivre>Suivre</button>
+                <button class="btn btn--lien" type="button" data-ouvre-dialogue="dialogue-signaler">
+                  <svg aria-hidden="true"><use href="assets/css/icons.svg#flag"></use></svg>
+                  Signaler
+                </button>
+              </div>
+            </article>
+
+            <!-- ===== Les réponses ===== -->
+            <section aria-labelledby="titre-reponses">
+              <div class="titre-annote">
+                <h2 class="t-title" id="titre-reponses"><span data-nb-reponses>3</span> réponses</h2>
+                <span class="note">triées par utilité</span>
+              </div>
+
+              <!--
+                Liste rafraîchie par script.js. Avec Django, une vue JSON
+                (/api/sujets/<id>/reponses/?depuis=<id>) renverra les nouvelles réponses
+                et le script les ajoutera ici toutes les quelques secondes.
+              -->
+              <div data-liste-reponses>
+                <article class="reponse reponse--meilleure">
+                  <div class="reponse__votes">
+                    <button class="vote" type="button" aria-pressed="false" aria-label="Voter pour cette réponse">
+                      <svg class="icon icon--18" aria-hidden="true"><use href="assets/css/icons.svg#arrow-up"></use></svg>
+                    </button>
+                    <span class="reponse__score" data-score-affiche>9</span>
+                  </div>
+                  <div class="reponse__statut"><span class="tampon tampon--vert">Meilleure réponse</span></div>
+                  <div class="reponse__entete">
+                    <span class="avatar avatar--s" aria-hidden="true">SB</span>
+                    <span class="reponse__nom">Sarah B.</span>
+                    <span class="reponse__date">· il y a 2 h</span>
+                  </div>
+                  <div class="reponse__texte">
+                    <p>Ton erreur vient du comptage : la hauteur n'intervient pas. Chaque nœud est visité exactement une fois, donc n visites à coût constant. La somme fait O(n), quelle que soit la forme de l'arbre.</p>
+                  </div>
+                  <div class="reponse__actions">
+                    <a class="btn btn--lien" href="#ta-reponse">Répondre</a>
+                    <button class="btn btn--lien" type="button" data-ouvre-dialogue="dialogue-signaler">Signaler</button>
+                  </div>
+                  <span class="note note--vert reponse__note">✓ validée par Lucas</span>
+                </article>
+
+                <article class="reponse">
+                  <div class="reponse__votes">
+                    <button class="vote" type="button" aria-pressed="false" aria-label="Voter pour cette réponse">
+                      <svg class="icon icon--18" aria-hidden="true"><use href="assets/css/icons.svg#arrow-up"></use></svg>
+                    </button>
+                    <span class="reponse__score" data-score-affiche>4</span>
+                  </div>
+                  <div class="reponse__entete">
+                    <span class="avatar avatar--s" aria-hidden="true">HT</span>
+                    <span class="reponse__nom">Hugo T.</span>
+                    <span class="reponse__date">· il y a 1 h</span>
+                  </div>
+                  <div class="reponse__texte">
+                    <p>Pour t'en convaincre, écris la récurrence T(n) = T(g) + T(d) + c avec g + d = n − 1. Elle se résout en T(n) = c·n.</p>
+                  </div>
+                  <div class="reponse__actions">
+                    <a class="btn btn--lien" href="#ta-reponse">Répondre</a>
+                    <button class="btn btn--lien" type="button" data-ouvre-dialogue="dialogue-signaler">Signaler</button>
+                  </div>
+                </article>
+
+                <article class="reponse">
+                  <div class="reponse__votes">
+                    <button class="vote" type="button" aria-pressed="false" aria-label="Voter pour cette réponse">
+                      <svg class="icon icon--18" aria-hidden="true"><use href="assets/css/icons.svg#arrow-up"></use></svg>
+                    </button>
+                    <span class="reponse__score" data-score-affiche>1</span>
+                  </div>
+                  <div class="reponse__entete">
+                    <span class="avatar avatar--s" aria-hidden="true">?</span>
+                    <span class="reponse__nom">Étudiant anonyme</span>
+                    <span class="reponse__date">· il y a 40 min</span>
+                  </div>
+                  <div class="reponse__texte">
+                    <p>Le log n apparaît pour une recherche dans un arbre équilibré : là, on ne descend que dans une seule branche.</p>
+                  </div>
+                  <div class="reponse__actions">
+                    <a class="btn btn--lien" href="#ta-reponse">Répondre</a>
+                    <button class="btn btn--lien" type="button" data-ouvre-dialogue="dialogue-signaler">Signaler</button>
+                  </div>
+                </article>
+              </div>
+            </section>
+
+            <!-- ===== Formulaire de réponse ===== -->
+            <form class="ta-reponse" id="ta-reponse" action="#" data-formulaire-reponse>
+              <div class="champ">
+                <label class="champ__libelle" for="texte-reponse">Ta réponse</label>
+                <textarea class="champ__saisie champ__saisie--zone" id="texte-reponse" name="texte" rows="4" placeholder="Écris ta réponse…" aria-describedby="aide-reponse" required></textarea>
+                <p class="champ__aide" id="aide-reponse">les blocs de code sont acceptés</p>
+              </div>
+              <div class="ta-reponse__envoi">
+                <label class="interrupteur">
+                  <input type="checkbox" role="switch" name="anonyme" /><span>publier anonymement</span>
+                </label>
+                <button class="btn btn--encre" type="submit">Publier la réponse</button>
+              </div>
+              <p class="mention">
+                <svg class="icon icon--14" aria-hidden="true"><use href="assets/css/icons.svg#lock"></use></svg>
+                anonyme pour la promo, pas pour les admins en cas d'abus
+              </p>
+            </form>
+          </div>
+
+          <!-- ===== Colonne de côté ===== -->
+          <aside class="page__cote" aria-label="Autour du sujet">
+            <div>
+              <h2 class="bloc-titre">Dans le même chapitre</h2>
+              <nav class="liens-cote" aria-label="Sujets proches">
+                <a href="#">Récurrence T(n) pour un arbre binaire <small>6 réponses</small></a>
+                <a href="#">Parcours en largeur vs profondeur <small>11 réponses</small></a>
+                <a href="#">Notation de Landau : pièges classiques <small>3 réponses</small></a>
+              </nav>
+            </div>
+
+            <div>
+              <h2 class="bloc-titre">Participants</h2>
+              <div class="avatars">
+                <span class="avatar avatar--m">LM</span>
+                <span class="avatar avatar--m">SB</span>
+                <span class="avatar avatar--m">HT</span>
+                <span class="avatar avatar--m">?</span>
+              </div>
+            </div>
+
+            <div class="postit postit--vert rot" style="--rot: -1deg">
+              <p class="postit__titre">Astuce</p>
+              <p class="postit__texte">Coche la meilleure réponse quand ton problème est réglé : ça aide ceux qui chercheront après toi.</p>
+            </div>
+          </aside>
+        </main>
+
+        <!-- ===== Onglets du bas (mobile) ===== -->
+        <nav class="onglets-mobile" aria-label="Navigation mobile">
+          <a class="onglet-mobile" href="fil.html" aria-current="page">
+            <svg class="icon" aria-hidden="true"><use href="assets/css/icons.svg#home"></use></svg><span>Fil</span>
+          </a>
+          <a class="onglet-mobile" href="#">
+            <svg class="icon" aria-hidden="true"><use href="assets/css/icons.svg#layers"></use></svg><span>Espaces</span>
+          </a>
+          <a class="onglet-mobile" href="#" data-ouvre-dialogue="dialogue-sujet">
+            <svg class="icon" aria-hidden="true"><use href="assets/css/icons.svg#pen"></use></svg><span>Écrire</span>
+          </a>
+          <a class="onglet-mobile" href="#">
+            <svg class="icon" aria-hidden="true"><use href="assets/css/icons.svg#bell"></use></svg><span>Alertes</span>
+          </a>
+          <a class="onglet-mobile" href="#">
+            <svg class="icon" aria-hidden="true"><use href="assets/css/icons.svg#users"></use></svg><span>Moi</span>
+          </a>
+        </nav>
+      </div>
+    </div>
+
+    <!-- ===== Boîte de dialogue « Signaler » ===== -->
+    <dialog class="dialogue" id="dialogue-signaler" aria-labelledby="titre-dialogue-signaler">
+      <form class="dialogue__corps" method="dialog" data-formulaire-signaler>
+        <div class="dialogue__entete">
+          <div>
+            <p class="note note--rouge">les modérateurs de l'espace seront prévenus</p>
+            <h2 class="t-title" id="titre-dialogue-signaler">Signaler ce contenu</h2>
+          </div>
+          <button class="dialogue__fermer" type="button" data-ferme-dialogue aria-label="Fermer">
+            <svg class="icon icon--22" aria-hidden="true"><use href="assets/css/icons.svg#x"></use></svg>
+          </button>
+        </div>
+
+        <fieldset class="motifs">
+          <legend class="champ__libelle">Motif</legend>
+          <label><input type="radio" name="motif" value="corrige" required /> Corrigé non autorisé</label>
+          <label><input type="radio" name="motif" value="harcelement" /> Harcèlement</label>
+          <label><input type="radio" name="motif" value="spam" /> Spam</label>
+          <label><input type="radio" name="motif" value="hors-sujet" /> Hors-sujet</label>
+          <label><input type="radio" name="motif" value="donnees" /> Données personnelles</label>
+        </fieldset>
+
+        <div class="champ">
+          <label class="champ__libelle" for="signal-detail">Pourquoi ? (facultatif)</label>
+          <textarea class="champ__saisie champ__saisie--zone" id="signal-detail" name="detail" rows="3" placeholder="Aide les modérateurs à comprendre…"></textarea>
+        </div>
+
+        <div class="dialogue__pied">
+          <button class="btn btn--crayon" type="button" data-ferme-dialogue>Annuler</button>
+          <button class="btn btn--rouge" type="submit">Envoyer le signalement</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>

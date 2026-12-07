@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ENSISA · 1A IR · Agora</title>
+    <link rel="stylesheet" href="assets/css/style.css" />
+    <script src="assets/js/script.js" defer></script>
+  </head>
+  <body>
+    <a class="evitement" href="#contenu">Aller au contenu</a>
+
+    <div class="app">
+      <!-- ===== Marge (sidebar). Sur mobile : tiroir ouvert par le bouton menu ===== -->
+      <nav class="marge" id="menu" popover aria-label="Navigation du forum">
+        <button class="marge__fermer" type="button" popovertarget="menu" popovertargetaction="hide" aria-label="Fermer le menu">
+          <svg class="icon icon--22" aria-hidden="true"><use href="assets/css/icons.svg#x"></use></svg>
+        </button>
+        <a class="marge__logo" href="fil.html">
+          <span class="marge__nom">Agora</span>
+          <span class="marge__sous-titre">cahier de la promo</span>
+        </a>
+
+        <a class="nav-item" href="fil.html">
+          <svg class="icon" aria-hidden="true"><use href="assets/css/icons.svg#home"></use></svg>
+          <span class="nav-item__label">Accueil</span>
+        </a>
+        <a class="nav-item" href="#">
+          <svg class="icon" aria-hidden="true"><use href="assets/css/icons.svg#bell"></use></svg>
+          <span class="nav-item__label">Notifications</span>
+          <span class="nav-item__compteur">3</span>
+        </a>
+
+        <p class="marge__rubrique">Mes espaces</p>
+        <a class="nav-item" href="fil.html" aria-current="page">
+          <svg class="icon" aria-hidden="true"><use href="assets/css/icons.svg#users"></use></svg>
+          <span class="nav-item__label">ENSISA · 1A IR</span>
+        </a>
+        <a class="nav-item" href="#">
+          <svg class="icon" aria-hidden="true"><use href="assets/css/icons.svg#layers"></use></svg>
+          <span class="nav-item__label">ENSISA · Tous</span>
+        </a>
+        <a class="nav-item" href="#">
+          <svg class="icon" aria-hidden="true"><use href="assets/css/icons.svg#message"></use></svg>
+          <span class="nav-item__label">Vie associative</span>
+        </a>
+
+        <p class="marge__rubrique">Cours</p>
+        <a class="nav-item" href="#">
+          <svg class="icon" aria-hidden="true"><use href="assets/css/icons.svg#book"></use></svg>
+          <span class="nav-item__label">Algo &amp; structures</span>
+        </a>
+        <a class="nav-item" href="#">
+          <svg class="icon" aria-hidden="true"><use href="assets/css/icons.svg#book"></use></svg>
+          <span class="nav-item__label">Archi des ordinateurs</span>
+        </a>
+        <a class="nav-item" href="#">
+          <svg class="icon" aria-hidden="true"><use href="assets/css/icons.svg#book"></use></svg>
+          <span class="nav-item__label">Maths discrètes</span>
+        </a>
+        <a class="nav-item" href="#">
+          <svg class="icon" aria-hidden="true"><use href="assets/css/icons.svg#book"></use></svg>
+          <span class="nav-item__label">Maths et signal</span>
+        </a>
+
+        <div class="marge__moi">
+          <span class="avatar avatar--m" aria-hidden="true">CH</span>
+          <div>
+            <p class="marge__moi-nom">Chokinyan</p>
+            <p class="marge__moi-role">1A IR · vérifié</p>
+          </div>
+        </div>
+      </nav>
+
+      <div class="app__principal">
+        <!-- ===== Barre du haut (bureau) ===== -->
+        <header class="barre-haut">
+          <form class="recherche" role="search" action="#">
+            <svg class="icon icon--18" aria-hidden="true"><use href="assets/css/icons.svg#search"></use></svg>
+            <label class="sr-only" for="recherche">Rechercher</label>
+            <input id="recherche" type="search" placeholder="Chercher un sujet, un cours, quelqu'un…" data-recherche />
+          </form>
+          <div class="barre-haut__actions">
+            <button class="bascule-theme" type="button" data-bascule-theme>☾ nuit</button>
+            <a class="lien-icone" href="#" aria-label="Notifications (3 non lues)">
+              <svg class="icon icon--22" aria-hidden="true"><use href="assets/css/icons.svg#bell"></use></svg>
+            </a>
+            <a class="avatar avatar--s" href="#" aria-label="Mon profil">CH</a>
+          </div>
+        </header>
+
+        <!-- ===== Barre du haut (mobile) ===== -->
+        <header class="barre-mobile">
+          <button class="barre-mobile__bouton" type="button" popovertarget="menu" aria-label="Ouvrir le menu">
+            <svg class="icon icon--22" aria-hidden="true"><use href="assets/css/icons.svg#menu"></use></svg>
+          </button>
+          <a class="barre-mobile__logo" href="fil.html">Agora</a>
+          <div class="barre-mobile__actions">
+            <button class="bascule-theme" type="button" data-bascule-theme aria-label="Changer de thème">☾</button>
+            <a class="lien-icone" href="#" aria-label="Notifications">
+              <svg class="icon icon--22" aria-hidden="true"><use href="assets/css/icons.svg#bell"></use></svg>
+            </a>
+            <span class="avatar avatar--s" aria-hidden="true">CH</span>
+          </div>
+        </header>
+
+        <!-- ===== Contenu ===== -->
+        <main class="page" id="contenu">
+          <div class="page__colonne">
+            <div class="entete">
+              <div class="entete__titres">
+                <p class="entete__date">lundi 9 novembre</p>
+                <h1 class="entete__titre">ENSISA · 1A IR</h1>
+                <p class="entete__sous-titre">espace privé · 128 membres · 3 modérateurs</p>
+              </div>
+              <button class="btn btn--encre" type="button" data-ouvre-dialogue="dialogue-sujet">
+                <svg aria-hidden="true"><use href="assets/css/icons.svg#pen"></use></svg>
+                Écrire un sujet
+              </button>
+            </div>
+
+            <div class="onglets-et-liste">
+              <!-- Onglets de tri : script.js filtre/trie la liste sans recharger -->
+              <div class="intercalaires" role="tablist" aria-label="Trier les sujets">
+                <button class="intercalaire" type="button" role="tab" aria-selected="true" data-filtre="recents">Récents</button>
+                <button class="intercalaire" type="button" role="tab" aria-selected="false" data-filtre="populaires">Populaires</button>
+                <button class="intercalaire" type="button" role="tab" aria-selected="false" data-filtre="sans-reponse">Sans réponse</button>
+                <button class="intercalaire" type="button" role="tab" aria-selected="false" data-filtre="epingles">Épinglés</button>
+              </div>
+
+              <div class="liste-sujets">
+                <!-- Raccourci « écrire » : ouvre la même boîte de dialogue -->
+                <div class="ecrire">
+                  <span class="avatar avatar--m" aria-hidden="true">CH</span>
+                  <div class="champ">
+                    <label class="champ__libelle" for="ecrire-rapide">une question pour la promo ?</label>
+                    <input class="champ__saisie" id="ecrire-rapide" placeholder="Écris ici, Chokinyan…" data-ouvre-dialogue="dialogue-sujet" readonly />
+                  </div>
+                </div>
+
+                <!--
+                  Chaque sujet porte ses données en attributs data-* : script.js s'en sert
+                  pour trier (data-score, data-date) et filtrer (data-reponses, data-epingle).
+                  Côté Django, ce bloc devient une boucle {% for sujet in sujets %}.
+                -->
+                <div data-liste-sujets>
+                  <article class="sujet" data-score="31" data-date="2026-11-08T09:00" data-reponses="14" data-epingle="true">
+                    <div class="sujet__votes">
+                      <button class="vote" type="button" aria-pressed="false" aria-label="Voter pour ce sujet">
+                        <svg class="icon icon--18" aria-hidden="true"><use href="assets/css/icons.svg#arrow-up"></use></svg>
+                      </button>
+                      <span class="sujet__score" data-score-affiche>31</span>
+                    </div>
+                    <div class="sujet__tags"><span class="surligneur surligneur--bleu">Annonce</span></div>
+                    <div class="sujet__auteur">
+                      <span class="avatar avatar--s" aria-hidden="true">AD</span>
+                      <span class="sujet__nom">Administration</span>
+                      <span class="sujet__date">· il y a 1 j</span>
+                    </div>
+                    <div class="sujet__statut"><span class="tampon tampon--bleu">Épinglé</span></div>
+                    <h2 class="sujet__titre"><a href="sujet.html">Planning des contrôles du S5 : à vérifier</a></h2>
+                    <p class="sujet__extrait">Les créneaux sont en ligne. Vérifiez vos salles et signalez toute erreur directement ici.</p>
+                    <p class="sujet__pied">
+                      <svg class="icon icon--16" aria-hidden="true"><use href="assets/css/icons.svg#message"></use></svg>
+                      14 réponses
+                    </p>
+                  </article>
+
+                  <article class="sujet" data-score="12" data-date="2026-11-09T07:00" data-reponses="8" data-epingle="false">
+                    <div class="sujet__votes">
+                      <button class="vote" type="button" aria-pressed="false" aria-label="Voter pour ce sujet">
+                        <svg class="icon icon--18" aria-hidden="true"><use href="assets/css/icons.svg#arrow-up"></use></svg>
+                      </button>
+                      <span class="sujet__score" data-score-affiche>12</span>
+                    </div>
+                    <div class="sujet__tags"><span class="surligneur surligneur--jaune">Algo &amp; structures</span></div>
+                    <div class="sujet__auteur">
+                      <span class="avatar avatar--s" aria-hidden="true">LM</span>
+                      <span class="sujet__nom">Lucas M.</span>
+                      <span class="sujet__date">· il y a 3 h</span>
+                    </div>
+                    <div class="sujet__statut"><span class="tampon tampon--vert">Résolu</span></div>
+                    <h2 class="sujet__titre"><a href="sujet.html">Complexité d'un parcours d'arbre : pourquoi O(n) et pas O(n log n) ?</a></h2>
+                    <p class="sujet__extrait">Je bloque sur l'exercice 3 du TD. En comptant les appels récursifs je trouve un facteur log n, mais la correction annonce O(n).</p>
+                    <p class="sujet__pied">
+                      <svg class="icon icon--16" aria-hidden="true"><use href="assets/css/icons.svg#message"></use></svg>
+                      8 réponses
+                    </p>
+                  </article>
+
+                  <article class="sujet" data-score="19" data-date="2026-11-09T05:00" data-reponses="5" data-epingle="false">
+                    <div class="sujet__votes">
+                      <button class="vote" type="button" aria-pressed="false" aria-label="Voter pour ce sujet">
+                        <svg class="icon icon--18" aria-hidden="true"><use href="assets/css/icons.svg#arrow-up"></use></svg>
+                      </button>
+                      <span class="sujet__score" data-score-affiche>19</span>
+                    </div>
+                    <div class="sujet__tags"><span class="surligneur surligneur--rose">Archi des ordinateurs</span></div>
+                    <div class="sujet__auteur">
+                      <span class="avatar avatar--s" aria-hidden="true">CH</span>
+                      <span class="sujet__nom">Chokinyan</span>
+                      <span class="sujet__date">· il y a 5 h</span>
+                    </div>
+                    <h2 class="sujet__titre"><a href="sujet.html">Fiche de révision : pipeline et hiérarchie mémoire</a></h2>
+                    <p class="sujet__extrait">J'ai résumé le chapitre sur le cache et le pipeline en une page. Dites-moi s'il manque des notions.</p>
+                    <p class="sujet__pied">
+                      <svg class="icon icon--16" aria-hidden="true"><use href="assets/css/icons.svg#message"></use></svg>
+                      5 réponses
+                      <span class="note">← c'est toi !</span>
+                    </p>
+                  </article>
+
+                  <article class="sujet" data-score="2" data-date="2026-11-09T09:40" data-reponses="0" data-epingle="false">
+                    <div class="sujet__votes">
+                      <button class="vote" type="button" aria-pressed="false" aria-label="Voter pour ce sujet">
+                        <svg class="icon icon--18" aria-hidden="true"><use href="assets/css/icons.svg#arrow-up"></use></svg>
+                      </button>
+                      <span class="sujet__score" data-score-affiche>2</span>
+                    </div>
+                    <div class="sujet__tags"><span class="surligneur surligneur--vert">Maths et signal</span></div>
+                    <div class="sujet__auteur">
+                      <span class="avatar avatar--s" aria-hidden="true">ER</span>
+                      <span class="sujet__nom">Emma R.</span>
+                      <span class="sujet__date">· il y a 20 min</span>
+                    </div>
+                    <div class="sujet__statut"><span class="tampon tampon--rouge">Sans réponse</span></div>
+                    <h2 class="sujet__titre"><a href="sujet.html">Filtrage : comment passer du gabarit à la fréquence de coupure ?</a></h2>
+                    <p class="sujet__extrait">Dans le chapitre 4, je ne vois pas comment choisir la fréquence de coupure à partir du gabarit imposé.</p>
+                    <p class="sujet__pied">
+                      <svg class="icon icon--16" aria-hidden="true"><use href="assets/css/icons.svg#message"></use></svg>
+                      0 réponse
+                    </p>
+                  </article>
+                </div>
+
+                <p class="liste-vide note" hidden data-liste-vide>rien par ici… pour l'instant !</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- ===== Colonne de côté ===== -->
+          <aside class="page__cote" aria-label="À propos de l'espace">
+            <div class="postit postit--jaune rot" style="--rot: 1.2deg">
+              <p class="postit__titre">Règles de la classe</p>
+              <p class="postit__texte">1. On reste sympa.
+2. Pas de corrigés avant la date de rendu.
+3. Pas de numéros ni d'adresses.
+4. Anonyme ≠ impuni.</p>
+            </div>
+
+            <div>
+              <h2 class="bloc-titre">Actifs cette semaine</h2>
+              <div class="avatars">
+                <span class="avatar avatar--m">LM</span>
+                <span class="avatar avatar--m">ER</span>
+                <span class="avatar avatar--m">SB</span>
+                <span class="avatar avatar--m">HT</span>
+                <span class="avatar avatar--m">NB</span>
+                <span class="avatar avatar--m">CH</span>
+              </div>
+              <p class="note note--s">+ 41 autres</p>
+            </div>
+
+            <ul class="a-propos" role="list">
+              <li><h2 class="bloc-titre">À propos</h2></li>
+              <li><svg class="icon icon--16" aria-hidden="true"><use href="assets/css/icons.svg#lock"></use></svg>Privé, sur invitation</li>
+              <li><svg class="icon icon--16" aria-hidden="true"><use href="assets/css/icons.svg#users"></use></svg>Étudiants 1A IR vérifiés</li>
+              <li><svg class="icon icon--16" aria-hidden="true"><use href="assets/css/icons.svg#eye-off"></use></svg>Posts anonymes autorisés</li>
+            </ul>
+          </aside>
+        </main>
+
+        <!-- ===== Onglets du bas (mobile) ===== -->
+        <nav class="onglets-mobile" aria-label="Navigation mobile">
+          <a class="onglet-mobile" href="fil.html" aria-current="page">
+            <svg class="icon" aria-hidden="true"><use href="assets/css/icons.svg#home"></use></svg><span>Fil</span>
+          </a>
+          <a class="onglet-mobile" href="#">
+            <svg class="icon" aria-hidden="true"><use href="assets/css/icons.svg#layers"></use></svg><span>Espaces</span>
+          </a>
+          <a class="onglet-mobile" href="#" data-ouvre-dialogue="dialogue-sujet">
+            <svg class="icon" aria-hidden="true"><use href="assets/css/icons.svg#pen"></use></svg><span>Écrire</span>
+          </a>
+          <a class="onglet-mobile" href="#">
+            <svg class="icon" aria-hidden="true"><use href="assets/css/icons.svg#bell"></use></svg><span>Alertes</span>
+          </a>
+          <a class="onglet-mobile" href="#">
+            <svg class="icon" aria-hidden="true"><use href="assets/css/icons.svg#users"></use></svg><span>Moi</span>
+          </a>
+        </nav>
+      </div>
+    </div>
+
+    <!-- ===== Boîte de dialogue « Écrire un sujet » (élément <dialog> natif) ===== -->
+    <dialog class="dialogue" id="dialogue-sujet" aria-labelledby="titre-dialogue-sujet">
+      <form class="dialogue__corps" method="dialog" data-formulaire-sujet>
+        <div class="dialogue__entete">
+          <div>
+            <p class="note">dans ENSISA · 1A IR</p>
+            <h2 class="t-title" id="titre-dialogue-sujet">Écrire un sujet</h2>
+          </div>
+          <button class="dialogue__fermer" type="button" data-ferme-dialogue aria-label="Fermer">
+            <svg class="icon icon--22" aria-hidden="true"><use href="assets/css/icons.svg#x"></use></svg>
+          </button>
+        </div>
+
+        <div class="champ">
+          <label class="champ__libelle" for="sujet-titre">Titre</label>
+          <input class="champ__saisie" id="sujet-titre" name="titre" maxlength="150" placeholder="Ta question en une phrase" required />
+        </div>
+        <div class="champ">
+          <label class="champ__libelle" for="sujet-cours">Cours</label>
+          <select class="champ__saisie" id="sujet-cours" name="cours">
+            <option value="jaune">Algo &amp; structures</option>
+            <option value="rose">Archi des ordinateurs</option>
+            <option value="bleu">Maths discrètes</option>
+            <option value="vert">Maths et signal</option>
+          </select>
+        </div>
+        <div class="champ">
+          <label class="champ__libelle" for="sujet-texte">Détails</label>
+          <textarea class="champ__saisie champ__saisie--zone" id="sujet-texte" name="texte" rows="5" placeholder="Explique ce que tu as essayé…" required></textarea>
+        </div>
+
+        <div class="dialogue__pied">
+          <label class="interrupteur">
+            <input type="checkbox" role="switch" name="anonyme" /><span>publier anonymement</span>
+          </label>
+          <button class="btn btn--crayon" type="button" data-ferme-dialogue>Annuler</button>
+          <button class="btn btn--encre" type="submit">Publier</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>

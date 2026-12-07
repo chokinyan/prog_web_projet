@@ -5,25 +5,297 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Une base simple pour un projet HTML, CSS et JavaScript."
-    />
-    <title>Agora</title>
+      content="Agora, le forum fermé des étudiants de l'ENSISA : questions de cours, fiches de révision et vie de promo." />
+    <title>Agora · le cahier de la promo</title>
     <link rel="stylesheet" href="assets/css/style.css" />
     <script src="assets/js/script.js" defer></script>
   </head>
   <body>
-    <header class="barre-haut">
-        
-      <p class="barre-haut__titre">Agora</p>
+    <a class="evitement" href="#contenu">Aller au contenu</a>
 
-    </header>
+    <!-- ===== Navigation du site public ===== -->
+    <header class="site-nav">
+      <a class="site-nav__logo" href="index.html">
+        <span class="site-nav__nom">Agora</span>
+        <span class="site-nav__sous-titre">cahier de la promo</span>
+      </a>
 
-    <main>
-      <button class="btn btn-encre">
-        Hello !
+      <!-- Sur mobile, ce bouton ouvre la liste de liens (popover natif) -->
+      <button
+        class="site-nav__menu"
+        type="button"
+        popovertarget="menu-accueil"
+        aria-label="Ouvrir le menu">
+        <svg class="icon icon--24" aria-hidden="true"><use href="assets/css/icons.svg#menu"></use></svg>
       </button>
 
-    <footer>
+      <nav class="site-nav__liens" id="menu-accueil" popover aria-label="Navigation principale">
+        <a class="btn btn--lien" href="#comment-ca-marche">Comment ça marche</a>
+        <a class="btn btn--lien" href="#pourquoi-ferme">Pourquoi fermé</a>
+        <a class="btn btn--lien" href="#ecoles">Pour les écoles</a>
+        <a class="btn btn--lien" href="#faq">FAQ</a>
+        <span class="site-nav__trait" aria-hidden="true"></span>
+        <button class="bascule-theme" type="button" data-bascule-theme>☾ nuit</button>
+      </nav>
+
+      <a class="btn btn--crayon" href="connexion.html">Se connecter</a>
+      <a class="btn btn--encre site-nav__demande" href="inscription.html">Demander l'accès</a>
+    </header>
+
+    <main id="contenu">
+      <!-- ===== Hero ===== -->
+      <section class="hero" aria-labelledby="titre-hero">
+        <div class="hero__accroche">
+          <p class="t-note hero__sur-titre" style="color: var(--pen)">rentrée 2026 · ouvert à l'ENSISA ✎</p>
+          <h1 class="t-hero hero__titre" id="titre-hero">
+            Le cahier que <em>toute la promo</em> partage.
+          </h1>
+          <p class="t-lead hero__chapeau">
+            Agora est un forum fermé pour les étudiants d'une même école : questions de cours, fiches de
+            révision, vie de promo. Pas d'inconnus, pas de pub, juste ta promo.
+          </p>
+          <div class="hero__actions">
+            <a class="btn btn--encre" href="inscription.html">
+              <svg aria-hidden="true"><use href="assets/css/icons.svg#arrow-right"></use></svg>
+              Rejoindre ma promo
+            </a>
+            <a class="btn btn--lien" href="#comment-ca-marche">Voir comment ça marche</a>
+          </div>
+          <p class="hero__reassurance">
+            <svg class="icon icon--16" aria-hidden="true"><use href="assets/css/icons.svg#lock"></use></svg>
+            accès vérifié par ton adresse universitaire ou ton ENT
+          </p>
+        </div>
+
+        <!-- Aperçu décoratif du forum -->
+        <div class="hero__visuel" aria-hidden="true">
+          <div class="feuille-exemple rot" style="--rot: 1.5deg">
+            <div class="feuille-exemple__entete">
+              <p class="t-title">ENSISA · 1A IR</p>
+              <p class="feuille-exemple__meta">128 membres</p>
+            </div>
+            <div class="intercalaires">
+              <span class="intercalaire" aria-current="page">Récents</span>
+              <span class="intercalaire">Populaires</span>
+              <span class="intercalaire">Sans réponse</span>
+            </div>
+            <div class="liste-sujets" style="padding-top: 0">
+              <article class="sujet">
+                <div class="sujet__votes">
+                  <svg class="icon icon--18"><use href="assets/css/icons.svg#arrow-up"></use></svg>
+                  <span class="sujet__score">12</span>
+                </div>
+                <div class="sujet__tags"><span class="surligneur surligneur--jaune">Algo</span></div>
+                <div class="sujet__auteur">
+                  <span class="avatar avatar--s">LM</span>
+                  <span class="sujet__nom">Lucas M.</span>
+                  <span class="sujet__date">· il y a 3 h</span>
+                </div>
+                <div class="sujet__statut"><span class="tampon tampon--vert">Résolu</span></div>
+                <h3 class="sujet__titre">Complexité d'un parcours d'arbre : O(n) ou O(n log n) ?</h3>
+                <p class="sujet__extrait">Je bloque sur l'exercice 3 du TD…</p>
+                <p class="sujet__pied">
+                  <svg class="icon icon--16"><use href="assets/css/icons.svg#message"></use></svg>
+                  8 réponses
+                </p>
+              </article>
+              <article class="sujet">
+                <div class="sujet__votes">
+                  <svg class="icon icon--18"><use href="assets/css/icons.svg#arrow-up"></use></svg>
+                  <span class="sujet__score">19</span>
+                </div>
+                <div class="sujet__tags"><span class="surligneur surligneur--rose">Archi</span></div>
+                <div class="sujet__auteur">
+                  <span class="avatar avatar--s">CH</span>
+                  <span class="sujet__nom">Chokinyan</span>
+                  <span class="sujet__date">· il y a 5 h</span>
+                </div>
+                <h3 class="sujet__titre">Fiche de révision : pipeline et mémoire</h3>
+                <p class="sujet__extrait">Le chapitre sur le cache résumé en une page.</p>
+                <p class="sujet__pied">
+                  <svg class="icon icon--16"><use href="assets/css/icons.svg#message"></use></svg>
+                  5 réponses
+                </p>
+              </article>
+              <article class="sujet">
+                <div class="sujet__votes">
+                  <svg class="icon icon--18"><use href="assets/css/icons.svg#arrow-up"></use></svg>
+                  <span class="sujet__score">7</span>
+                </div>
+                <div class="sujet__tags"><span class="surligneur surligneur--vert">Vie de promo</span></div>
+                <div class="sujet__auteur">
+                  <span class="avatar avatar--s">HT</span>
+                  <span class="sujet__nom">Hugo T.</span>
+                  <span class="sujet__date">· il y a 1 j</span>
+                </div>
+                <h3 class="sujet__titre">Qui vient au tournoi de foot du BDE jeudi ?</h3>
+                <p class="sujet__extrait">Il manque deux joueurs pour l'équipe IR !</p>
+                <p class="sujet__pied">
+                  <svg class="icon icon--16"><use href="assets/css/icons.svg#message"></use></svg>
+                  14 réponses
+                </p>
+              </article>
+            </div>
+          </div>
+
+          <aside class="postit postit--jaune rot hero__postit" style="--rot: -4deg">
+            <p class="postit__titre">Règle n° 1</p>
+            <p class="postit__texte">On reste sympa. Toujours.</p>
+          </aside>
+          <p class="note">↑ ta promo, rien que ta promo</p>
+        </div>
+      </section>
+
+      <!-- ===== Comment ça marche ===== -->
+      <section class="section section--papier" id="comment-ca-marche" aria-labelledby="titre-etapes">
+        <div class="section-titre">
+          <h2 class="t-display" id="titre-etapes">Comment ça marche</h2>
+          <p class="note">trois étapes, pas une de plus</p>
+        </div>
+        <ol class="etapes" role="list">
+          <li class="fiche rot" style="--rot: 1deg">
+            <p class="fiche__libelle">Connecte-toi avec ton école</p>
+            <div class="fiche__corps">
+              <p class="fiche__valeur">1</p>
+              <span class="note">ENT, Microsoft de l'école, clé d'accès…</span>
+            </div>
+          </li>
+          <li class="fiche rot" style="--rot: -0.8deg">
+            <p class="fiche__libelle">Rejoins ta promo</p>
+            <div class="fiche__corps">
+              <p class="fiche__valeur">2</p>
+              <span class="note">1A IR, assos, cours : tu vois ce qui te concerne</span>
+            </div>
+          </li>
+          <li class="fiche rot" style="--rot: 0.6deg">
+            <p class="fiche__libelle">Pose, réponds, partage</p>
+            <div class="fiche__corps">
+              <p class="fiche__valeur">3</p>
+              <span class="note note--vert">et coche la bonne réponse ✓</span>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <!-- ===== Pourquoi fermé ===== -->
+      <section class="section deux-colonnes" id="pourquoi-ferme" aria-labelledby="titre-ferme">
+        <div class="deux-colonnes__texte">
+          <div class="section-titre">
+            <h2 class="t-display" id="titre-ferme">Fermé, et c'est voulu</h2>
+            <p class="note">pas de profs, pas d'inconnus, pas de pub</p>
+          </div>
+          <p class="t-lead">
+            Sur un groupe ouvert, on n'ose pas poser la question « bête ». Ici, tout le monde est de ta promo,
+            et chaque compte est vérifié par ton école.
+          </p>
+        </div>
+        <ul class="atouts" role="list">
+          <li class="atout">
+            <span class="atout__pastille"><svg class="icon icon--22" aria-hidden="true"><use href="assets/css/icons.svg#users"></use></svg></span>
+            <div>
+              <h3 class="atout__titre">Que des étudiants vérifiés</h3>
+              <p class="atout__texte">L'inscription passe par l'ENT ou une adresse universitaire. Les autres comptes arrivent sur invitation.</p>
+            </div>
+          </li>
+          <li class="atout">
+            <span class="atout__pastille"><svg class="icon icon--22" aria-hidden="true"><use href="assets/css/icons.svg#eye-off"></use></svg></span>
+            <div>
+              <h3 class="atout__titre">Anonyme pour la promo, pas pour la modération</h3>
+              <p class="atout__texte">Tu peux poster sans ton nom. Les admins peuvent retrouver l'auteur en cas d'abus, et chaque consultation est tracée.</p>
+            </div>
+          </li>
+          <li class="atout">
+            <span class="atout__pastille"><svg class="icon icon--22" aria-hidden="true"><use href="assets/css/icons.svg#shield"></use></svg></span>
+            <div>
+              <h3 class="atout__titre">Modéré par des gens de ton école</h3>
+              <p class="atout__texte">Les signalements arrivent chez les modérateurs de ton espace, pas chez un service anonyme.</p>
+            </div>
+          </li>
+          <li class="atout">
+            <span class="atout__pastille"><svg class="icon icon--22" aria-hidden="true"><use href="assets/css/icons.svg#flag"></use></svg></span>
+            <div>
+              <h3 class="atout__titre">Pas de pub, pas de revente de données</h3>
+              <p class="atout__texte">Le forum est fait pour la promo, pas pour la vendre.</p>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <!-- ===== Pour les écoles ===== -->
+      <section class="ecoles" id="ecoles" aria-labelledby="titre-ecoles">
+        <div class="ecoles__texte">
+          <p class="ecoles__sur-titre">pour les écoles et les BDE</p>
+          <h2 class="t-display" id="titre-ecoles">Ouvrez un espace pour votre établissement.</h2>
+          <p class="t-lead">
+            Domaines e-mail autorisés, promos, cours, modérateurs : on configure l'espace avec vous, et vos
+            étudiants s'y retrouvent dès la première connexion.
+          </p>
+          <ul class="ecoles__points" role="list">
+            <li><svg class="icon icon--18" aria-hidden="true"><use href="assets/css/icons.svg#arrow-right"></use></svg>Connexion par le CAS de votre école</li>
+            <li><svg class="icon icon--18" aria-hidden="true"><use href="assets/css/icons.svg#arrow-right"></use></svg>Un espace par promo et par association</li>
+            <li><svg class="icon icon--18" aria-hidden="true"><use href="assets/css/icons.svg#arrow-right"></use></svg>Tableau de bord de modération</li>
+          </ul>
+        </div>
+        <aside class="postit postit--jaune rot ecoles__postit" style="--rot: -2deg">
+          <p class="postit__titre">Ouvrir un espace école</p>
+          <p class="postit__texte">Écris-nous : on prépare tes domaines, tes promos et tes modérateurs.</p>
+          <a class="btn btn--crayon" href="mailto:contact@agora.example">Prendre contact</a>
+        </aside>
+      </section>
+
+      <!-- ===== FAQ : <details> natif, fonctionne sans JavaScript ===== -->
+      <section class="faq-section" id="faq" aria-labelledby="titre-faq">
+        <div class="section-titre section-titre--centre">
+          <h2 class="t-display" id="titre-faq">Questions fréquentes</h2>
+          <p class="note">si la tienne manque, demande-la dans le forum</p>
+        </div>
+        <div class="faq-liste">
+          <details class="faq" open>
+            <summary>
+              Qui peut s'inscrire ?
+              <svg class="icon icon--22 faq__plus" aria-hidden="true"><use href="assets/css/icons.svg#plus"></use></svg>
+              <svg class="icon icon--22 faq__moins" aria-hidden="true"><use href="assets/css/icons.svg#minus"></use></svg>
+            </summary>
+            <p>Les étudiants d'une école partenaire, avec leur ENT ou leur adresse universitaire. Les autres comptes passent par une invitation d'un admin.</p>
+          </details>
+          <details class="faq">
+            <summary>
+              Mes messages anonymes sont-ils vraiment anonymes ?
+              <svg class="icon icon--22 faq__plus" aria-hidden="true"><use href="assets/css/icons.svg#plus"></use></svg>
+              <svg class="icon icon--22 faq__moins" aria-hidden="true"><use href="assets/css/icons.svg#minus"></use></svg>
+            </summary>
+            <p>Pour les autres étudiants, oui. Les administrateurs peuvent voir l'auteur en cas d'abus, et chaque consultation est enregistrée.</p>
+          </details>
+          <details class="faq">
+            <summary>
+              Les profs peuvent-ils lire le forum ?
+              <svg class="icon icon--22 faq__plus" aria-hidden="true"><use href="assets/css/icons.svg#plus"></use></svg>
+              <svg class="icon icon--22 faq__moins" aria-hidden="true"><use href="assets/css/icons.svg#minus"></use></svg>
+            </summary>
+            <p>Non, sauf si ton école ouvre un espace dédié avec eux.</p>
+          </details>
+          <details class="faq">
+            <summary>
+              Combien ça coûte ?
+              <svg class="icon icon--22 faq__plus" aria-hidden="true"><use href="assets/css/icons.svg#plus"></use></svg>
+              <svg class="icon icon--22 faq__moins" aria-hidden="true"><use href="assets/css/icons.svg#minus"></use></svg>
+            </summary>
+            <p>Rien pour les étudiants.</p>
+          </details>
+        </div>
+      </section>
+    </main>
+
+    <!-- ===== Pied de page ===== -->
+    <footer class="pied">
+      <div class="pied__signature">
+        <span class="t-logo">Agora</span>
+        <span class="note note--s">fait par des étudiants de l'ENSISA</span>
+      </div>
+      <a class="btn btn--lien" href="#">Mentions légales</a>
+      <a class="btn btn--lien" href="#">Confidentialité</a>
+      <a class="btn btn--lien" href="mailto:contact@agora.example">Contact</a>
+      <p class="pied__copyright">© 2026 Agora</p>
     </footer>
   </body>
 </html>
