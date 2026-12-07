@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="fr">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Demander l'accès · Agora</title>
+		<link rel="stylesheet" href="assets/css/style.css" />
+		<script src="assets/js/script.js" defer></script>
+	</head>
+	<body>
+		<a class="evitement" href="#formulaire">Aller au formulaire</a>
+
+		<!--
+      Page absente de la maquette : construite avec les mêmes composants que
+      la connexion (étiquette, champs, interrupteur, post-it) pour couvrir
+      l'« inscription » demandée par le cahier des charges.
+    -->
+		<main class="entree">
+			<section class="entree__couverture" aria-label="Présentation">
+				<div class="etiquette">
+					<a
+						class="etiquette__titre"
+						href="index.html"
+						style="text-decoration: none"
+						>Agora</a
+					>
+					<p class="etiquette__sous-titre">le cahier de la promo</p>
+					<p class="etiquette__ligne">
+						<span class="etiquette__cle">École :</span>
+						<span class="etiquette__valeur">ENSISA · Mulhouse</span>
+					</p>
+					<p class="etiquette__ligne">
+						<span class="etiquette__cle">Classe :</span>
+						<span class="etiquette__valeur"
+							>à choisir ci-contre</span
+						>
+					</p>
+					<p class="etiquette__ligne">
+						<span class="etiquette__cle">Année :</span>
+						<span class="etiquette__valeur">2026 – 2027</span>
+					</p>
+				</div>
+				<p class="entree__accroche">
+					Ta demande est relue par un admin de l'école. Tu reçois un
+					e-mail dès qu'elle est validée.
+				</p>
+			</section>
+
+			<section class="entree__feuille" id="formulaire">
+				<form
+					class="formulaire formulaire--large"
+					action="connexion.html"
+					method="get"
+					novalidate
+					data-formulaire-inscription>
+					<a
+						class="btn btn--lien formulaire__retour"
+						href="connexion.html">
+						<svg aria-hidden="true">
+							<use href="assets/css/icons.svg#arrow-left"></use>
+						</svg>
+						J'ai déjà un compte
+					</a>
+
+					<div>
+						<h1 class="t-display">Demander l'accès</h1>
+						<p class="formulaire__sous-titre">
+							Avec ton adresse universitaire, validée par un
+							admin.
+						</p>
+					</div>
+
+					<p
+						class="formulaire__erreur"
+						role="alert"
+						hidden
+						data-erreur></p>
+
+					<div class="formulaire__ligne">
+						<div class="champ">
+							<label class="champ__libelle" for="prenom"
+								>Prénom</label
+							>
+							<input
+								class="champ__saisie"
+								id="prenom"
+								name="first_name"
+								autocomplete="given-name"
+								required />
+						</div>
+						<div class="champ">
+							<label class="champ__libelle" for="nom">Nom</label>
+							<input
+								class="champ__saisie"
+								id="nom"
+								name="last_name"
+								autocomplete="family-name"
+								required />
+						</div>
+					</div>
+
+					<div class="champ">
+						<label class="champ__libelle" for="email"
+							>Adresse universitaire</label
+						>
+						<input
+							class="champ__saisie"
+							id="email"
+							name="email"
+							type="email"
+							autocomplete="email"
+							placeholder="prenom.nom@uha.fr"
+							aria-describedby="email-aide"
+							required />
+						<p class="champ__aide" id="email-aide">
+							uniquement @uha.fr : les autres domaines sont
+							refusés
+						</p>
+					</div>
+
+					<div class="champ">
+						<label class="champ__libelle" for="genre">Genre</label>
+						<select
+							class="champ__saisie"
+							id="genre"
+							name="genre">
+							<option value="non_renseigne">Je ne souhaite pas répondre</option>
+							<option value="femme">Femme</option>
+							<option value="homme">Homme</option>
+							<option value="autre">Autre</option>
+						</select>
+					</div>
+
+					<div class="champ">
+						<label class="champ__libelle" for="espace"
+							>Espace demandé</label
+						>
+						<select
+							class="champ__saisie"
+							id="espace"
+							name="espace"
+							required>
+							<option value="1a-ir">ENSISA · 1A IR</option>
+							<option value="2a-ir">ENSISA · 2A IR</option>
+							<option value="3a-ir">ENSISA · 3A IR</option>
+						</select>
+					</div>
+
+					<div class="champ">
+						<label class="champ__libelle" for="mot-de-passe"
+							>Mot de passe</label
+						>
+						<input
+							class="champ__saisie"
+							id="mot-de-passe"
+							name="password1"
+							type="password"
+							autocomplete="new-password"
+							minlength="8"
+							aria-describedby="mdp-aide"
+							required />
+						<p class="champ__aide" id="mdp-aide">
+							8 caractères minimum
+						</p>
+					</div>
+
+					<div class="champ">
+						<label class="champ__libelle" for="mot-de-passe-2"
+							>Confirme le mot de passe</label
+						>
+						<input
+							class="champ__saisie"
+							id="mot-de-passe-2"
+							name="password2"
+							type="password"
+							autocomplete="new-password"
+							required />
+					</div>
+
+					<label class="case">
+						<input type="checkbox" name="charte" required />
+						<span>J'accepte les règles de la classe</span>
+					</label>
+
+					<button class="btn btn--encre btn--block" type="submit">
+						Envoyer ma demande
+					</button>
+				</form>
+			</section>
+		</main>
+	</body>
+</html>
