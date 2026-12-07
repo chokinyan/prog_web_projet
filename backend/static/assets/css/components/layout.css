@@ -1,0 +1,231 @@
+/* =========================================================================
+   Mise en page des écrans de l'application
+   <body>
+     <div class="app">
+       <nav class="marge" id="menu" popover>…</nav>
+       <div class="app__principal">
+         <header class="barre-haut">…</header>        ← bureau
+         <header class="barre-mobile">…</header>      ← mobile
+         <main class="page">
+           <div class="page__colonne">…</div>
+           <aside class="page__cote">…</aside>
+         </main>
+         <nav class="onglets-mobile">…</nav>          ← mobile
+       </div>
+     </div>
+   ========================================================================= */
+
+.app {
+	display: grid;
+	grid-template-columns: 264px minmax(0, 1fr);
+	min-height: 100vh;
+	/* la colonne de la marge reste peinte (fond + trait rouge) même quand
+     la page est plus haute que l'écran et que la marge est en sticky */
+	background: linear-gradient(
+		to right,
+		var(--paper) 0 calc(264px - var(--stroke-pen)),
+		var(--margin) calc(264px - var(--stroke-pen)) 264px,
+		var(--paper-raised) 264px
+	);
+}
+.app__principal {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.page {
+	flex: 1;
+	display: flex;
+	align-items: flex-start;
+	gap: var(--space-10);
+	padding: var(--space-8) var(--space-10) var(--space-12);
+}
+.page__colonne {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-4);
+}
+.page__cote {
+	width: 280px;
+	flex-shrink: 0;
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-8);
+	padding-top: var(--space-12);
+}
+
+/* En-tête d'espace : date manuscrite, titre, sous-titre, action */
+.entete {
+	display: flex;
+	align-items: flex-end;
+	gap: var(--space-4);
+	padding-bottom: var(--space-2);
+}
+.entete__titres {
+	flex: 1;
+	min-width: 0;
+}
+.entete__date {
+	display: inline-block;
+	font: 400 21px/22px var(--font-hand);
+	color: var(--pen);
+	transform: rotate(1.5deg);
+}
+.entete__titre {
+	font: 600 44px/48px var(--font-title);
+	letter-spacing: -1px;
+	color: var(--ink);
+}
+.entete__sous-titre {
+	margin-top: var(--space-1);
+	font: 400 12px/16px var(--font-mono);
+	color: var(--ink-soft);
+}
+
+/* Petit titre de bloc dans la colonne de côté */
+.bloc-titre {
+	margin-bottom: var(--space-3);
+	font: 500 11px/14px var(--font-mono);
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--ink-soft);
+}
+
+@media (max-width: 767px) {
+	.app {
+		grid-template-columns: minmax(0, 1fr);
+		background: var(--paper-raised);
+	}
+	.page {
+		flex-direction: column;
+		align-items: stretch;
+		gap: var(--space-8);
+		padding: var(--space-5) var(--space-4) var(--space-6);
+	}
+	.page__cote {
+		width: auto;
+		padding-top: 0;
+	}
+	.entete {
+		flex-wrap: wrap;
+	}
+	.entete__titre {
+		font: 600 24px/30px var(--font-title);
+		letter-spacing: -0.5px;
+	}
+}
+
+/* --- Variantes de page ------------------------------------------------------
+   .page--empilee : pages admin, blocs les uns sous les autres, pleine largeur */
+.page--empilee {
+	flex-direction: column;
+	align-items: stretch;
+}
+.page--empilee.page--aere {
+	gap: var(--space-10);
+}
+.page--empilee:not(.page--aere) {
+	gap: var(--space-6);
+}
+.page--sujet {
+	padding-top: var(--space-6);
+}
+
+/* --- Lien d'évitement (accessibilité clavier) --------------------------------
+   Premier élément focusable de chaque page : Tab → « Aller au contenu ». */
+.evitement {
+	position: absolute;
+	left: var(--space-4);
+	top: -100px;
+	z-index: 100;
+	padding: var(--space-2) var(--space-4);
+	background: var(--ink);
+	color: var(--paper-raised);
+	font: 500 14px/20px var(--font-ui);
+	text-decoration: none;
+}
+.evitement:focus {
+	top: var(--space-4);
+}
+
+/* --- Bouton jour / nuit -------------------------------------------------------- */
+.bascule-theme {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-1);
+	padding: var(--space-1) var(--space-2);
+	border: 0;
+	border-radius: var(--radius-s);
+	background: none;
+	color: var(--ink-soft);
+	font: 400 18px/20px var(--font-hand);
+	cursor: pointer;
+}
+.bascule-theme:hover {
+	background: var(--hl-yellow);
+	color: var(--ink);
+}
+
+/* Lien icône (cloche) dans les barres du haut */
+.lien-icone {
+	display: grid;
+	place-items: center;
+	position: relative;
+	color: var(--ink-soft);
+	border-radius: var(--radius-s);
+}
+.lien-icone:hover {
+	color: var(--ink);
+}
+
+/* Bouton « fermer » du tiroir : visible seulement sur mobile */
+.marge__fermer {
+	display: none;
+}
+
+@media (max-width: 767px) {
+	.marge__fermer {
+		display: grid;
+		place-items: center;
+		position: absolute;
+		top: var(--space-4);
+		right: var(--space-4);
+		padding: var(--space-1);
+		border: 0;
+		background: none;
+		color: var(--ink);
+		cursor: pointer;
+	}
+}
+
+/* --- Annonces temporaires (« Réponse publiée. ») ----------------------------
+   Créées par script.js (classe Annonce) dans un conteneur role="status". */
+.annonces {
+	position: fixed;
+	left: 50%;
+	bottom: var(--space-6);
+	z-index: 200;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: var(--space-2);
+	transform: translateX(-50%);
+	pointer-events: none;
+}
+.annonce {
+	padding: var(--space-2) var(--space-4);
+	border: var(--stroke-pen) solid var(--ink);
+	border-radius: var(--radius-s);
+	background: var(--hl-yellow);
+	box-shadow: var(--shadow-tampon);
+	font: 500 14px/20px var(--font-ui);
+	color: var(--ink);
+}
+@media (max-width: 767px) {
+	.annonces {
+		bottom: 96px;
+	} /* au-dessus des onglets du bas */
+}

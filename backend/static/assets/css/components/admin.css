@@ -1,0 +1,406 @@
+/* =========================================================================
+   Admin : Registre (table des utilisateurs), Signalement, Bloc d'identité
+   ========================================================================= */
+
+/* --- Registre -------------------------------------------------------------
+   Figma : « Ligne utilisateur » + en-têtes. En HTML : une vraie <table>.
+   <div class="registre-defile">
+     <table class="registre">
+       <thead><tr><th>Utilisateur</th><th>Espace</th><th>Rôle</th>
+                  <th>Statut</th><th>Dernière activité</th><th><span class="sr-only">Actions</span></th></tr></thead>
+       <tbody><tr>
+         <td><div class="personne"><span class="avatar avatar--s">LM</span>
+             <div><p class="personne__nom">Lucas Martin</p><p class="personne__email">…</p></div></div></td>
+         <td>ENSISA · 1A IR</td>
+         <td><span class="surligneur surligneur--papier">Étudiant</span></td>
+         <td><span class="tampon tampon--vert">Actif</span></td>
+         <td class="registre__meta">il y a 3 h</td>
+         <td><a class="btn btn--lien" href="…">Gérer</a></td>
+       </tr></tbody>
+     </table>
+   </div>                                                                  */
+.registre-defile {
+	overflow-x: auto; /* la table défile sur mobile */
+}
+.registre {
+	width: 100%;
+	min-width: 820px;
+	border-collapse: collapse;
+	font: 400 13px/18px var(--font-ui); /* Cahier/UI S */
+	color: var(--ink-soft);
+}
+.registre th {
+	padding: var(--space-2) var(--space-2);
+	border-bottom: var(--stroke-pen) solid var(--ink);
+	font: 500 11px/14px var(--font-mono);
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	text-align: left;
+	color: var(--ink-soft);
+}
+.registre td {
+	padding: var(--space-3) var(--space-2);
+	border-bottom: var(--stroke-hair) dashed var(--rule-blue);
+	vertical-align: middle;
+}
+.registre :is(th, td):first-child {
+	padding-left: var(--space-5);
+}
+.registre :is(th, td):last-child {
+	padding-right: var(--space-5);
+}
+/* largeurs des colonnes (identiques au composant Figma) */
+.registre th:nth-child(2) {
+	width: 170px;
+}
+.registre th:nth-child(3),
+.registre th:nth-child(4),
+.registre th:nth-child(5) {
+	width: 130px;
+}
+.registre th:nth-child(6) {
+	width: 70px;
+}
+.registre .tampon {
+	margin: 0;
+}
+.registre__meta {
+	font: 400 12px/16px var(--font-mono);
+}
+.registre tbody tr:hover {
+	background: var(--paper);
+}
+
+.personne {
+	display: flex;
+	align-items: center;
+	gap: var(--space-3);
+}
+.personne__nom {
+	font: 500 14px/20px var(--font-ui);
+	color: var(--ink);
+}
+.personne__email {
+	font: 400 12px/16px var(--font-mono);
+	color: var(--ink-faint);
+}
+
+/* --- Signalement (file de modération) -------------------------------------
+   Figma : « Signalement », État = Défaut | Sélectionné
+   <a class="signalement" href="…" aria-current="true">     ← sélectionné
+     <span class="signalement__entete">
+       <span class="surligneur surligneur--rose">Corrigé non autorisé</span>
+       <span class="signalement__date">il y a 40 min</span>
+     </span>
+     <span class="signalement__titre">Réponse anonyme dans « Algo »</span>
+     <span class="signalement__meta">Signalé 3 fois · ENSISA · 1A IR</span>
+   </a>                                                                    */
+.signalement {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-1);
+	padding: var(--space-4);
+	background: var(--paper-raised);
+	border: var(--stroke-hair) solid var(--rule);
+	border-radius: var(--radius-s);
+	color: var(--ink);
+	text-decoration: none;
+}
+.signalement:hover {
+	border-color: var(--ink-faint);
+}
+.signalement[aria-current='true'] {
+	border: var(--stroke-pen) solid var(--ink);
+	box-shadow: var(--shadow-tampon);
+}
+.signalement:focus-visible {
+	outline: none;
+	box-shadow: var(--focus-ring);
+}
+.signalement__entete {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-2);
+}
+.signalement__date,
+.signalement__meta {
+	font: 400 12px/16px var(--font-mono);
+	color: var(--ink-faint);
+}
+.signalement__meta {
+	color: var(--ink-soft);
+}
+.signalement__titre {
+	font: 500 14px/20px var(--font-ui);
+}
+.signalements {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-3);
+}
+
+/* --- Identité révélée (admins seulement) ---------------------------------- */
+.identite {
+	display: flex;
+	align-items: center;
+	gap: var(--space-3);
+	padding: var(--space-4);
+	background: var(--pen-soft);
+	border-radius: var(--radius-s);
+	color: var(--pen);
+}
+.identite__textes {
+	flex: 1;
+	min-width: 0;
+}
+.identite__nom {
+	font: 500 14px/20px var(--font-ui);
+	color: var(--ink);
+}
+.identite__note {
+	font: 400 12px/16px var(--font-mono);
+	color: var(--ink-soft);
+}
+
+/* Citation du contenu signalé */
+.citation {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+	padding: var(--space-4);
+	background: var(--paper-raised);
+	border-left: 3px solid var(--ink-faint);
+}
+
+/* =========================================================================
+   Écrans d'administration : tableau de bord, utilisateurs, signalements
+   ========================================================================= */
+
+/* --- Activité par espace : barres en « trait de surligneur » --------------
+   <li class="barre" style="--valeur: 82; --max: 82">
+     <span class="barre__espace">ENSISA · 1A IR</span>
+     <span class="barre__piste">
+       <span class="barre__trait surligneur--jaune"></span>
+       <span class="barre__valeur">82</span>
+     </span>
+   </li>
+   La longueur est calculée en CSS : valeur / max × 65 % de la piste.     */
+.barres {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-3);
+}
+.barre {
+	display: flex;
+	align-items: center;
+	gap: var(--space-4);
+	padding: var(--space-1) 0;
+}
+.barre__espace {
+	width: 150px;
+	flex-shrink: 0;
+	font: 500 14px/20px var(--font-ui);
+	color: var(--ink);
+}
+.barre__piste {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+}
+.barre__trait {
+	height: 18px;
+	width: calc(var(--valeur) / var(--max) * 65%);
+	border-radius: var(--radius-s) 3px 3px 3px;
+}
+/* Couleur par défaut, sauf si une classe surligneur--… est donnée */
+.barre__trait:not([class*='surligneur--']) {
+	background: var(--hl-yellow);
+}
+.barre__valeur {
+	font: 700 22px/24px var(--font-hand); /* Cahier/Note chiffre */
+	color: var(--ink);
+}
+
+/* Rangée du milieu du tableau de bord : activité + post-it « à faire » */
+.tableau-milieu {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--space-10);
+}
+.tableau-milieu > :first-child {
+	flex: 1;
+	min-width: 0;
+}
+.postit--a-faire {
+	width: 300px;
+	flex-shrink: 0;
+	padding: var(--space-6);
+}
+.postit--a-faire .case {
+	font: 400 21px/22px var(--font-hand);
+}
+
+/* Titre de bloc avec actions à droite (« Inscriptions à valider ») */
+.bloc-entete {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: var(--space-3);
+	padding-bottom: var(--space-3);
+}
+.bloc-entete__actions {
+	display: flex;
+	gap: var(--space-3);
+	margin-left: auto;
+}
+
+/* --- Outils au-dessus du registre (recherche + boutons) -------------------- */
+.outils {
+	display: flex;
+	align-items: flex-end;
+	flex-wrap: wrap;
+	gap: var(--space-4);
+}
+.outils .champ {
+	width: 320px;
+	max-width: 100%;
+	margin-right: auto;
+}
+
+/* Registre : trait au-dessus de l'en-tête, comme dans la maquette */
+.registre-defile {
+	border-top: var(--stroke-hair) solid var(--rule);
+}
+
+/* Pagination */
+.pagination {
+	display: flex;
+	align-items: center;
+	gap: var(--space-3);
+	padding: var(--space-4) var(--space-5) 0;
+}
+.pagination__resume {
+	margin-right: auto;
+	font: 400 12px/16px var(--font-mono);
+	color: var(--ink-soft);
+}
+
+/* --- Signalements : file à gauche, détail à droite ------------------------- */
+.moderation {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--space-8);
+	padding-top: var(--space-4);
+	border-top: var(--stroke-hair) solid var(--rule);
+}
+.moderation .signalements {
+	width: 380px;
+	flex-shrink: 0;
+}
+.detail {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-5);
+	padding: var(--space-8);
+	background: var(--paper);
+	border: var(--stroke-hair) solid var(--rule);
+	border-radius: var(--radius-s);
+}
+.detail__entete {
+	display: flex;
+	align-items: center;
+	gap: var(--space-3);
+}
+.detail__entete .tampon {
+	margin: 0;
+}
+.detail__entete .note {
+	margin-left: auto;
+	transform: rotate(3deg);
+}
+.detail__meta {
+	font: 400 12px/16px var(--font-mono);
+	color: var(--ink-soft);
+}
+.citation__auteur {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+}
+.citation__piece {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+	font: 400 12px/16px var(--font-mono);
+	color: var(--pen);
+}
+.citation__piece .icon {
+	color: var(--ink-soft);
+}
+/* Raison de chaque signalement */
+.motif-ligne {
+	display: flex;
+	align-items: baseline;
+	gap: var(--space-3);
+	padding-bottom: var(--space-2);
+	border-bottom: var(--stroke-hair) dashed var(--rule-blue);
+}
+.motif-ligne__qui {
+	width: 170px;
+	flex-shrink: 0;
+	font: 500 14px/20px var(--font-ui);
+	color: var(--ink);
+}
+.motif-ligne__texte {
+	flex: 1;
+	font: 400 15px/22px var(--font-body);
+	color: var(--ink-soft);
+}
+/* Boutons de décision */
+.decision {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: var(--space-3);
+	padding-top: var(--space-4);
+	border-top: var(--stroke-hair) solid var(--rule);
+}
+.decision .btn--lien {
+	margin-left: auto;
+}
+
+@media (max-width: 1100px) {
+	.tableau-milieu {
+		flex-direction: column;
+	}
+	.postit--a-faire {
+		width: auto;
+	}
+	.moderation {
+		flex-direction: column;
+		align-items: stretch;
+	}
+	.moderation .signalements {
+		width: auto;
+	}
+}
+@media (max-width: 767px) {
+	.barre__espace {
+		width: 110px;
+	}
+	.detail {
+		padding: var(--space-5);
+	}
+	.motif-ligne {
+		flex-direction: column;
+		gap: var(--space-1);
+	}
+	.identite {
+		flex-wrap: wrap;
+	}
+}

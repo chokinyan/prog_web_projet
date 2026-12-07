@@ -1,0 +1,482 @@
+/* =========================================================================
+   Page d'accueil : Atout, Question FAQ, Étiquette de couverture
+   ========================================================================= */
+
+/* --- Atout ----------------------------------------------------------------
+   <div class="atout">
+     <span class="atout__pastille"><svg class="icon icon--22">…</svg></span>
+     <div><h3 class="atout__titre">Que des étudiants vérifiés</h3>
+          <p class="atout__texte">…</p></div>
+   </div>                                                                  */
+.atout {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--space-4);
+	padding: var(--space-5) 0;
+	border-bottom: var(--stroke-hair) dashed var(--rule-blue);
+}
+.atout__pastille {
+	display: grid;
+	place-items: center;
+	flex-shrink: 0;
+	width: 44px;
+	height: 44px;
+	border-radius: var(--radius-full);
+	background: var(--hl-yellow);
+	color: var(--ink);
+}
+.atout__titre {
+	font: 600 18px/24px var(--font-title);
+	color: var(--ink);
+}
+.atout__texte {
+	margin-top: var(--space-1);
+	font: 400 17px/26px var(--font-body);
+	color: var(--ink-soft);
+}
+
+/* --- Question FAQ ----------------------------------------------------------
+   Figma : « Question FAQ », Ouvert = Oui | Non → <details> natif, sans JS.
+   <details class="faq" open>
+     <summary>Qui peut s'inscrire ?
+       <svg class="icon icon--22 faq__plus">…plus</svg>
+       <svg class="icon icon--22 faq__moins">…minus</svg>
+     </summary>
+     <p>…</p>
+   </details>                                                              */
+.faq {
+	padding: var(--space-5) 0;
+	border-bottom: var(--stroke-hair) solid var(--rule);
+}
+.faq summary {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-4);
+	font: 600 18px/24px var(--font-title);
+	color: var(--ink);
+	list-style: none;
+	cursor: pointer;
+}
+.faq summary::-webkit-details-marker {
+	display: none;
+}
+.faq summary:focus-visible {
+	outline: none;
+	box-shadow: var(--focus-ring);
+}
+.faq p {
+	margin-top: var(--space-2);
+	font: 400 17px/26px var(--font-body);
+	color: var(--ink-soft);
+}
+.faq .faq__moins {
+	display: none;
+}
+.faq[open] .faq__plus {
+	display: none;
+}
+.faq[open] .faq__moins {
+	display: block;
+}
+
+/* --- Étiquette de couverture (connexion) ----------------------------------- */
+.etiquette {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-4);
+	width: 400px;
+	max-width: 100%;
+	padding: var(--space-8) var(--space-10);
+	background: var(--paper-raised);
+	border: var(--stroke-pen) solid var(--ink);
+	border-radius: var(--radius-xl);
+	box-shadow: var(--shadow-etiquette);
+	transform: rotate(2deg);
+	text-align: center;
+}
+.etiquette__titre {
+	font: italic 600 64px/68px var(--font-title); /* Cahier/Logo XL */
+	letter-spacing: -1.5px;
+	color: var(--ink);
+}
+.etiquette__ligne {
+	display: flex;
+	align-items: baseline;
+	gap: var(--space-2);
+	padding-bottom: var(--space-1);
+	border-bottom: var(--stroke-hair) dashed var(--rule-blue);
+	text-align: left;
+}
+.etiquette__cle {
+	font: 500 11px/14px var(--font-mono);
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--ink-soft);
+}
+.etiquette__valeur {
+	font: 400 21px/22px var(--font-hand);
+	color: var(--ink);
+}
+
+/* =========================================================================
+   Page d'accueil — mise en page des sections (maquette « 00 · Accueil »)
+   ========================================================================= */
+
+/* --- Navigation du site public -------------------------------------------
+   Bureau : logo · liens · séparateur · Se connecter · Demander l'accès
+   Mobile : les liens passent dans un menu déroulant (API popover)       */
+.site-nav {
+	display: flex;
+	align-items: center;
+	gap: var(--space-6);
+	padding: var(--space-5) var(--space-16);
+	border-bottom: var(--stroke-hair) solid var(--rule);
+	background: var(--paper-raised);
+}
+.site-nav__logo {
+	display: flex;
+	align-items: baseline;
+	gap: var(--space-2);
+	margin-right: auto;
+	color: var(--ink);
+	text-decoration: none;
+}
+.site-nav__nom {
+	font: italic 600 32px/36px var(--font-title); /* Cahier/Logo */
+	letter-spacing: -0.5px;
+}
+.site-nav__sous-titre {
+	font: 400 18px/20px var(--font-hand); /* Cahier/Note S */
+	color: var(--pen);
+}
+.site-nav__liens[popover] {
+	/* sur bureau, le popover est affiché comme une simple rangée de liens */
+	position: static;
+	display: flex;
+	align-items: center;
+	gap: var(--space-6);
+	width: auto;
+	height: auto;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	overflow: visible;
+}
+.site-nav__trait {
+	width: 1px;
+	height: 24px;
+	background: var(--rule);
+}
+.site-nav__menu {
+	display: none;
+}
+
+/* --- Titre de section : grand titre + annotation manuscrite --------------- */
+.section-titre {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-1);
+}
+.section-titre--centre {
+	align-items: center;
+	text-align: center;
+}
+
+/* --- Sections ------------------------------------------------------------- */
+.section {
+	padding: var(--space-16);
+	border-top: var(--stroke-hair) solid var(--rule);
+}
+.section--papier {
+	background: var(--paper);
+}
+
+/* Hero : accroche à gauche, feuille d'exemple à droite */
+.hero {
+	display: flex;
+	align-items: center;
+	gap: var(--space-16);
+	padding: var(--space-16);
+	overflow: hidden;
+}
+.hero__accroche {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: var(--space-6);
+	width: 600px;
+	max-width: 100%;
+	flex-shrink: 0;
+}
+.hero__sur-titre {
+	display: inline-block;
+	transform: rotate(2deg);
+	transform-origin: left;
+}
+.hero__titre em {
+	font-style: normal;
+	color: var(--pen);
+}
+.hero__chapeau {
+	color: var(--ink-soft);
+}
+.hero__actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-4);
+	padding-top: var(--space-2);
+}
+.hero__reassurance {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+	font: 400 12px/16px var(--font-mono);
+	color: var(--ink-faint);
+}
+.hero__visuel {
+	position: relative;
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: var(--space-3);
+}
+.hero__postit {
+	position: absolute;
+	top: -9px;
+	right: 9px;
+	width: 220px;
+	z-index: 1;
+}
+
+/* Feuille d'exemple (aperçu du forum dans le hero) */
+.feuille-exemple {
+	width: 600px;
+	max-width: 100%;
+	padding: var(--space-6);
+	background: var(--paper);
+	border: var(--stroke-hair) solid var(--rule);
+	border-radius: var(--radius-s);
+	box-shadow: var(--shadow-fiche);
+}
+.feuille-exemple__entete {
+	display: flex;
+	align-items: baseline;
+	gap: var(--space-3);
+	padding-bottom: var(--space-3);
+}
+.feuille-exemple__meta {
+	font: 400 12px/16px var(--font-mono);
+	color: var(--ink-faint);
+}
+.feuille-exemple .intercalaire[aria-current='page'] {
+	border-bottom-color: var(--paper);
+}
+
+/* Comment ça marche : trois fiches bristol */
+.etapes {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: var(--space-8);
+	margin-top: var(--space-10);
+}
+
+/* Pourquoi fermé : texte à gauche, atouts à droite */
+.deux-colonnes {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--space-16);
+}
+.deux-colonnes__texte {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-4);
+	width: 460px;
+	flex-shrink: 0;
+}
+.deux-colonnes__texte .t-lead {
+	color: var(--ink-soft);
+}
+.atouts {
+	flex: 1;
+	min-width: 0;
+}
+
+/* Pour les écoles : bandeau couleur couverture de cahier */
+.ecoles {
+	display: flex;
+	align-items: center;
+	gap: var(--space-16);
+	padding: var(--space-16);
+	background: var(--cover);
+	color: var(--paper-raised);
+}
+.ecoles__texte {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-4);
+}
+.ecoles__sur-titre {
+	font: 400 21px/22px var(--font-hand);
+	color: var(--hl-yellow);
+}
+.ecoles__points {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-4);
+}
+.ecoles__points li {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+	font: 500 14px/20px var(--font-ui);
+}
+.ecoles__postit {
+	width: 300px;
+	flex-shrink: 0;
+}
+/* en mode nuit la couverture devient kraft : on garde un texte foncé */
+:root[data-theme='dark'] .ecoles {
+	color: #1f2944;
+}
+:root[data-theme='dark'] .ecoles__sur-titre {
+	color: #2c47b0;
+}
+
+/* FAQ centrée */
+.faq-section {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: var(--space-6);
+	padding: var(--space-16);
+}
+.faq-liste {
+	width: 880px;
+	max-width: 100%;
+}
+
+/* Pied de page */
+.pied {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: var(--space-6);
+	padding: var(--space-8) var(--space-16);
+	background: var(--paper);
+	border-top: var(--stroke-pen) solid var(--margin);
+}
+.pied__signature {
+	display: flex;
+	flex-direction: column;
+	margin-right: auto;
+}
+.pied__copyright {
+	font: 400 12px/16px var(--font-mono);
+	color: var(--ink-faint);
+}
+
+/* --- Accueil sur mobile (page « M1 · Accueil ») --------------------------- */
+@media (max-width: 1100px) {
+	.hero {
+		flex-direction: column;
+		align-items: stretch;
+	}
+	.hero__accroche {
+		width: auto;
+	}
+	.deux-colonnes {
+		flex-direction: column;
+		gap: var(--space-6);
+	}
+	.deux-colonnes__texte {
+		width: auto;
+	}
+}
+@media (max-width: 767px) {
+	.site-nav {
+		position: sticky;
+		top: 0;
+		z-index: 10;
+		gap: var(--space-3);
+		padding: var(--space-3) var(--space-4);
+	}
+	.site-nav__sous-titre {
+		display: none;
+	}
+	.site-nav__menu {
+		display: grid;
+		place-items: center;
+		padding: 0;
+		border: 0;
+		background: none;
+		color: var(--ink);
+		cursor: pointer;
+	}
+	.site-nav__liens[popover] {
+		position: fixed;
+		inset: 64px var(--space-4) auto auto;
+		flex-direction: column;
+		align-items: stretch;
+		gap: var(--space-2);
+		padding: var(--space-4);
+		background: var(--paper-raised);
+		border: var(--stroke-pen) solid var(--ink);
+		border-radius: var(--radius-s);
+		box-shadow: var(--shadow-tampon);
+	}
+	.site-nav__liens[popover]:not(:popover-open) {
+		display: none;
+	}
+	.site-nav__trait {
+		width: auto;
+		height: 1px;
+	}
+	.site-nav__demande {
+		display: none;
+	}
+
+	.hero,
+	.section,
+	.ecoles,
+	.faq-section {
+		padding: var(--space-10) var(--space-4);
+	}
+	.hero {
+		gap: var(--space-8);
+	}
+	.hero__actions .btn--encre {
+		width: 100%;
+	}
+	.hero__postit {
+		display: none;
+	}
+	.feuille-exemple {
+		padding: var(--space-4);
+	}
+	.etapes {
+		grid-template-columns: 1fr;
+		gap: var(--space-5);
+		margin-top: var(--space-6);
+	}
+	.ecoles {
+		flex-direction: column;
+		align-items: stretch;
+		gap: var(--space-6);
+	}
+	.ecoles__postit {
+		width: auto;
+	}
+	.pied {
+		flex-direction: column;
+		align-items: flex-start;
+		padding: var(--space-8) var(--space-4);
+	}
+}
