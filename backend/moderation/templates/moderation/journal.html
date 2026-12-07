@@ -1,0 +1,30 @@
+{% extends 'moderation/base_admin.html' %}
+{% block titre %}Journal d'audit{% endblock %}
+{% block entete %}Journal d'audit{% endblock %}
+{% block titre_mobile %}Journal d'audit{% endblock %}
+{% block contenu %}
+<h1 class="sr-only">Journal d'audit</h1>
+<div class="registre-defile">
+	<table class="registre">
+		<thead><tr><th>Date</th><th>Par</th><th>Action</th><th>Cible</th><th>Adresse IP</th></tr></thead>
+		<tbody>
+			{% for entree in entrees %}
+			<tr>
+				<td class="registre__meta">{{ entree.date_action|date:"d/m/Y H:i" }}</td>
+				<td>{{ entree.acteur }}</td>
+				<td>{{ entree.get_action_display }}</td>
+				<td>{{ entree.cible_type }} n° {{ entree.cible_id }}</td>
+				<td class="registre__meta">{{ entree.adresse_ip|default:"—" }}</td>
+			</tr>
+			{% empty %}
+			<tr><td colspan="5">Le journal est vide.</td></tr>
+			{% endfor %}
+		</tbody>
+	</table>
+</div>
+<nav class="pagination" aria-label="Pagination">
+	<p class="pagination__resume">page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}</p>
+	{% if page_obj.has_previous %}<a class="btn btn--crayon" href="?page={{ page_obj.previous_page_number }}">Précédent</a>{% endif %}
+	{% if page_obj.has_next %}<a class="btn btn--crayon" href="?page={{ page_obj.next_page_number }}">Suivant</a>{% endif %}
+</nav>
+{% endblock %}

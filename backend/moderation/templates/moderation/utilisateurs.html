@@ -1,0 +1,73 @@
+{% extends 'moderation/base_admin.html' %}
+{% block titre %}Utilisateurs{% endblock %}
+{% block entete %}Utilisateurs{% endblock %}
+{% block titre_mobile %}Utilisateurs{% endblock %}
+{% block contenu %}
+<h1 class="sr-only">Utilisateurs</h1>
+
+<form class="outils" method="get">
+	<div class="champ">
+		<label class="champ__libelle" for="q">Rechercher</label>
+		<input class="champ__saisie" id="q" name="q" type="search" value="{{ q }}" placeholder="nom, e-mail, promo…" />
+	</div>
+	<input type="hidden" name="statut" value="{{ statut }}" />
+	<button class="btn btn--crayon" type="submit">Chercher</button>
+	<a class="btn btn--crayon" href="?format=csv&amp;statut={{ statut|urlencode }}&amp;q={{ q|urlencode }}">Exporter (CSV)</a>
+</form>
+
+<div>
+	<nav class="intercalaires" aria-label="Filtrer les utilisateurs">
+		{% for valeur, libelle, total in onglets %}
+		<a class="intercalaire" href="?statut={{ valeur }}&amp;q={{ q|urlencode }}" {% if valeur == statut %}aria-current="page"{% endif %}>{{ libelle }} · {{ total }}</a>
+		{% endfor %}
+	</nav>
+	<div class="registre-defile">
+		<table class="registre">
+			<thead>
+				<tr><th>Utilisateur</th><th>Espace</th><th>Rôle</th><th>Statut</th><th>Dernière activité</th><th><span class="sr-only">Actions</span></th></tr>
+			</thead>
+			<tbody>
+				{% for compte in utilisateurs %}
+				<tr>
+					<td>
+						<div class="personne">
+							<span class="avatar avatar--s" aria-hidden="true">{{ compte.initiales }}</span>
+							<div><p class="personne__nom">{{ compte }}</p><p class="personne__email">{{ compte.email }}</p></div>
+						</div>
+					</td>
+					<td>{% for adhesion in compte.adhesions.all %}{{ adhesion.espace }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+					<td>
+						{% if compte.est_admin %}<span class="surligneur surligneur--jaune">Admin</span>
+						{% elif compte.est_moderateur %}<span class="surligneur surligneur--bleu">Modération</span>
+						{% else %}<span class="surligneur surligneur--papier">Étudiant</span>{% endif %}
+					</td>
+					<td>
+						<span class="tampon tampon--{% if compte.statut == 'actif' %}vert{% elif compte.statut == 'attente' %}bleu{% else %}rouge{% endif %}">{{ compte.get_statut_display }}</span>
+					</td>
+					<td class="registre__meta">{% if compte.derniere_activite %}il y a {{ compte.derniere_activite|timesince }}{% else %}—{% endif %}</td>
+					<td>
+						{% if not compte.est_admin and compte.statut != 'attente' %}
+						<form method="post" action="{% url 'moderation:statut_compte' pk=compte.pk %}">
+							{% csrf_token %}
+							{% if compte.statut == 'suspendu' %}
+							<button class="btn btn--lien" name="action" value="reactiver">Réactiver</button>
+							{% else %}
+							<button class="btn btn--lien" name="action" value="suspendre">Suspendre 7 jours</button>
+							{% endif %}
+						</form>
+						{% endif %}
+					</td>
+				</tr>
+				{% empty %}
+				<tr><td colspan="6">Aucun compte ne correspond.</td></tr>
+				{% endfor %}
+			</tbody>
+		</table>
+	</div>
+	<nav class="pagination" aria-label="Pagination">
+		<p class="pagination__resume">page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}</p>
+		{% if page_obj.has_previous %}<a class="btn btn--crayon" href="?page={{ page_obj.previous_page_number }}&amp;statut={{ statut|urlencode }}&amp;q={{ q|urlencode }}">Précédent</a>{% endif %}
+		{% if page_obj.has_next %}<a class="btn btn--crayon" href="?page={{ page_obj.next_page_number }}&amp;statut={{ statut|urlencode }}&amp;q={{ q|urlencode }}">Suivant</a>{% endif %}
+	</nav>
+</div>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends 'moderation/base_admin.html' %}
+{% block titre %}Tableau de bord{% endblock %}
+{% block entete %}Tableau de bord{% endblock %}
+{% block titre_mobile %}Tableau de bord{% endblock %}
+{% block contenu %}
+<h1 class="sr-only">Tableau de bord</h1>
+
+<ul class="fiches" role="list">
+	<li class="fiche rot" style="--rot: 1deg">
+		<p class="fiche__libelle">Étudiants inscrits</p>
+		<div class="fiche__corps"><p class="fiche__valeur">{{ nb_inscrits }}</p><span class="note note--vert">+{{ nouveaux }} cette semaine</span></div>
+	</li>
+	<li class="fiche rot" style="--rot: -0.8deg">
+		<p class="fiche__libelle">En attente</p>
+		<div class="fiche__corps"><p class="fiche__valeur">{{ nb_attente }}</p></div>
+	</li>
+	<li class="fiche rot" style="--rot: 0.6deg">
+		<p class="fiche__libelle">Signalements ouverts</p>
+		<div class="fiche__corps"><p class="fiche__valeur">{{ nb_signalements }}</p></div>
+	</li>
+	<li class="fiche rot" style="--rot: -1deg">
+		<p class="fiche__libelle">Sujets (7 jours)</p>
+		<div class="fiche__corps"><p class="fiche__valeur">{{ nb_sujets }}</p></div>
+	</li>
+</ul>
+
+<section aria-labelledby="titre-activite">
+	<h2 class="t-title" id="titre-activite">Activité par espace</h2>
+	<ul class="barres" role="list">
+		{% for espace in activite %}
+		<li class="barre" style="--valeur: {{ espace.nb }}; --max: {{ activite_max }}">
+			<span class="barre__espace">{{ espace.nom }}</span>
+			<span class="barre__piste">
+				<span class="barre__trait surligneur--{% cycle 'jaune' 'rose' 'vert' 'bleu' %}"></span>
+				<span class="barre__valeur">{{ espace.nb }}</span>
+			</span>
+		</li>
+		{% endfor %}
+	</ul>
+</section>
+
+<section aria-labelledby="titre-inscriptions">
+	<form method="post" action="{% url 'moderation:valider_inscriptions' %}">
+		{% csrf_token %}
+		<div class="bloc-entete">
+			<h2 class="t-title" id="titre-inscriptions">Inscriptions à valider</h2>
+			<span class="tampon tampon--bleu">{{ nb_attente }} en attente</span>
+			<div class="bloc-entete__actions">
+				<button class="btn btn--encre" type="submit">Valider la sélection</button>
+			</div>
+		</div>
+		<div class="registre-defile">
+			<table class="registre">
+				<thead>
+					<tr><th><span class="sr-only">Sélection</span></th><th>Étudiant</th><th>Espace demandé</th><th>Demandé</th></tr>
+				</thead>
+				<tbody>
+					{% for compte in inscriptions %}
+					<tr>
+						<td><input type="checkbox" name="ids" value="{{ compte.pk }}" aria-label="Sélectionner {{ compte }}" /></td>
+						<td>
+							<div class="personne">
+								<span class="avatar avatar--s" aria-hidden="true">{{ compte.initiales }}</span>
+								<div><p class="personne__nom">{{ compte }}</p><p class="personne__email">{{ compte.email }}</p></div>
+							</div>
+						</td>
+						<td>{% for adhesion in compte.adhesions.all %}{{ adhesion.espace }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+						<td class="registre__meta">il y a {{ compte.date_joined|timesince }}</td>
+					</tr>
+					{% empty %}
+					<tr><td colspan="4">Aucune inscription en attente.</td></tr>
+					{% endfor %}
+				</tbody>
+			</table>
+		</div>
+	</form>
+</section>
+{% endblock %}

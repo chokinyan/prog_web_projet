@@ -1,0 +1,88 @@
+{% extends 'moderation/base_admin.html' %}
+{% block titre %}Signalements{% endblock %}
+{% block entete %}Signalements <span class="note">{{ nb_ouverts }} ouverts</span>{% endblock %}
+{% block titre_mobile %}Signalements{% endblock %}
+{% block contenu %}
+<h1 class="sr-only">Signalements</h1>
+<div>
+	<nav class="intercalaires" aria-label="Filtrer les signalements">
+		<a class="intercalaire" href="?statut=ouvert" {% if statut == 'ouvert' %}aria-current="page"{% endif %}>Ouverts · {{ nb_ouverts }}</a>
+		<a class="intercalaire" href="?statut=traite" {% if statut == 'traite' %}aria-current="page"{% endif %}>Traités</a>
+		<a class="intercalaire" href="?statut=tous" {% if statut == 'tous' %}aria-current="page"{% endif %}>Tous</a>
+	</nav>
+
+	<div class="moderation">
+		<nav class="signalements" aria-label="File des signalements">
+			{% for ligne in lignes %}
+			<a class="signalement" href="?statut={{ statut }}&amp;p={{ ligne.pk }}" {% if ligne.pk == choisie.pk %}aria-current="true"{% endif %}>
+				<span class="signalement__entete">
+					<span class="surligneur surligneur--rose">{{ ligne.motif }}</span>
+					<span class="signalement__date">il y a {{ ligne.dernier|timesince }}</span>
+				</span>
+				<span class="signalement__titre">{{ ligne.titre }}</span>
+				<span class="signalement__meta">Signalé {{ ligne.nb }} fois · {{ ligne.espace }}</span>
+			</a>
+			{% empty %}
+			<p class="note">rien à traiter, bravo !</p>
+			{% endfor %}
+		</nav>
+
+		{% if choisie %}
+		<article class="detail" aria-labelledby="titre-signalement">
+			<div class="detail__entete">
+				<h2 class="t-title" id="titre-signalement">{{ sujet.titre }}</h2>
+				<span class="tampon tampon--{% if a_traiter %}rouge{% else %}vert{% endif %}">{% if a_traiter %}Ouvert{% else %}Traité{% endif %}</span>
+				{% if choisie.supprime_le %}<span class="note note--rouge">post retiré</span>{% endif %}
+			</div>
+			<p class="detail__meta">{{ sujet.espace }}{% if sujet.cours %} · {{ sujet.cours }}{% endif %}</p>
+
+			<section>
+				<h3 class="bloc-titre">Contenu signalé</h3>
+				<blockquote class="citation">
+					<div class="citation__auteur"><span class="identite-ligne__nom">{{ nom_auteur }}</span></div>
+					<div class="t-body">{{ choisie.contenu|linebreaks }}</div>
+					{% for piece in choisie.pieces_jointes.all %}<p class="citation__piece">{{ piece.nom_fichier }}</p>{% endfor %}
+				</blockquote>
+			</section>
+
+			<section>
+				<h3 class="bloc-titre">Pourquoi on le signale</h3>
+				<ul role="list">
+					{% for signalement in signalements %}
+					<li class="motif-ligne">
+						<span class="motif-ligne__qui">{{ signalement.emetteur }}</span>
+						<span class="motif-ligne__texte">
+							{{ signalement.get_motif_display }}{% if signalement.commentaire %} : {{ signalement.commentaire }}{% endif %}
+							{% if signalement.decision %}({{ signalement.get_decision_display }} par {{ signalement.traite_par }}){% endif %}
+						</span>
+					</li>
+					{% endfor %}
+				</ul>
+			</section>
+
+			{% if identite %}
+			<section>
+				<h3 class="bloc-titre">Identité réelle · admins seulement</h3>
+				<div class="identite">
+					<div class="identite__textes">
+						<p class="identite__nom">{{ identite }} · {{ identite.email }}</p>
+						<p class="identite__note">ta consultation est notée dans le journal d'audit</p>
+					</div>
+				</div>
+			</section>
+			{% endif %}
+
+			{% if a_traiter %}
+			<form class="decision" method="post" action="{% url 'moderation:decision' pk=choisie.pk %}">
+				{% csrf_token %}
+				<button class="btn btn--rouge" name="decision" value="retire">Retirer le post</button>
+				<button class="btn btn--crayon" name="decision" value="averti">Avertir l'auteur</button>
+				{% if user.est_admin %}<button class="btn btn--crayon" name="decision" value="suspendu">Suspendre 7 jours</button>{% endif %}
+				<button class="btn btn--lien" name="decision" value="classe">Classer sans suite</button>
+			</form>
+			{% endif %}
+		</article>
+		{% endif %}
+	</div>
+</div>
+{% endblock %}

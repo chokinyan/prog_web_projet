@@ -1,0 +1,81 @@
+{% load static %}<!doctype html>
+<html lang="fr">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>{% block titre %}{% endblock %} · Admin · Agora</title>
+		<link rel="stylesheet" href="{% static 'css/style.css' %}" />
+		<script src="{% static 'js/script.js' %}" defer></script>
+	</head>
+	<body>
+		<a class="evitement" href="#contenu">Aller au contenu</a>
+		<div class="app">
+			<nav class="marge" id="menu" popover aria-label="Navigation de l'administration">
+				<button class="marge__fermer" type="button" popovertarget="menu" popovertargetaction="hide" aria-label="Fermer le menu">
+					<svg class="icon icon--22" aria-hidden="true"><use href="{% static 'css/icons.svg' %}#x"></use></svg>
+				</button>
+				<span class="marge__logo">
+					<span class="marge__nom">Agora</span>
+					<span class="marge__sous-titre">salle des profs ✎</span>
+				</span>
+
+				{% with page=request.resolver_match.url_name %}
+				{% if user.est_admin %}
+				<a class="nav-item" href="{% url 'moderation:tableau' %}" {% if page == 'tableau' %}aria-current="page"{% endif %}>
+					<svg class="icon" aria-hidden="true"><use href="{% static 'css/icons.svg' %}#chart"></use></svg>
+					<span class="nav-item__label">Tableau de bord</span>
+				</a>
+				<a class="nav-item" href="{% url 'moderation:utilisateurs' %}" {% if page == 'utilisateurs' %}aria-current="page"{% endif %}>
+					<svg class="icon" aria-hidden="true"><use href="{% static 'css/icons.svg' %}#users"></use></svg>
+					<span class="nav-item__label">Utilisateurs</span>
+				</a>
+				{% endif %}
+				<p class="marge__rubrique">Modération</p>
+				<a class="nav-item" href="{% url 'moderation:signalements' %}" {% if page == 'signalements' %}aria-current="page"{% endif %}>
+					<svg class="icon" aria-hidden="true"><use href="{% static 'css/icons.svg' %}#flag"></use></svg>
+					<span class="nav-item__label">Signalements</span>
+				</a>
+				{% if user.est_admin %}
+				<a class="nav-item" href="{% url 'moderation:journal' %}" {% if page == 'journal' %}aria-current="page"{% endif %}>
+					<svg class="icon" aria-hidden="true"><use href="{% static 'css/icons.svg' %}#shield"></use></svg>
+					<span class="nav-item__label">Journal d'audit</span>
+				</a>
+				{% endif %}
+				{% endwith %}
+
+				<a class="btn btn--lien marge__retour" href="/">Retour au forum</a>
+				<div class="marge__moi">
+					<span class="avatar avatar--m" aria-hidden="true">{{ user.initiales }}</span>
+					<div><p class="marge__moi-nom">{{ user }}</p></div>
+				</div>
+			</nav>
+
+			<div class="app__principal">
+				<header class="barre-haut">
+					<p class="barre-haut__titre">{% block entete %}{% endblock %}</p>
+					<div class="barre-haut__actions">
+						<button class="bascule-theme" type="button" data-bascule-theme>☾ nuit</button>
+					</div>
+				</header>
+				<header class="barre-mobile">
+					<button class="barre-mobile__bouton" type="button" popovertarget="menu" aria-label="Ouvrir le menu">
+						<svg class="icon icon--22" aria-hidden="true"><use href="{% static 'css/icons.svg' %}#menu"></use></svg>
+					</button>
+					<span class="barre-mobile__titre">{% block titre_mobile %}{% endblock %}</span>
+					<div class="barre-mobile__actions">
+						<button class="bascule-theme" type="button" data-bascule-theme aria-label="Changer de thème">☾</button>
+					</div>
+				</header>
+
+				<main class="page page--empilee" id="contenu">
+					{% if messages %}
+					<div role="status">
+						{% for message in messages %}<p class="note">{{ message }}</p>{% endfor %}
+					</div>
+					{% endif %}
+					{% block contenu %}{% endblock %}
+				</main>
+			</div>
+		</div>
+	</body>
+</html>
