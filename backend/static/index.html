@@ -1,4 +1,5 @@
 <!doctype html>
+{% load static %}
 <html lang="fr">
 	<head>
 		<meta charset="UTF-8" />
@@ -7,8 +8,8 @@
 			name="description"
 			content="Agora, le forum fermé des étudiants de l'ENSISA : questions de cours, fiches de révision et vie de promo." />
 		<title>Agora · le cahier de la promo</title>
-		<link rel="stylesheet" href="assets/css/style.css" />
-		<script src="assets/js/script.js" defer></script>
+		<link rel="stylesheet" href="{% static 'assets/css/style.css' %}" />
+		<script src="{% static 'assets/js/script.js' %}" defer></script>
 	</head>
 	<body>
 		<a class="evitement" href="#contenu">Aller au contenu</a>
