@@ -13,3 +13,11 @@ def fil(request):
 
 def sujet(request):
     return render(request, "sujet.html")
+
+
+def err404(request, exception):
+    return render(request, "404.html", status=404)
+
+
+def err500(request):
+    return render(request, "500.html", status=500)
