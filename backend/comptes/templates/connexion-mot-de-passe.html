@@ -1,133 +1,114 @@
-<!doctype html>
-<html lang="fr">
-	<head>
-		<meta charset="UTF-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<title>Connexion par mot de passe · Agora</title>
-		<link rel="stylesheet" href="assets/css/style.css" />
-		<script src="assets/js/script.js" defer></script>
-	</head>
-	<body>
-		<a class="evitement" href="#formulaire">Aller au formulaire</a>
+{% extends "head.html" %} {% load static %} {% block title %}Connexion avec un
+mot de passe · Agora{% endblock title %} {% block content %}
+<a class="evitement" href="#formulaire">Aller au formulaire</a>
 
-		<main class="entree">
-			<section class="entree__couverture" aria-label="Présentation">
-				<div class="etiquette">
-					<a
-						class="etiquette__titre"
-						href="index.html"
-						style="text-decoration: none"
-						>Agora</a
-					>
-					<p class="etiquette__sous-titre">le cahier de la promo</p>
-					<p class="etiquette__ligne">
-						<span class="etiquette__cle">École :</span>
-						<span class="etiquette__valeur">ENSISA · Mulhouse</span>
-					</p>
-					<p class="etiquette__ligne">
-						<span class="etiquette__cle">Classe :</span>
-						<span class="etiquette__valeur">toutes les promos</span>
-					</p>
-					<p class="etiquette__ligne">
-						<span class="etiquette__cle">Année :</span>
-						<span class="etiquette__valeur">2026 – 2027</span>
-					</p>
-				</div>
-				<p class="entree__accroche">
-					Le forum fermé des étudiants. Entrée réservée aux adresses
-					universitaires vérifiées.
+<main class="entree">
+	<section class="entree__couverture" aria-label="Présentation">
+		<div class="etiquette">
+			<a
+				class="etiquette__titre"
+				href="{% url 'forum:accueil' %}"
+				style="text-decoration: none"
+				>Agora</a
+			>
+			<p class="etiquette__sous-titre">le cahier de la promo</p>
+			<p class="etiquette__ligne">
+				<span class="etiquette__cle">École :</span>
+				<span class="etiquette__valeur">ENSISA · Mulhouse</span>
+			</p>
+			<p class="etiquette__ligne">
+				<span class="etiquette__cle">Classe :</span>
+				<span class="etiquette__valeur">toutes les promos</span>
+			</p>
+			<p class="etiquette__ligne">
+				<span class="etiquette__cle">Année :</span>
+				<span class="etiquette__valeur">2026 – 2027</span>
+			</p>
+		</div>
+		<p class="entree__accroche">
+			Le forum fermé des étudiants. Entrée réservée aux adresses
+			universitaires vérifiées.
+		</p>
+	</section>
+
+	<section class="entree__feuille" id="formulaire">
+		<form
+			class="formulaire formulaire--large"
+			action="{% url 'comptes:connexion_mot_de_passe' %}"
+			method="get"
+			novalidate
+			data-formulaire-connexion>
+			<a
+				class="btn btn--lien formulaire__retour"
+				href="{% url 'comptes:connexion' %}">
+				<svg aria-hidden="true">
+					<use
+						href="{% static 'assets/css/icons.svg' %}#arrow-left"></use>
+				</svg>
+				Autres façons de te connecter
+			</a>
+
+			<div>
+				<h1 class="t-display">Avec un mot de passe</h1>
+				<p class="formulaire__sous-titre">
+					Pour les comptes créés sur invitation.
 				</p>
-			</section>
+			</div>
 
-			<section class="entree__feuille" id="formulaire">
-				<!--
-          Formulaire classique. Avec Django :
-            <form method="post" action="{% url 'comptes:connexion' %}"> {% csrf_token %} …
-          Ici, script.js vérifie seulement le format de l'adresse avant l'envoi.
-        -->
-				<form
-					class="formulaire formulaire--large"
-					action="fil.html"
-					method="get"
-					novalidate
-					data-formulaire-connexion>
-					<a
-						class="btn btn--lien formulaire__retour"
-						href="connexion.html">
-						<svg aria-hidden="true">
-							<use href="assets/css/icons.svg#arrow-left"></use>
-						</svg>
-						Autres façons de te connecter
-					</a>
+			<p class="formulaire__erreur" role="alert" hidden data-erreur></p>
 
-					<div>
-						<h1 class="t-display">Avec un mot de passe</h1>
-						<p class="formulaire__sous-titre">
-							Pour les comptes créés sur invitation.
-						</p>
-					</div>
+			<div class="champ">
+				<label class="champ__libelle" for="email"
+					>Adresse universitaire</label
+				>
+				<input
+					class="champ__saisie"
+					id="email"
+					name="email"
+					type="email"
+					autocomplete="email"
+					placeholder="prenom.nom@uha.fr"
+					aria-describedby="email-aide"
+					required />
+				<p class="champ__aide" id="email-aide">
+					seules les adresses vérifiées passent
+				</p>
+			</div>
 
-					<p
-						class="formulaire__erreur"
-						role="alert"
-						hidden
-						data-erreur></p>
+			<div class="champ">
+				<label class="champ__libelle" for="mot-de-passe"
+					>Mot de passe</label
+				>
+				<input
+					class="champ__saisie"
+					id="mot-de-passe"
+					name="password"
+					type="password"
+					autocomplete="current-password"
+					required />
+			</div>
 
-					<div class="champ">
-						<label class="champ__libelle" for="email"
-							>Adresse universitaire</label
-						>
-						<input
-							class="champ__saisie"
-							id="email"
-							name="email"
-							type="email"
-							autocomplete="email"
-							placeholder="prenom.nom@uha.fr"
-							aria-describedby="email-aide"
-							required />
-						<p class="champ__aide" id="email-aide">
-							seules les adresses vérifiées passent
-						</p>
-					</div>
+			<button class="btn btn--encre btn--block" type="submit">
+				Entrer dans le cahier
+			</button>
 
-					<div class="champ">
-						<label class="champ__libelle" for="mot-de-passe"
-							>Mot de passe</label
-						>
-						<input
-							class="champ__saisie"
-							id="mot-de-passe"
-							name="password"
-							type="password"
-							autocomplete="current-password"
-							required />
-					</div>
+			<p class="formulaire__liens">
+				<a class="btn btn--lien" href="#">Mot de passe oublié ?</a>
+			</p>
 
-					<button class="btn btn--encre btn--block" type="submit">
-						Entrer dans le cahier
-					</button>
-
-					<p class="formulaire__liens">
-						<a class="btn btn--lien" href="#"
-							>Mot de passe oublié ?</a
-						>
-					</p>
-
-					<aside
-						class="postit postit--jaune rot"
-						style="--rot: -1.5deg">
-						<p class="postit__titre">Pas encore de compte ?</p>
-						<p class="postit__texte">
-							Inscription sur invitation, ou avec une adresse
-							étudiante validée par un admin.
-						</p>
-						<a class="btn btn--crayon" href="inscription.html"
-							>Demander l'accès</a
-						>
-					</aside>
-				</form>
-			</section>
-		</main>
-	</body>
-</html>
+			<aside class="postit postit--jaune rot" style="--rot: -1.5deg">
+				<p class="postit__titre">Pas encore de compte ?</p>
+				<p class="postit__texte">
+					Inscription sur invitation, ou avec une adresse étudiante
+					validée par un admin.
+				</p>
+				<a
+					class="btn btn--crayon"
+					href="{% url 'comptes:inscription' %}"
+					>Demander l'accès</a
+				>
+			</aside>
+		</form>
+	</section>
+</main>
+{% endblock content %}

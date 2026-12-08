@@ -1,176 +1,168 @@
-<!doctype html>
-<html lang="fr">
-	<head>
-		<meta charset="UTF-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<title>Connexion · Agora</title>
-		<link rel="stylesheet" href="assets/css/style.css" />
-		<script src="assets/js/script.js" defer></script>
-	</head>
-	<body>
-		<a class="evitement" href="#formulaire">Aller au formulaire</a>
+{% extends "head.html" %} {% load static %} {% block title %}Connexion · Agora
+{% endblock title %} {% block content %}
+<a class="evitement" href="#formulaire">Aller au formulaire</a>
 
-		<main class="entree">
-			<!-- ===== Colonne gauche : la couverture du cahier ===== -->
-			<section class="entree__couverture" aria-label="Présentation">
-				<div class="etiquette">
-					<a
-						class="etiquette__titre"
-						href="index.html"
-						style="text-decoration: none"
-						>Agora</a
-					>
-					<p class="etiquette__sous-titre">le cahier de la promo</p>
-					<p class="etiquette__ligne">
-						<span class="etiquette__cle">École :</span>
-						<span class="etiquette__valeur">ENSISA · Mulhouse</span>
-					</p>
-					<p class="etiquette__ligne">
-						<span class="etiquette__cle">Classe :</span>
-						<span class="etiquette__valeur">toutes les promos</span>
-					</p>
-					<p class="etiquette__ligne">
-						<span class="etiquette__cle">Année :</span>
-						<span class="etiquette__valeur">2026 – 2027</span>
-					</p>
-				</div>
-				<p class="entree__accroche">
-					Le forum fermé des étudiants. Entrée réservée aux adresses
-					universitaires vérifiées.
-				</p>
-			</section>
+<main class="entree">
+	<!-- ===== Colonne gauche : la couverture du cahier ===== -->
+	<section class="entree__couverture" aria-label="Présentation">
+		<div class="etiquette">
+			<a
+				class="etiquette__titre"
+				href="{% url 'forum:accueil' %}"
+				style="text-decoration: none"
+				>Agora</a
+			>
+			<p class="etiquette__sous-titre">le cahier de la promo</p>
+			<p class="etiquette__ligne">
+				<span class="etiquette__cle">École :</span>
+				<span class="etiquette__valeur">ENSISA · Mulhouse</span>
+			</p>
+			<p class="etiquette__ligne">
+				<span class="etiquette__cle">Classe :</span>
+				<span class="etiquette__valeur">toutes les promos</span>
+			</p>
+			<p class="etiquette__ligne">
+				<span class="etiquette__cle">Année :</span>
+				<span class="etiquette__valeur">2026 – 2027</span>
+			</p>
+		</div>
+		<p class="entree__accroche">
+			Le forum fermé des étudiants. Entrée réservée aux adresses
+			universitaires vérifiées.
+		</p>
+	</section>
 
-			<!-- ===== Colonne droite : choix de la méthode de connexion ===== -->
-			<section class="entree__feuille" id="formulaire">
-				<div class="formulaire">
-					<p class="formulaire__salut" aria-hidden="true">
-						bonjour !
-					</p>
-					<h1 class="t-display">Connexion</h1>
-					<p class="formulaire__sous-titre">
-						Choisis comment entrer dans le cahier.
-					</p>
+	<!-- ===== Colonne droite : choix de la méthode de connexion ===== -->
+	<section class="entree__feuille" id="formulaire">
+		<div class="formulaire">
+			<p class="formulaire__salut" aria-hidden="true">bonjour !</p>
+			<h1 class="t-display">Connexion</h1>
+			<p class="formulaire__sous-titre">
+				Choisis comment entrer dans le cahier.
+			</p>
 
-					<!-- Chaque méthode est un lien : côté Django, chacune pointe vers sa propre vue. -->
-					<div class="methodes">
-						<a class="methode methode--avant" href="fil.html">
-							<svg class="icon icon--24" aria-hidden="true">
-								<use href="assets/css/icons.svg#building"></use>
-							</svg>
-							<span class="methode__textes">
-								<span class="methode__label"
-									>Avec l'ENT de mon université</span
-								>
-								<span class="methode__detail"
-									>CAS de l'UHA · recommandé</span
-								>
-							</span>
-							<svg
-								class="icon icon--18 methode__fleche"
-								aria-hidden="true">
-								<use
-									href="assets/css/icons.svg#arrow-right"></use>
-							</svg>
-						</a>
-						<a class="methode" href="fil.html">
-							<svg class="icon icon--24" aria-hidden="true">
-								<use href="assets/css/icons.svg#cloud"></use>
-							</svg>
-							<span class="methode__textes">
-								<span class="methode__label"
-									>Compte Microsoft de l'université</span
-								>
-								<span class="methode__detail"
-									>ton adresse @uha.fr</span
-								>
-							</span>
-							<svg
-								class="icon icon--18 methode__fleche"
-								aria-hidden="true">
-								<use
-									href="assets/css/icons.svg#arrow-right"></use>
-							</svg>
-						</a>
-						<a class="methode" href="fil.html">
-							<svg class="icon icon--24" aria-hidden="true">
-								<use href="assets/css/icons.svg#key"></use>
-							</svg>
-							<span class="methode__textes">
-								<span class="methode__label">Clé d'accès</span>
-								<span class="methode__detail"
-									>Face ID, Windows Hello, clé USB</span
-								>
-							</span>
-							<svg
-								class="icon icon--18 methode__fleche"
-								aria-hidden="true">
-								<use
-									href="assets/css/icons.svg#arrow-right"></use>
-							</svg>
-						</a>
-						<a class="methode" href="fil.html">
-							<svg class="icon icon--24" aria-hidden="true">
-								<use href="assets/css/icons.svg#wand"></use>
-							</svg>
-							<span class="methode__textes">
-								<span class="methode__label"
-									>Lien magique par e-mail</span
-								>
-								<span class="methode__detail"
-									>un lien valable 15 min, sans mot de
-									passe</span
-								>
-							</span>
-							<svg
-								class="icon icon--18 methode__fleche"
-								aria-hidden="true">
-								<use
-									href="assets/css/icons.svg#arrow-right"></use>
-							</svg>
-						</a>
-
-						<p class="separateur">ou</p>
-
-						<a class="methode" href="connexion-mot-de-passe.html">
-							<svg class="icon icon--24" aria-hidden="true">
-								<use href="assets/css/icons.svg#lock"></use>
-							</svg>
-							<span class="methode__textes">
-								<span class="methode__label"
-									>E-mail et mot de passe</span
-								>
-								<span class="methode__detail"
-									>pour les comptes créés sur invitation</span
-								>
-							</span>
-							<svg
-								class="icon icon--18 methode__fleche"
-								aria-hidden="true">
-								<use
-									href="assets/css/icons.svg#arrow-right"></use>
-							</svg>
-						</a>
-					</div>
-
-					<p class="formulaire__astuce">
-						astuce : tu peux relier plusieurs méthodes au même
-						compte
-					</p>
-
-					<aside
-						class="postit postit--jaune rot"
-						style="--rot: -1.2deg">
-						<p class="postit__titre">Pas encore de compte ?</p>
-						<p class="postit__texte">
-							Inscription sur invitation, ou avec une adresse
-							étudiante validée par un admin.
-						</p>
-						<a class="btn btn--crayon" href="inscription.html"
-							>Demander l'accès</a
+			<!-- Chaque méthode est un lien : côté Django, chacune pointe vers sa propre vue. -->
+			<div class="methodes">
+				<a class="methode methode--avant" href="{% url 'forum:fil' %}">
+					<svg class="icon icon--24" aria-hidden="true">
+						<use
+							href="{% static 'assets/css/icons.svg' %}#building"></use>
+					</svg>
+					<span class="methode__textes">
+						<span class="methode__label"
+							>Avec l'ENT de mon université</span
 						>
-					</aside>
-				</div>
-			</section>
-		</main>
-	</body>
-</html>
+						<span class="methode__detail"
+							>CAS de l'UHA · recommandé</span
+						>
+					</span>
+					<svg
+						class="icon icon--18 methode__fleche"
+						aria-hidden="true">
+						<use
+							href="{% static 'assets/css/icons.svg' %}#arrow-right"></use>
+					</svg>
+				</a>
+				<a class="methode" href="{% url 'forum:fil' %}">
+					<svg class="icon icon--24" aria-hidden="true">
+						<use
+							href="{% static 'assets/css/icons.svg' %}#cloud"></use>
+					</svg>
+					<span class="methode__textes">
+						<span class="methode__label"
+							>Compte Microsoft de l'université</span
+						>
+						<span class="methode__detail">ton adresse @uha.fr</span>
+					</span>
+					<svg
+						class="icon icon--18 methode__fleche"
+						aria-hidden="true">
+						<use
+							href="{% static 'assets/css/icons.svg' %}#arrow-right"></use>
+					</svg>
+				</a>
+				<a class="methode" href="{% url 'forum:fil' %}">
+					<svg class="icon icon--24" aria-hidden="true">
+						<use
+							href="{% static 'assets/css/icons.svg' %}#key"></use>
+					</svg>
+					<span class="methode__textes">
+						<span class="methode__label">Clé d'accès</span>
+						<span class="methode__detail"
+							>Face ID, Windows Hello, clé USB</span
+						>
+					</span>
+					<svg
+						class="icon icon--18 methode__fleche"
+						aria-hidden="true">
+						<use
+							href="{% static 'assets/css/icons.svg' %}#arrow-right"></use>
+					</svg>
+				</a>
+				<a class="methode" href="{% url 'forum:fil' %}">
+					<svg class="icon icon--24" aria-hidden="true">
+						<use
+							href="{% static 'assets/css/icons.svg' %}#wand"></use>
+					</svg>
+					<span class="methode__textes">
+						<span class="methode__label"
+							>Lien magique par e-mail</span
+						>
+						<span class="methode__detail"
+							>un lien valable 15 min, sans mot de passe</span
+						>
+					</span>
+					<svg
+						class="icon icon--18 methode__fleche"
+						aria-hidden="true">
+						<use
+							href="{% static 'assets/css/icons.svg' %}#arrow-right"></use>
+					</svg>
+				</a>
+
+				<p class="separateur">ou</p>
+
+				<a
+					class="methode"
+					href="{% url 'comptes:connexion_mot_de_passe' %}">
+					<svg class="icon icon--24" aria-hidden="true">
+						<use
+							href="{% static 'assets/css/icons.svg' %}#lock"></use>
+					</svg>
+					<span class="methode__textes">
+						<span class="methode__label"
+							>E-mail et mot de passe</span
+						>
+						<span class="methode__detail"
+							>pour les comptes créés sur invitation</span
+						>
+					</span>
+					<svg
+						class="icon icon--18 methode__fleche"
+						aria-hidden="true">
+						<use
+							href="{% static 'assets/css/icons.svg' %}#arrow-right"></use>
+					</svg>
+				</a>
+			</div>
+
+			<p class="formulaire__astuce">
+				astuce : tu peux relier plusieurs méthodes au même compte
+			</p>
+
+			<aside class="postit postit--jaune rot" style="--rot: -1.2deg">
+				<p class="postit__titre">Pas encore de compte ?</p>
+				<p class="postit__texte">
+					Inscription sur invitation, ou avec une adresse étudiante
+					validée par un admin.
+				</p>
+				<a
+					class="btn btn--crayon"
+					href="{% url 'comptes:inscription' %}"
+					>Demander l'accès</a
+				>
+			</aside>
+		</div>
+	</section>
+</main>
+{% endblock content %}

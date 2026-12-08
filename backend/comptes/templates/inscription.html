@@ -1,14 +1,8 @@
-<!doctype html>
-<html lang="fr">
-	<head>
-		<meta charset="UTF-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<title>Demander l'accès · Agora</title>
-		<link rel="stylesheet" href="assets/css/style.css" />
-		<script src="assets/js/script.js" defer></script>
-	</head>
-	<body>
-		<a class="evitement" href="#formulaire">Aller au formulaire</a>
+{% extends "head.html" %}
+{% load static %}
+{% block title %}Demander l'accès · Agora{% endblock title %}
+{% block content %}
+<a class="evitement" href="#formulaire">Aller au formulaire</a>
 
 		<!--
       Page absente de la maquette : construite avec les mêmes composants que
@@ -20,7 +14,7 @@
 				<div class="etiquette">
 					<a
 						class="etiquette__titre"
-						href="index.html"
+						href="{% url 'forum:accueil' %}"
 						style="text-decoration: none"
 						>Agora</a
 					>
@@ -49,15 +43,15 @@
 			<section class="entree__feuille" id="formulaire">
 				<form
 					class="formulaire formulaire--large"
-					action="connexion.html"
+					action="{% url 'comptes:inscription' %}"
 					method="get"
 					novalidate
 					data-formulaire-inscription>
 					<a
 						class="btn btn--lien formulaire__retour"
-						href="connexion.html">
+						href="{% url 'comptes:connexion' %}">
 						<svg aria-hidden="true">
-							<use href="assets/css/icons.svg#arrow-left"></use>
+							<use href="{% static 'assets/css/icons.svg' %}#arrow-left"></use>
 						</svg>
 						J'ai déjà un compte
 					</a>
@@ -188,5 +182,4 @@
 				</form>
 			</section>
 		</main>
-	</body>
-</html>
+	{% endblock content %}

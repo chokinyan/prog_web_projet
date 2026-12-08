@@ -16,20 +16,12 @@ Including another URLconf
 """
 
 from django.contrib import admin
-from django.shortcuts import render
 from django.urls import include, path
-
-# Create your views here.
-
-
-def index(request):
-    return render(request, "index.html")
-
 
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("", include("comptes.urls")),
     path("", include("forum.urls")),
-    path('api/', include('moderation.urls')),
+    path("api/", include("moderation.urls", namespace="api")),
     path("moderation/", include("moderation.urls")),
 ]

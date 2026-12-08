@@ -1,14 +1,8 @@
-<!doctype html>
-<html lang="fr">
-	<head>
-		<meta charset="UTF-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<title>Complexité d'un parcours d'arbre · Agora</title>
-		<link rel="stylesheet" href="assets/css/style.css" />
-		<script src="assets/js/script.js" defer></script>
-	</head>
-	<body>
-		<a class="evitement" href="#contenu">Aller au contenu</a>
+{% extends "head.html" %}
+{% load static %}
+{% block title %}Complexité d'un parcours d'arbre · Agora{% endblock title %}
+{% block content %}
+<a class="evitement" href="#contenu">Aller au contenu</a>
 
 		<div class="app">
 			<!-- ===== Marge (sidebar). Sur mobile : tiroir ouvert par le bouton menu ===== -->
@@ -24,44 +18,44 @@
 					popovertargetaction="hide"
 					aria-label="Fermer le menu">
 					<svg class="icon icon--22" aria-hidden="true">
-						<use href="assets/css/icons.svg#x"></use>
+						<use href="{% static 'assets/css/icons.svg' %}#x"></use>
 					</svg>
 				</button>
-				<a class="marge__logo" href="fil.html">
+				<a class="marge__logo" href="{% url 'forum:fil' %}">
 					<span class="marge__nom">Agora</span>
 					<span class="marge__sous-titre">cahier de la promo</span>
 				</a>
 
-				<a class="nav-item" href="fil.html">
+				<a class="nav-item" href="{% url 'forum:fil' %}">
 					<svg class="icon" aria-hidden="true">
-						<use href="assets/css/icons.svg#home"></use>
+						<use href="{% static 'assets/css/icons.svg' %}#home"></use>
 					</svg>
 					<span class="nav-item__label">Accueil</span>
 				</a>
 				<a class="nav-item" href="#">
 					<svg class="icon" aria-hidden="true">
-						<use href="assets/css/icons.svg#bell"></use>
+						<use href="{% static 'assets/css/icons.svg' %}#bell"></use>
 					</svg>
 					<span class="nav-item__label">Notifications</span>
 					<span class="nav-item__compteur">3</span>
 				</a>
 
 				<p class="marge__rubrique">Mes espaces</p>
-				<a class="nav-item" href="fil.html" aria-current="page">
+				<a class="nav-item" href="{% url 'forum:fil' %}" aria-current="page">
 					<svg class="icon" aria-hidden="true">
-						<use href="assets/css/icons.svg#users"></use>
+						<use href="{% static 'assets/css/icons.svg' %}#users"></use>
 					</svg>
 					<span class="nav-item__label">ENSISA · 1A IR</span>
 				</a>
 				<a class="nav-item" href="#">
 					<svg class="icon" aria-hidden="true">
-						<use href="assets/css/icons.svg#layers"></use>
+						<use href="{% static 'assets/css/icons.svg' %}#layers"></use>
 					</svg>
 					<span class="nav-item__label">ENSISA · Tous</span>
 				</a>
 				<a class="nav-item" href="#">
 					<svg class="icon" aria-hidden="true">
-						<use href="assets/css/icons.svg#message"></use>
+						<use href="{% static 'assets/css/icons.svg' %}#message"></use>
 					</svg>
 					<span class="nav-item__label">Vie associative</span>
 				</a>
@@ -69,25 +63,25 @@
 				<p class="marge__rubrique">Cours</p>
 				<a class="nav-item" href="#">
 					<svg class="icon" aria-hidden="true">
-						<use href="assets/css/icons.svg#book"></use>
+						<use href="{% static 'assets/css/icons.svg' %}#book"></use>
 					</svg>
 					<span class="nav-item__label">Algo &amp; structures</span>
 				</a>
 				<a class="nav-item" href="#">
 					<svg class="icon" aria-hidden="true">
-						<use href="assets/css/icons.svg#book"></use>
+						<use href="{% static 'assets/css/icons.svg' %}#book"></use>
 					</svg>
 					<span class="nav-item__label">Archi des ordinateurs</span>
 				</a>
 				<a class="nav-item" href="#">
 					<svg class="icon" aria-hidden="true">
-						<use href="assets/css/icons.svg#book"></use>
+						<use href="{% static 'assets/css/icons.svg' %}#book"></use>
 					</svg>
 					<span class="nav-item__label">Maths discrètes</span>
 				</a>
 				<a class="nav-item" href="#">
 					<svg class="icon" aria-hidden="true">
-						<use href="assets/css/icons.svg#book"></use>
+						<use href="{% static 'assets/css/icons.svg' %}#book"></use>
 					</svg>
 					<span class="nav-item__label">Maths et signal</span>
 				</a>
@@ -106,7 +100,7 @@
 				<header class="barre-haut">
 					<form class="recherche" role="search" action="#">
 						<svg class="icon icon--18" aria-hidden="true">
-							<use href="assets/css/icons.svg#search"></use>
+							<use href="{% static 'assets/css/icons.svg' %}#search"></use>
 						</svg>
 						<label class="sr-only" for="recherche"
 							>Rechercher</label
@@ -129,7 +123,7 @@
 							href="#"
 							aria-label="Notifications (3 non lues)">
 							<svg class="icon icon--22" aria-hidden="true">
-								<use href="assets/css/icons.svg#bell"></use>
+								<use href="{% static 'assets/css/icons.svg' %}#bell"></use>
 							</svg>
 						</a>
 						<a
@@ -149,15 +143,15 @@
 						popovertarget="menu"
 						aria-label="Ouvrir le menu">
 						<svg class="icon icon--22" aria-hidden="true">
-							<use href="assets/css/icons.svg#menu"></use>
+							<use href="{% static 'assets/css/icons.svg' %}#menu"></use>
 						</svg>
 					</button>
 					<a
 						class="barre-mobile__bouton"
-						href="fil.html"
+						href="{% url 'forum:fil' %}"
 						aria-label="Retour au fil">
 						<svg class="icon icon--22" aria-hidden="true">
-							<use href="assets/css/icons.svg#arrow-left"></use>
+							<use href="{% static 'assets/css/icons.svg' %}#arrow-left"></use>
 						</svg>
 					</a>
 					<span class="barre-mobile__titre"
@@ -176,7 +170,7 @@
 							href="#"
 							aria-label="Notifications">
 							<svg class="icon icon--22" aria-hidden="true">
-								<use href="assets/css/icons.svg#bell"></use>
+								<use href="{% static 'assets/css/icons.svg' %}#bell"></use>
 							</svg>
 						</a>
 						<span class="avatar avatar--s" aria-hidden="true"
@@ -190,11 +184,11 @@
 					<div class="page__colonne">
 						<a
 							class="btn btn--lien"
-							href="fil.html"
+							href="{% url 'forum:fil' %}"
 							style="align-self: flex-start">
 							<svg aria-hidden="true">
 								<use
-									href="assets/css/icons.svg#arrow-left"></use>
+									href="{% static 'assets/css/icons.svg' %}#arrow-left"></use>
 							</svg>
 							Retour à ENSISA · 1A IR
 						</a>
@@ -266,7 +260,7 @@
 									data-score="12">
 									<svg aria-hidden="true">
 										<use
-											href="assets/css/icons.svg#arrow-up"></use>
+											href="{% static 'assets/css/icons.svg' %}#arrow-up"></use>
 									</svg>
 									<span data-score-affiche>12</span> · utile
 								</button>
@@ -286,7 +280,7 @@
 									data-ouvre-dialogue="dialogue-signaler">
 									<svg aria-hidden="true">
 										<use
-											href="assets/css/icons.svg#flag"></use>
+											href="{% static 'assets/css/icons.svg' %}#flag"></use>
 									</svg>
 									Signaler
 								</button>
@@ -319,7 +313,7 @@
 												class="icon icon--18"
 												aria-hidden="true">
 												<use
-													href="assets/css/icons.svg#arrow-up"></use>
+													href="{% static 'assets/css/icons.svg' %}#arrow-up"></use>
 											</svg>
 										</button>
 										<span
@@ -385,7 +379,7 @@
 												class="icon icon--18"
 												aria-hidden="true">
 												<use
-													href="assets/css/icons.svg#arrow-up"></use>
+													href="{% static 'assets/css/icons.svg' %}#arrow-up"></use>
 											</svg>
 										</button>
 										<span
@@ -441,7 +435,7 @@
 												class="icon icon--18"
 												aria-hidden="true">
 												<use
-													href="assets/css/icons.svg#arrow-up"></use>
+													href="{% static 'assets/css/icons.svg' %}#arrow-up"></use>
 											</svg>
 										</button>
 										<span
@@ -526,7 +520,7 @@
 							</div>
 							<p class="mention">
 								<svg class="icon icon--14" aria-hidden="true">
-									<use href="assets/css/icons.svg#lock"></use>
+									<use href="{% static 'assets/css/icons.svg' %}#lock"></use>
 								</svg>
 								anonyme pour la promo, pas pour les admins en
 								cas d'abus
@@ -581,15 +575,15 @@
 				<nav class="onglets-mobile" aria-label="Navigation mobile">
 					<a
 						class="onglet-mobile"
-						href="fil.html"
+						href="{% url 'forum:fil' %}"
 						aria-current="page">
 						<svg class="icon" aria-hidden="true">
-							<use href="assets/css/icons.svg#home"></use></svg
+							<use href="{% static 'assets/css/icons.svg' %}#home"></use></svg
 						><span>Fil</span>
 					</a>
 					<a class="onglet-mobile" href="#">
 						<svg class="icon" aria-hidden="true">
-							<use href="assets/css/icons.svg#layers"></use></svg
+							<use href="{% static 'assets/css/icons.svg' %}#layers"></use></svg
 						><span>Espaces</span>
 					</a>
 					<a
@@ -597,17 +591,17 @@
 						href="#"
 						data-ouvre-dialogue="dialogue-sujet">
 						<svg class="icon" aria-hidden="true">
-							<use href="assets/css/icons.svg#pen"></use></svg
+							<use href="{% static 'assets/css/icons.svg' %}#pen"></use></svg
 						><span>Écrire</span>
 					</a>
 					<a class="onglet-mobile" href="#">
 						<svg class="icon" aria-hidden="true">
-							<use href="assets/css/icons.svg#bell"></use></svg
+							<use href="{% static 'assets/css/icons.svg' %}#bell"></use></svg
 						><span>Alertes</span>
 					</a>
 					<a class="onglet-mobile" href="#">
 						<svg class="icon" aria-hidden="true">
-							<use href="assets/css/icons.svg#users"></use></svg
+							<use href="{% static 'assets/css/icons.svg' %}#users"></use></svg
 						><span>Moi</span>
 					</a>
 				</nav>
@@ -638,7 +632,7 @@
 						data-ferme-dialogue
 						aria-label="Fermer">
 						<svg class="icon icon--22" aria-hidden="true">
-							<use href="assets/css/icons.svg#x"></use>
+							<use href="{% static 'assets/css/icons.svg' %}#x"></use>
 						</svg>
 					</button>
 				</div>
@@ -696,5 +690,4 @@
 				</div>
 			</form>
 		</dialog>
-	</body>
-</html>
+	{% endblock content %}
