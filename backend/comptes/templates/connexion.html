@@ -40,6 +40,9 @@
 			<p class="formulaire__sous-titre">
 				Choisis comment entrer dans le cahier.
 			</p>
+			{% for message in messages %}
+				<p role="status">{{ message }}</p>
+			{% endfor %}
 
 			<!-- Chaque méthode est un lien : côté Django, chacune pointe vers sa propre vue. -->
 			<div class="methodes">
