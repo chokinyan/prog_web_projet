@@ -16,9 +16,21 @@ class Command(BaseCommand):
             uai='0681166Y', defaults={'nom': 'ENSISA', 'sigle': 'ENSISA', 'type': 'ecole'})
         DomaineMail.objects.get_or_create(domaine='uha.fr', defaults={'etablissement': ensisa})
 
-        promo, _ = Espace.objects.get_or_create(
-            slug='ensisa-1a-ir',
-            defaults={'nom': 'ENSISA · 1A IR', 'type': Espace.Type.PROMO, 'etablissement': ensisa})
+        promos = {}
+        for slug, nom in (
+            ('ensisa-1a-ir', 'ENSISA · 1A IR'),
+            ('ensisa-2a-ir', 'ENSISA · 2A IR'),
+            ('ensisa-3a-ir', 'ENSISA · 3A IR'),
+        ):
+            promos[slug], _ = Espace.objects.get_or_create(
+                slug=slug,
+                defaults={
+                    'nom': nom,
+                    'type': Espace.Type.PROMO,
+                    'etablissement': ensisa,
+                },
+            )
+        promo = promos['ensisa-1a-ir']
         algo, _ = Cours.objects.get_or_create(espace=promo, intitule='Algo & structures',
                                               defaults={'couleur': 'jaune'})
 

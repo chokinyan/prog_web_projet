@@ -42,6 +42,7 @@ INSTALLED_APPS = [
 ]
 
 AUTH_USER_MODEL = 'comptes.Utilisateur'
+AGORA_DOMAINES_PAR_DEFAUT = ['uha.fr']
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",

@@ -1,6 +1,8 @@
 from django.urls import path
 from django.views.generic import TemplateView
 
+from .views import InscriptionView
+
 app_name = "comptes"
 
 urlpatterns = [
@@ -16,7 +18,7 @@ urlpatterns = [
     ),
     path(
         "inscription/",
-        TemplateView.as_view(template_name="inscription.html"),
+        InscriptionView.as_view(),
         name="inscription",
     ),
 ]
