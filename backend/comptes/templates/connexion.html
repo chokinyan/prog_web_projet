@@ -38,41 +38,15 @@
 			<p class="formulaire__salut" aria-hidden="true">bonjour !</p>
 			<h1 class="t-display">Connexion</h1>
 			<p class="formulaire__sous-titre">
-				Choisis comment entrer dans le cahier.
+				Connecte-toi avec l'adresse e-mail et le mot de passe de ton compte.
 			</p>
 			{% for message in messages %}
 			<p role="status">{{ message }}</p>
 			{% endfor %}
 
-			<!-- Chaque méthode est un lien : côté Django, chacune pointe vers sa propre vue. -->
 			<div class="methodes">
-				{% comment %}
-				<a class="methode methode--avant" href="{% url 'forum:fil' %}">
-					<svg class="icon icon--24" aria-hidden="true">
-						<use
-							href="{% static 'assets/css/icons.svg' %}#building"></use>
-					</svg>
-					<span class="methode__textes">
-						<span class="methode__label"
-							>Avec l'ENT de mon université</span
-						>
-						<span class="methode__detail"
-							>CAS de l'UHA · recommandé</span
-						>
-					</span>
-					<svg
-						class="icon icon--18 methode__fleche"
-						aria-hidden="true">
-						<use
-							href="{% static 'assets/css/icons.svg' %}#arrow-right"></use>
-					</svg>
-				</a>
-				{% endcomment %} {% comment %}
-				<p class="separateur">ou</p>
-				{% endcomment %}
-
 				<a
-					class="methode"
+					class="methode methode--avant"
 					href="{% url 'comptes:connexion_mot_de_passe' %}">
 					<svg class="icon icon--24" aria-hidden="true">
 						<use
@@ -80,10 +54,10 @@
 					</svg>
 					<span class="methode__textes">
 						<span class="methode__label"
-							>E-mail et mot de passe</span
+							>E-mail UHA et mot de passe</span
 						>
 						<span class="methode__detail"
-							>pour les comptes créés sur invitation</span
+							>pour les comptes actifs</span
 						>
 					</span>
 					<svg

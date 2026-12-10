@@ -68,3 +68,84 @@ class InscriptionViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn('email', response.context['form'].errors)
         self.assertFalse(Utilisateur.objects.exists())
+
+
+@override_settings(
+    STORAGES={
+        **settings.STORAGES,
+        'staticfiles': {
+            'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage',
+        },
+    },
+)
+class ConnexionViewTests(TestCase):
+    def setUp(self):
+        self.url = reverse('comptes:connexion_mot_de_passe')
+        self.mot_de_passe = 'MotDePasse!2026'
+
+    def test_page_connexion_conduit_au_formulaire_utilisable(self):
+        response = self.client.get(reverse('comptes:connexion'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, f'href="{self.url}"')
+        self.assertNotContains(response, 'href="/fil/"')
+
+    def test_page_cible_affiche_le_formulaire_meme_si_deja_connecte(self):
+        utilisateur = Utilisateur.objects.create_user(
+            'deja-connecte@uha.fr',
+            self.mot_de_passe,
+            statut=Utilisateur.Statut.ACTIF,
+        )
+        self.client.force_login(utilisateur)
+
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Entrer dans le cahier')
+        self.assertContains(response, 'name="username"')
+
+    def connecter(self, email, password=None):
+        return self.client.post(self.url, {
+            'username': email,
+            'password': password or self.mot_de_passe,
+        })
+
+    def test_utilisateur_inexistant_ne_peut_pas_se_connecter(self):
+        response = self.connecter('inconnu@uha.fr')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Adresse e-mail ou mot de passe incorrect.')
+        self.assertNotIn('_auth_user_id', self.client.session)
+
+    def test_compte_en_attente_affiche_un_message_et_refuse_la_connexion(self):
+        Utilisateur.objects.create_user('attente@uha.fr', self.mot_de_passe)
+
+        reponse_mauvais_mot_de_passe = self.connecter(
+            'attente@uha.fr', 'mauvais-mot-de-passe'
+        )
+        self.assertContains(
+            reponse_mauvais_mot_de_passe,
+            'Adresse e-mail ou mot de passe incorrect.',
+        )
+        self.assertNotContains(
+            reponse_mauvais_mot_de_passe,
+            'Validation du compte en attente',
+        )
+
+        response = self.connecter('attente@uha.fr')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Validation du compte en attente')
+        self.assertNotIn('_auth_user_id', self.client.session)
+
+    def test_compte_actif_ouvre_une_session_et_redirige_vers_fil(self):
+        Utilisateur.objects.create_user(
+            'actif@uha.fr',
+            self.mot_de_passe,
+            statut=Utilisateur.Statut.ACTIF,
+        )
+
+        response = self.connecter('actif@uha.fr')
+
+        self.assertRedirects(response, reverse('forum:fil'))
+        self.assertIn('_auth_user_id', self.client.session)
