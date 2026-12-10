@@ -41,7 +41,7 @@
 				Connecte-toi avec l'adresse e-mail et le mot de passe de ton compte.
 			</p>
 			{% for message in messages %}
-				<p role="status">{{ message }}</p>
+			<p role="status">{{ message }}</p>
 			{% endfor %}
 
 			<div class="methodes">
@@ -69,9 +69,11 @@
 				</a>
 			</div>
 
+			{% comment %}
 			<p class="formulaire__astuce">
 				astuce : tu peux relier plusieurs méthodes au même compte
 			</p>
+			{% endcomment %}
 
 			<aside class="postit postit--jaune rot" style="--rot: -1.2deg">
 				<p class="postit__titre">Pas encore de compte ?</p>
