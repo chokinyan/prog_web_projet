@@ -2,11 +2,60 @@
 """Formulaires d'inscription et de connexion."""
 from django import forms
 from django.conf import settings
+from django.contrib.auth import authenticate
 from django.contrib.auth import password_validation
 from django.contrib.auth.forms import AuthenticationForm
 
 from forum.models import Adhesion, Espace
 from .models import DomaineMail, Utilisateur
+
+
+class ConnexionForm(AuthenticationForm):
+    """Connexion par e-mail + mot de passe, avec un message pour les comptes en attente."""
+
+    error_messages = {
+        **AuthenticationForm.error_messages,
+        'invalid_login': 'Adresse e-mail ou mot de passe incorrect.',
+    }
+
+    def clean(self):
+        email = self.cleaned_data.get('username')
+        password = self.cleaned_data.get('password')
+        if email and password:
+            email = email.strip().lower()
+            self.cleaned_data['username'] = email
+            self.user_cache = authenticate(
+                self.request, username=email, password=password
+            )
+            if self.user_cache is None:
+                utilisateur = Utilisateur.objects.filter(email=email).first()
+                if (
+                    utilisateur
+                    and utilisateur.statut == Utilisateur.Statut.EN_ATTENTE
+                    and utilisateur.check_password(password)
+                ):
+                    raise forms.ValidationError(
+                        'Validation du compte en attente',
+                        code='compte_en_attente',
+                    )
+                raise self.get_invalid_login_error()
+
+            self.confirm_login_allowed(self.user_cache)
+        return self.cleaned_data
+
+    def confirm_login_allowed(self, user):
+        super().confirm_login_allowed(user)
+        if user.est_suspendu:
+            if user.suspendu_jusqu_au is None:
+                raise forms.ValidationError(
+                    'Ton compte est suspendu.',
+                    code='suspendu',
+                )
+            raise forms.ValidationError(
+                'Ton compte est suspendu jusqu\'au %(date)s.',
+                params={'date': user.suspendu_jusqu_au.strftime('%d/%m/%Y')},
+                code='suspendu',
+            )
 
 
 class InscriptionForm(forms.ModelForm):
