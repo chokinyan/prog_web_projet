@@ -41,11 +41,12 @@
 				Choisis comment entrer dans le cahier.
 			</p>
 			{% for message in messages %}
-				<p role="status">{{ message }}</p>
+			<p role="status">{{ message }}</p>
 			{% endfor %}
 
 			<!-- Chaque méthode est un lien : côté Django, chacune pointe vers sa propre vue. -->
 			<div class="methodes">
+				{% comment %}
 				<a class="methode methode--avant" href="{% url 'forum:fil' %}">
 					<svg class="icon icon--24" aria-hidden="true">
 						<use
@@ -66,64 +67,9 @@
 							href="{% static 'assets/css/icons.svg' %}#arrow-right"></use>
 					</svg>
 				</a>
-				<a class="methode" href="{% url 'forum:fil' %}">
-					<svg class="icon icon--24" aria-hidden="true">
-						<use
-							href="{% static 'assets/css/icons.svg' %}#cloud"></use>
-					</svg>
-					<span class="methode__textes">
-						<span class="methode__label"
-							>Compte Microsoft de l'université</span
-						>
-						<span class="methode__detail">ton adresse @uha.fr</span>
-					</span>
-					<svg
-						class="icon icon--18 methode__fleche"
-						aria-hidden="true">
-						<use
-							href="{% static 'assets/css/icons.svg' %}#arrow-right"></use>
-					</svg>
-				</a>
-				<a class="methode" href="{% url 'forum:fil' %}">
-					<svg class="icon icon--24" aria-hidden="true">
-						<use
-							href="{% static 'assets/css/icons.svg' %}#key"></use>
-					</svg>
-					<span class="methode__textes">
-						<span class="methode__label">Clé d'accès</span>
-						<span class="methode__detail"
-							>Face ID, Windows Hello, clé USB</span
-						>
-					</span>
-					<svg
-						class="icon icon--18 methode__fleche"
-						aria-hidden="true">
-						<use
-							href="{% static 'assets/css/icons.svg' %}#arrow-right"></use>
-					</svg>
-				</a>
-				<a class="methode" href="{% url 'forum:fil' %}">
-					<svg class="icon icon--24" aria-hidden="true">
-						<use
-							href="{% static 'assets/css/icons.svg' %}#wand"></use>
-					</svg>
-					<span class="methode__textes">
-						<span class="methode__label"
-							>Lien magique par e-mail</span
-						>
-						<span class="methode__detail"
-							>un lien valable 15 min, sans mot de passe</span
-						>
-					</span>
-					<svg
-						class="icon icon--18 methode__fleche"
-						aria-hidden="true">
-						<use
-							href="{% static 'assets/css/icons.svg' %}#arrow-right"></use>
-					</svg>
-				</a>
-
+				{% endcomment %} {% comment %}
 				<p class="separateur">ou</p>
+				{% endcomment %}
 
 				<a
 					class="methode"
@@ -149,9 +95,11 @@
 				</a>
 			</div>
 
+			{% comment %}
 			<p class="formulaire__astuce">
 				astuce : tu peux relier plusieurs méthodes au même compte
 			</p>
+			{% endcomment %}
 
 			<aside class="postit postit--jaune rot" style="--rot: -1.2deg">
 				<p class="postit__titre">Pas encore de compte ?</p>
