@@ -81,11 +81,15 @@ Agora{% endblock title %} {% block content %}
 		</a>
 
 		<div class="marge__moi">
-			<span class="avatar avatar--m" aria-hidden="true">CH</span>
-			<div>
-				<p class="marge__moi-nom">Chokinyan</p>
-				<p class="marge__moi-role">1A IR · vérifié</p>
-			</div>
+			{% if user.is_authenticated %}
+				<span class="avatar avatar--m" aria-hidden="true">{{ user.initiales }}</span>
+				<div>
+					<p class="marge__moi-nom">{{ user.get_full_name|default:user.pseudo|default:user.email }}</p>
+					<p class="marge__moi-role">{{ user.get_role_global_display }} · {{ user.get_statut_display }}</p>
+				</div>
+			{% else %}
+				<a class="marge__moi-nom" href="{% url 'comptes:connexion' %}">Se connecter</a>
+			{% endif %}
 		</div>
 	</nav>
 
@@ -117,9 +121,11 @@ Agora{% endblock title %} {% block content %}
 							href="{% static 'assets/css/icons.svg' %}#bell"></use>
 					</svg>
 				</a>
-				<a class="avatar avatar--s" href="#" aria-label="Mon profil"
-					>CH</a
-				>
+				{% if user.is_authenticated %}
+					<button class="avatar avatar--s" type="button" aria-label="Détails du compte" aria-haspopup="dialog" aria-controls="dialogue-compte" data-ouvre-dialogue="dialogue-compte">{{ user.initiales }}</button>
+				{% else %}
+					<a class="avatar avatar--s" href="{% url 'comptes:connexion' %}" aria-label="Se connecter">?</a>
+				{% endif %}
 			</div>
 		</header>
 
@@ -149,7 +155,11 @@ Agora{% endblock title %} {% block content %}
 							href="{% static 'assets/css/icons.svg' %}#bell"></use>
 					</svg>
 				</a>
-				<span class="avatar avatar--s" aria-hidden="true">CH</span>
+				{% if user.is_authenticated %}
+					<button class="avatar avatar--s" type="button" aria-label="Détails du compte" aria-haspopup="dialog" aria-controls="dialogue-compte" data-ouvre-dialogue="dialogue-compte">{{ user.initiales }}</button>
+				{% else %}
+					<a class="avatar avatar--s" href="{% url 'comptes:connexion' %}" aria-label="Se connecter">?</a>
+				{% endif %}
 			</div>
 		</header>
 
@@ -240,7 +250,7 @@ Agora{% endblock title %} {% block content %}
 						<!--
                   Chaque sujet porte ses données en attributs data-* : script.js s'en sert
                   pour trier (data-score, data-date) et filtrer (data-reponses, data-epingle).
-                  Côté Django, ce bloc devient une boucle {% for sujet in sujets %}.
+                  Côté Django, ce bloc devient une boucle sur les sujets.
                 -->
 						<div data-liste-sujets>
 							<article
@@ -679,4 +689,55 @@ Agora{% endblock title %} {% block content %}
 		</div>
 	</form>
 </dialog>
+
+{% if user.is_authenticated %}
+	<dialog
+		class="dialogue"
+		id="dialogue-compte"
+		aria-labelledby="titre-dialogue-compte">
+		<div class="dialogue__corps">
+			<div class="dialogue__entete">
+				<div>
+					<p class="note">Mon compte Agora</p>
+					<h2 class="t-title" id="titre-dialogue-compte">
+						{{ user.get_full_name|default:user.pseudo|default:user.email }}
+					</h2>
+				</div>
+				<button
+					class="dialogue__fermer"
+					type="button"
+					data-ferme-dialogue
+					aria-label="Fermer les détails du compte">
+					<svg class="icon icon--22" aria-hidden="true">
+						<use href="{% static 'assets/css/icons.svg' %}#x"></use>
+					</svg>
+				</button>
+			</div>
+			<div class="champ">
+				<span class="champ__libelle">Adresse e-mail</span>
+				<p class="champ__aide">{{ user.email }}</p>
+			</div>
+			{% if user.pseudo %}
+				<div class="champ">
+					<span class="champ__libelle">Pseudo</span>
+					<p class="champ__aide">{{ user.pseudo }}</p>
+				</div>
+			{% endif %}
+			<div class="champ">
+				<span class="champ__libelle">Rôle</span>
+				<p class="champ__aide">{{ user.get_role_global_display }}</p>
+			</div>
+			<div class="champ">
+				<span class="champ__libelle">État du compte</span>
+				<p class="champ__aide">{{ user.get_statut_display }}</p>
+			</div>
+			<div class="champ">
+				<span class="champ__libelle">Vérification de l'adresse e-mail</span>
+				<p class="champ__aide">
+					{% if user.email_verifie_le %}Vérifiée{% else %}Non vérifiée{% endif %}
+				</p>
+			</div>
+		</div>
+	</dialog>
+{% endif %}
 {% endblock content %}

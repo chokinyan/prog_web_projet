@@ -42,6 +42,8 @@ INSTALLED_APPS = [
 ]
 
 AUTH_USER_MODEL = 'comptes.Utilisateur'
+LOGIN_URL = 'comptes:connexion'
+LOGIN_REDIRECT_URL = 'forum:fil'
 AGORA_DOMAINES_PAR_DEFAUT = ['uha.fr']
 
 MIDDLEWARE = [

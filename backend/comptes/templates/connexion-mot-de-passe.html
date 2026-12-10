@@ -35,9 +35,10 @@ mot de passe · Agora{% endblock title %} {% block content %}
 		<form
 			class="formulaire formulaire--large"
 			action="{% url 'comptes:connexion_mot_de_passe' %}"
-			method="get"
+			method="post"
 			novalidate
 			data-formulaire-connexion>
+			{% csrf_token %}
 			<a
 				class="btn btn--lien formulaire__retour"
 				href="{% url 'comptes:connexion' %}">
@@ -45,17 +46,23 @@ mot de passe · Agora{% endblock title %} {% block content %}
 					<use
 						href="{% static 'assets/css/icons.svg' %}#arrow-left"></use>
 				</svg>
-				Autres façons de te connecter
+				Retour
 			</a>
 
 			<div>
-				<h1 class="t-display">Avec un mot de passe</h1>
+				<h1 class="t-display">Connexion avec adresse UHA et mot de passe</h1>
 				<p class="formulaire__sous-titre">
 					Pour les comptes créés sur invitation.
 				</p>
 			</div>
 
-			<p class="formulaire__erreur" role="alert" hidden data-erreur></p>
+			<p
+				class="formulaire__erreur"
+				role="alert"
+				data-erreur
+				{% if not form.non_field_errors %}hidden{% endif %}>
+				{{ form.non_field_errors|join:" " }}
+			</p>
 
 			<div class="champ">
 				<label class="champ__libelle" for="email"
@@ -64,8 +71,9 @@ mot de passe · Agora{% endblock title %} {% block content %}
 				<input
 					class="champ__saisie"
 					id="email"
-					name="email"
+					name="username"
 					type="email"
+					value="{{ form.username.value|default:'' }}"
 					autocomplete="email"
 					placeholder="prenom.nom@uha.fr"
 					aria-describedby="email-aide"
