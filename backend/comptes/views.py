@@ -7,11 +7,6 @@ from django.views.generic import FormView, TemplateView
 from .forms import ConnexionForm, InscriptionForm
 
 
-class AccueilView(TemplateView):
-    """Page publique (index.html)."""
-    template_name = 'comptes/accueil.html'
-
-
 class ConnexionView(LoginView):
     """Connexion par e-mail et mot de passe."""
 
@@ -33,7 +28,8 @@ class InscriptionView(FormView):
     success_url = reverse_lazy('comptes:connexion')
 
     def form_valid(self, form):
+        """Enregistre la demande et confirme à l'écran."""
         form.save()
         messages.success(self.request,
-                         'Demande envoyée ! Tu recevras un e-mail dès qu\'un admin l\'aura validée.')
+                         'Demande envoyée ! Tu pourras te connecter dès qu\'un admin l\'aura validée.')
         return super().form_valid(form)

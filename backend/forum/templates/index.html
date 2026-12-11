@@ -78,7 +78,7 @@ de la promo{% endblock title %} {% block content %}
 				<svg class="icon icon--16" aria-hidden="true">
 					<use href="{% static 'assets/css/icons.svg' %}#lock"></use>
 				</svg>
-				accès vérifié par ton adresse universitaire ou ton ENT
+				accès vérifié par ton adresse universitaire
 			</p>
 		</div>
 
@@ -225,7 +225,7 @@ de la promo{% endblock title %} {% block content %}
 				<div class="fiche__corps">
 					<p class="fiche__valeur">1</p>
 					<span class="note"
-						>ENT, Microsoft de l'école, clé d'accès…</span
+						>adresse universitaire et mot de passe</span
 					>
 				</div>
 			</li>
@@ -278,9 +278,7 @@ de la promo{% endblock title %} {% block content %}
 				<div>
 					<h3 class="atout__titre">Que des étudiants vérifiés</h3>
 					<p class="atout__texte">
-						L'inscription passe par l'ENT ou une adresse
-						universitaire. Les autres comptes arrivent sur
-						invitation.
+						L'inscription demande une adresse universitaire, puis un administrateur valide le compte.
 					</p>
 				</div>
 			</li>
@@ -296,8 +294,7 @@ de la promo{% endblock title %} {% block content %}
 					</h3>
 					<p class="atout__texte">
 						Tu peux poster sans ton nom. Les admins peuvent
-						retrouver l'auteur en cas d'abus, et chaque consultation
-						est tracée.
+						retrouver l'auteur en cas d'abus.
 					</p>
 				</div>
 			</li>
@@ -373,12 +370,9 @@ de la promo{% endblock title %} {% block content %}
 			style="--rot: -2deg">
 			<p class="postit__titre">Ouvrir un espace école</p>
 			<p class="postit__texte">
-				Écris-nous : on prépare tes domaines, tes promos et tes
-				modérateurs.
+				Un administrateur ajoute les adresses de l'école, ses promos et
+				ses modérateurs.
 			</p>
-			<a class="btn btn--crayon" href="mailto:contact@agora.example"
-				>Prendre contact</a
-			>
 		</aside>
 	</section>
 
@@ -402,9 +396,7 @@ de la promo{% endblock title %} {% block content %}
 					</svg>
 				</summary>
 				<p>
-					Les étudiants d'une école partenaire, avec leur ENT ou leur
-					adresse universitaire. Les autres comptes passent par une
-					invitation d'un admin.
+					Les étudiants d'une école partenaire, avec leur adresse universitaire. Un administrateur valide chaque demande.
 				</p>
 			</details>
 			<details class="faq">
@@ -421,8 +413,7 @@ de la promo{% endblock title %} {% block content %}
 				</summary>
 				<p>
 					Pour les autres étudiants, oui. Les administrateurs peuvent
-					voir l'auteur en cas d'abus, et chaque consultation est
-					enregistrée.
+					voir l'auteur en cas d'abus.
 				</p>
 			</details>
 			<details class="faq">
@@ -463,9 +454,8 @@ de la promo{% endblock title %} {% block content %}
 		<span class="t-logo">Agora</span>
 		<span class="note note--s">fait par des étudiants de l'ENSISA</span>
 	</div>
-	<a class="btn btn--lien" href="#">Mentions légales</a>
-	<a class="btn btn--lien" href="#">Confidentialité</a>
-	<a class="btn btn--lien" href="mailto:contact@agora.example">Contact</a>
+	<a class="btn btn--lien" href="{% url 'forum:informations' %}#mentions">Mentions légales</a>
+	<a class="btn btn--lien" href="{% url 'forum:informations' %}#confidentialite">Confidentialité</a>
 	<p class="pied__copyright">© 2026 Agora</p>
 </footer>
 {% endblock content %}

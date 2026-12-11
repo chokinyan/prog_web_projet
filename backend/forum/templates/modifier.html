@@ -1,0 +1,67 @@
+{% extends "head.html" %}
+{% load static %}
+{% block title %}Modifier · Agora{% endblock title %}
+{% block content %}
+<a class="evitement" href="#contenu">Aller au contenu</a>
+
+<div class="app">
+	{% include "marge.html" %}
+
+	<div class="app__principal">
+		<header class="barre-mobile">
+			<button class="barre-mobile__bouton" type="button" popovertarget="menu" aria-label="Ouvrir le menu">
+				<svg class="icon icon--22" aria-hidden="true">
+					<use href="{% static 'assets/css/icons.svg' %}#menu"></use>
+				</svg>
+			</button>
+			<a class="barre-mobile__logo" href="{% url 'forum:fil' %}">Agora</a>
+			<div class="barre-mobile__actions">
+				<button class="bascule-theme" type="button" data-bascule-theme aria-label="Changer de thème">☾</button>
+			</div>
+		</header>
+
+		<main class="page" id="contenu">
+			<div class="page__colonne">
+				<a class="btn btn--lien" href="{{ retour }}" style="align-self: flex-start">
+					<svg aria-hidden="true">
+						<use href="{% static 'assets/css/icons.svg' %}#arrow-left"></use>
+					</svg>
+					Retour au sujet
+				</a>
+				<div class="entete">
+					<div class="entete__titres">
+						<h1 class="entete__titre">Modifier {% if est_sujet %}mon sujet{% else %}ma réponse{% endif %}</h1>
+						<p class="entete__sous-titre">{{ sujet.titre }}</p>
+					</div>
+				</div>
+
+				<form class="ta-reponse ta-reponse--page" method="post">
+					{% csrf_token %}
+					{% for champ in form %}
+						<div class="champ">
+							<label class="champ__libelle" for="{{ champ.id_for_label }}">{{ champ.label }}</label>
+							{{ champ }}
+							{% for erreur in champ.errors %}<p class="formulaire__erreur" role="alert">{{ erreur }}</p>{% endfor %}
+						</div>
+					{% endfor %}
+					<div class="ta-reponse__envoi">
+						<a class="btn btn--crayon" href="{{ retour }}">Annuler</a>
+						<button class="btn btn--encre" type="submit">Enregistrer</button>
+					</div>
+				</form>
+
+				<form method="post" action="{% url 'forum:supprimer' publication.pk %}">
+					{% csrf_token %}
+					<button class="btn btn--rouge" type="submit"
+						data-confirmer="{% if est_sujet %}Supprimer ce sujet et ses réponses ?{% else %}Supprimer ta réponse ?{% endif %}">
+						Supprimer {% if est_sujet %}le sujet{% else %}la réponse{% endif %}
+					</button>
+				</form>
+			</div>
+		</main>
+
+		{% include "onglets-mobiles.html" %}
+	</div>
+</div>
+{% include "compte.html" %}
+{% endblock content %}

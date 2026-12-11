@@ -1,0 +1,11 @@
+{% comment %}
+Boutons de l'auteur sous son message. Variables : publication, question (texte
+de la confirmation).
+{% endcomment %}
+<span class="mes-actions">
+	<a class="btn btn--lien" href="{% url 'forum:modifier' publication.pk %}">Modifier</a>
+	<form method="post" action="{% url 'forum:supprimer' publication.pk %}">
+		{% csrf_token %}
+		<button class="btn btn--lien" type="submit" data-confirmer="{{ question }}">Supprimer</button>
+	</form>
+</span>

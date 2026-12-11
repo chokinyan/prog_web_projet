@@ -16,13 +16,30 @@ Sommaire :
    - [`connexion.html` · Choix de la méthode](#52-connexionhtml--choix-de-la-méthode-de-connexion)
    - [`connexion-mot-de-passe.html`](#53-connexion-mot-de-passehtml--connexion-par-mot-de-passe)
    - [`inscription.html` · Demander l'accès](#54-inscriptionhtml--demander-laccès)
-   - [`fil.html` · Fil d'un espace](#55-filhtml--fil-dun-espace-le-salon)
+   - [`fil.html` · Fil d'un espace](#55-filhtml--fil-dun-espace-le--salon-)
    - [`sujet.html` · Un sujet et ses réponses](#56-sujethtml--un-sujet-et-ses-réponses)
    - [`admin-tableau-de-bord.html`](#57-admin-tableau-de-bordhtml)
    - [`admin-utilisateurs.html`](#58-admin-utilisateurshtml)
    - [`admin-signalements.html`](#59-admin-signalementshtml--modération)
 6. [Tester le front-end](#6-tester-le-front-end)
 7. [Correspondance avec le cahier des charges](#7-correspondance-avec-le-cahier-des-charges)
+
+> **Depuis l'intégration dans Django**, le site utilise les templates de
+> `backend/` ; `frontend/` reste la version statique d'origine. Les
+> explications ci-dessous valent pour les deux, avec `{% static %}` et
+> `{% url %}` à la place des chemins relatifs.
+>
+> | Page statique | Template Django | URL |
+> |---|---|---|
+> | `index.html` | `forum/templates/index.html` | `/` |
+> | `connexion.html` | `comptes/templates/connexion.html` | `/connexion/` |
+> | `connexion-mot-de-passe.html` | `comptes/templates/connexion-mot-de-passe.html` | `/connexion/mot-de-passe/` |
+> | `inscription.html` | `comptes/templates/comptes/inscription.html` | `/inscription/` |
+> | `fil.html` | `forum/templates/fil.html` | `/fil/` |
+> | `sujet.html` | `comptes/templates/sujet.html` | `/sujet/` |
+> | `admin-*.html` | `moderation/templates/admin-*.html` | `/moderation/…` |
+>
+> CSS et JavaScript utilisés par le site : `backend/static/assets/`.
 
 ---
 

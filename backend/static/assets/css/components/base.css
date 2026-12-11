@@ -8,6 +8,12 @@
 	box-sizing: border-box;
 }
 
+/* L'attribut hidden gagne toujours, même sur un élément en grid ou flex :
+   sans cela, les sujets filtrés par script.js restent affichés. */
+[hidden] {
+	display: none !important;
+}
+
 html {
 	-webkit-text-size-adjust: 100%;
 }

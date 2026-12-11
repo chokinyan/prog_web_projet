@@ -1,0 +1,99 @@
+{% load static %}
+{% comment %}
+Marge commune au fil et à la page d'un sujet.
+Variables, fournies par MargeMixin : espaces, espace (ou None), liste_cours,
+cours_choisi, base_fil (début d'adresse des liens de cours, vide sur le fil),
+modere (lien vers la modération).
+{% endcomment %}
+<!-- ===== Marge (sidebar). Sur mobile : tiroir ouvert par le bouton menu ===== -->
+<nav class="marge" id="menu" popover aria-label="Navigation du forum">
+	<button
+		class="marge__fermer"
+		type="button"
+		popovertarget="menu"
+		popovertargetaction="hide"
+		aria-label="Fermer le menu">
+		<svg class="icon icon--22" aria-hidden="true">
+			<use href="{% static 'assets/css/icons.svg' %}#x"></use>
+		</svg>
+	</button>
+	<a class="marge__logo" href="{% url 'forum:fil' %}">
+		<span class="marge__nom">Agora</span>
+		<span class="marge__sous-titre">cahier de la promo</span>
+	</a>
+
+	<a class="nav-item" href="{% url 'forum:fil' %}">
+		<svg class="icon" aria-hidden="true">
+			<use href="{% static 'assets/css/icons.svg' %}#home"></use>
+		</svg>
+		<span class="nav-item__label">Accueil</span>
+	</a>
+	<a class="nav-item" href="{% url 'forum:notifications' %}" {% if request.resolver_match.url_name == "notifications" %}aria-current="page"{% endif %}>
+		<svg class="icon" aria-hidden="true">
+			<use href="{% static 'assets/css/icons.svg' %}#bell"></use>
+		</svg>
+		<span class="nav-item__label">Notifications</span>
+		{% with n=nb_notifications %}{% if n %}<span class="nav-item__compteur">{{ n }}</span>{% endif %}{% endwith %}
+	</a>
+
+	{% if user.est_admin %}
+		<a class="nav-item" href="{% url 'moderation:tableau_de_bord' %}">
+			<svg class="icon" aria-hidden="true">
+				<use href="{% static 'assets/css/icons.svg' %}#chart"></use>
+			</svg>
+			<span class="nav-item__label">Administration</span>
+		</a>
+	{% endif %}
+	{% if modere %}
+		<a class="nav-item" href="{% url 'moderation:signalements' %}">
+			<svg class="icon" aria-hidden="true">
+				<use href="{% static 'assets/css/icons.svg' %}#flag"></use>
+			</svg>
+			<span class="nav-item__label">Modération</span>
+		</a>
+	{% endif %}
+
+	<p class="marge__rubrique">Mes espaces</p>
+	<a class="nav-item" href="{% url 'forum:fil' %}" {% if not espace and request.resolver_match.url_name == "fil" %}aria-current="page"{% endif %}>
+		<svg class="icon" aria-hidden="true">
+			<use href="{% static 'assets/css/icons.svg' %}#layers"></use>
+		</svg>
+		<span class="nav-item__label">Tous mes espaces</span>
+	</a>
+	{% for e in espaces %}
+		<a class="nav-item" href="{{ e.get_absolute_url }}" {% if e == espace %}aria-current="page"{% endif %}>
+			<svg class="icon" aria-hidden="true">
+				<use href="{% static 'assets/css/icons.svg' %}#users"></use>
+			</svg>
+			<span class="nav-item__label">{{ e.nom }}</span>
+		</a>
+	{% endfor %}
+
+	{% if liste_cours %}
+		<p class="marge__rubrique">Cours</p>
+		{% for c in liste_cours %}
+			{# Un second clic sur le cours choisi enlève le filtre. #}
+			<a
+				class="nav-item"
+				href="{% if c.pk == cours_choisi %}{{ base_fil }}{% querystring cours=None %}{% else %}{{ base_fil }}{% querystring cours=c.pk %}{% endif %}"
+				{% if c.pk == cours_choisi %}aria-current="true"{% endif %}>
+				<svg class="icon" aria-hidden="true">
+					<use href="{% static 'assets/css/icons.svg' %}#book"></use>
+				</svg>
+				<span class="nav-item__label">{{ c.intitule }}</span>
+			</a>
+		{% endfor %}
+	{% endif %}
+
+	<div class="marge__moi">
+		{% if user.is_authenticated %}
+			<span class="avatar avatar--m" aria-hidden="true">{{ user.initiales }}</span>
+			<div>
+				<p class="marge__moi-nom">{{ user.get_full_name|default:user.pseudo|default:user.email }}</p>
+				<p class="marge__moi-role">{{ user.get_role_global_display }} · {{ user.get_statut_display }}</p>
+			</div>
+		{% else %}
+			<a class="marge__moi-nom" href="{% url 'comptes:connexion' %}">Se connecter</a>
+		{% endif %}
+	</div>
+</nav>

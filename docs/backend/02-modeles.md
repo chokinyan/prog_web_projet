@@ -2,6 +2,9 @@
 
 [← 1 · Installation](01-installation-et-structure.md) · [Sommaire](README.md) · Suivant : [3 · Comptes et droits →](03-comptes-et-droits.md)
 
+> **État au 10/12** · **fait** : modèles, migrations, admin et commande `donnees_demo` (champ `genre` ajouté en plus). Guide utile pour l'oral.
+> Détail : [AVANCEMENT.md](../AVANCEMENT.md).
+
 La maquette Figma contient une page **« Cahier · MCD »** (notation Merise).
 Ce guide la traduit en modèles Django. Vous pourrez montrer au jury que la base
 de données découle d'une vraie conception.

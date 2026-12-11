@@ -1,0 +1,42 @@
+{% load static %}
+{% comment %}
+Barre d'onglets du bas (téléphone). Variable : actif (« fil » ou « alertes »).
+La page doit aussi inclure marge.html (menu) et compte.html (fenêtre « Moi »).
+{% endcomment %}
+<nav class="onglets-mobile" aria-label="Navigation mobile">
+	<a class="onglet-mobile" href="{% url 'forum:fil' %}" {% if actif == "fil" %}aria-current="page"{% endif %}>
+		<svg class="icon" aria-hidden="true">
+			<use href="{% static 'assets/css/icons.svg' %}#home"></use></svg
+		><span>Fil</span>
+	</a>
+	{# Le menu de gauche contient la liste des espaces et des cours. #}
+	<button class="onglet-mobile" type="button" popovertarget="menu">
+		<svg class="icon" aria-hidden="true">
+			<use href="{% static 'assets/css/icons.svg' %}#layers"></use></svg
+		><span>Espaces</span>
+	</button>
+	{% if actif == "fil" %}
+		<button class="onglet-mobile" type="button" data-ouvre-dialogue="dialogue-sujet">
+			<svg class="icon" aria-hidden="true">
+				<use href="{% static 'assets/css/icons.svg' %}#pen"></use></svg
+			><span>Écrire</span>
+		</button>
+	{% else %}
+		{# La fenêtre d'écriture est sur le fil : on l'y ouvre en arrivant. #}
+		<a class="onglet-mobile" href="{% url 'forum:fil' %}?ecrire=1">
+			<svg class="icon" aria-hidden="true">
+				<use href="{% static 'assets/css/icons.svg' %}#pen"></use></svg
+			><span>Écrire</span>
+		</a>
+	{% endif %}
+	<a class="onglet-mobile" href="{% url 'forum:notifications' %}" {% if actif == "alertes" %}aria-current="page"{% endif %}>
+		<svg class="icon" aria-hidden="true">
+			<use href="{% static 'assets/css/icons.svg' %}#bell"></use></svg
+		><span>Alertes</span>
+	</a>
+	<button class="onglet-mobile" type="button" data-ouvre-dialogue="dialogue-compte" aria-haspopup="dialog">
+		<svg class="icon" aria-hidden="true">
+			<use href="{% static 'assets/css/icons.svg' %}#users"></use></svg
+		><span>Moi</span>
+	</button>
+</nav>

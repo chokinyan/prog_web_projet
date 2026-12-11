@@ -19,9 +19,9 @@ l'ENSISA. Un *espace* (ENSISA · 1A IR, Vie associative…) joue le rôle d'un
 salon, et les réponses d'un sujet sont les messages du chat. Elles se
 rafraîchissent sans recharger la page.
 
-> Le **front-end** (`frontend/`) est terminé : pages HTML/CSS/JS statiques
-> reprises de la maquette Figma. Le **back-end** Django est encore à l'état de
-> squelette. La marche à suivre est dans [`docs/backend/`](docs/backend/README.md).
+> **État au 11 décembre 2026 :** les comptes, le forum, la modération et
+> l'administration sont reliés à la base de données. Le site n'est pas encore
+> en ligne.
 
 ## Technologies
 
@@ -35,18 +35,30 @@ L'énoncé interdit les autres bibliothèques et frameworks.
 
 ```text
 .
-├── backend/
-│   ├── manage.py
-│   └── prog_web/       # Configuration et routes Django
-├── frontend/           # Pages HTML, CSS (assets/css) et JavaScript (assets/js)
+├── backend/            # Le site : projet Django
+│   ├── prog_web/       #   réglages et routes
+│   ├── comptes/        #   utilisateurs, inscription, connexion
+│   ├── forum/          #   espaces, sujets, réponses, votes
+│   ├── moderation/     #   signalements, audit, administration
+│   ├── static/         #   CSS, JavaScript, images utilisés par le site
+│   └── templates/      #   gabarit commun (head.html)
+├── frontend/           # Maquette HTML statique d'origine (référence visuelle)
 ├── docs/
+│   ├── AVANCEMENT.md          # Où on en est, en une page
+│   ├── a_faire/               # Les tâches restantes, une fiche par sujet
+│   ├── code/                  # Documentation du code existant
+│   ├── DEMARRER.md            # Installation, comptes, dépannage
 │   ├── EXPLICATION_PAGES.md   # Explication de chaque page HTML et du JS
-│   └── backend/               # Guides pour implémenter le back-end Django
+│   └── backend/               # Guides pour implémenter le back-end
+├── requirements.txt
 └── Projet.pdf          # Énoncé du projet
 ```
 
 ## Documentation
 
+- [**Avancement : où on en est**](docs/AVANCEMENT.md)
+- [Documentation du code](docs/code/README.md)
+- [Installer, lancer, dépanner](docs/DEMARRER.md)
 - [Explication des pages HTML, du CSS et du JavaScript](docs/EXPLICATION_PAGES.md)
 - [Implémenter le back-end Django (6 guides)](docs/backend/README.md)
 
@@ -63,22 +75,45 @@ puis ouvrir [http://localhost:8765/](http://localhost:8765/).
 
 ## Installation et lancement
 
-Initialisez la base de données puis démarrez le serveur de développement :
+Depuis la racine du dépôt :
 
 ```bash
-cd backend
-python manage.py migrate
-python manage.py runserver
+python3 -m venv .venv
 ```
-
-Le site sera accessible à l'adresse [http://127.0.0.1:8000/](http://127.0.0.1:8000/). Pour créer un
-compte administrateur Django :
 
 ```bash
-python manage.py createsuperuser
+source .venv/bin/activate
 ```
 
-L'interface d'administration est disponible à [http://127.0.0.1:8000/admin/](http://127.0.0.1:8000/admin/).
+```bash
+pip install -r requirements.txt
+```
+
+```bash
+python backend/manage.py migrate
+```
+
+```bash
+python backend/manage.py donnees_demo
+```
+
+```bash
+python backend/manage.py runserver
+```
+
+Le site est à l'adresse [http://127.0.0.1:8000/](http://127.0.0.1:8000/).
+
+La base `db.sqlite3` n'est **pas** partagée par Git : `donnees_demo` crée chez
+chacun les deux mêmes comptes de test (voir
+[`docs/DEMARRER.md`](docs/DEMARRER.md#les-comptes-de-démonstration)).
+
+Pour créer un compte administrateur (avec une adresse en `@uha.fr`) :
+
+```bash
+python backend/manage.py createsuperuser
+```
+
+L'interface d'administration est à [http://127.0.0.1:8000/admin/](http://127.0.0.1:8000/admin/).
 
 ## Travail d'équipe et rendu
 

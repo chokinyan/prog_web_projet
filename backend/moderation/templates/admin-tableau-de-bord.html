@@ -1,140 +1,14 @@
-{% extends "head.html" %} {% load static %} {% block title %}Tableau de bord ·
-Admin · Agora{% endblock title %} {% block content %}
+{% extends "head.html" %}
+{% load static %}
+{% block title %}Tableau de bord · Admin · Agora{% endblock title %}
+{% block content %}
 <a class="evitement" href="#contenu">Aller au contenu</a>
 
 <div class="app">
-	<!-- ===== Marge « admin » : mêmes composants que la marge étudiant ===== -->
-	<nav
-		class="marge"
-		id="menu"
-		popover
-		aria-label="Navigation de l'administration">
-		<button
-			class="marge__fermer"
-			type="button"
-			popovertarget="menu"
-			popovertargetaction="hide"
-			aria-label="Fermer le menu">
-			<svg class="icon icon--22" aria-hidden="true">
-				<use href="{% static 'assets/css/icons.svg' %}#x"></use>
-			</svg>
-		</button>
-		<a class="marge__logo" href="{% url 'moderation:tableau_de_bord' %}">
-			<span class="marge__nom">Agora</span>
-			<span class="marge__sous-titre">salle des profs ✎</span>
-		</a>
-
-		<a
-			class="nav-item"
-			href="{% url 'moderation:tableau_de_bord' %}"
-			aria-current="page">
-			<svg class="icon" aria-hidden="true">
-				<use href="{% static 'assets/css/icons.svg' %}#chart"></use>
-			</svg>
-			<span class="nav-item__label">Tableau de bord</span>
-		</a>
-		<a class="nav-item" href="{% url 'moderation:utilisateurs' %}">
-			<svg class="icon" aria-hidden="true">
-				<use href="{% static 'assets/css/icons.svg' %}#users"></use>
-			</svg>
-			<span class="nav-item__label">Utilisateurs</span>
-		</a>
-		<a class="nav-item" href="#">
-			<svg class="icon" aria-hidden="true">
-				<use href="{% static 'assets/css/icons.svg' %}#mail"></use>
-			</svg>
-			<span class="nav-item__label">Invitations</span>
-			<span class="nav-item__compteur">4</span>
-		</a>
-		<a class="nav-item" href="#">
-			<svg class="icon" aria-hidden="true">
-				<use href="{% static 'assets/css/icons.svg' %}#layers"></use>
-			</svg>
-			<span class="nav-item__label">Espaces</span>
-		</a>
-
-		<p class="marge__rubrique">Modération</p>
-		<a class="nav-item" href="{% url 'moderation:signalements' %}">
-			<svg class="icon" aria-hidden="true">
-				<use href="{% static 'assets/css/icons.svg' %}#flag"></use>
-			</svg>
-			<span class="nav-item__label">Signalements</span>
-			<span class="nav-item__compteur">5</span>
-		</a>
-		<a class="nav-item" href="#">
-			<svg class="icon" aria-hidden="true">
-				<use href="{% static 'assets/css/icons.svg' %}#shield"></use>
-			</svg>
-			<span class="nav-item__label">Journal d'audit</span>
-		</a>
-
-		<p class="marge__rubrique">Système</p>
-		<a class="nav-item" href="#">
-			<svg class="icon" aria-hidden="true">
-				<use href="{% static 'assets/css/icons.svg' %}#settings"></use>
-			</svg>
-			<span class="nav-item__label">Paramètres</span>
-		</a>
-
-		<a class="btn btn--lien marge__retour" href="{% url 'forum:fil' %}">
-			<svg aria-hidden="true">
-				<use
-					href="{% static 'assets/css/icons.svg' %}#arrow-left"></use>
-			</svg>
-			Retour au forum
-		</a>
-		<div class="marge__moi">
-			<span class="avatar avatar--m" aria-hidden="true">CH</span>
-			<div>
-				<p class="marge__moi-nom">Chokinyan</p>
-				<p class="marge__moi-role">administrateur</p>
-			</div>
-		</div>
-	</nav>
+	{% include "marge-admin.html" %}
 
 	<div class="app__principal">
-		<!-- ===== Barre du haut, type « Titre » ===== -->
-		<header class="barre-haut">
-			<p class="barre-haut__titre">
-				Tableau de bord
-				<span class="note">semaine du 9 nov.</span>
-			</p>
-			<div class="barre-haut__actions">
-				<button class="bascule-theme" type="button" data-bascule-theme>
-					☾ nuit
-				</button>
-				<a class="lien-icone" href="#" aria-label="Notifications">
-					<svg class="icon icon--22" aria-hidden="true">
-						<use
-							href="{% static 'assets/css/icons.svg' %}#bell"></use>
-					</svg>
-				</a>
-				<span class="avatar avatar--s" aria-hidden="true">CH</span>
-			</div>
-		</header>
-
-		<header class="barre-mobile">
-			<button
-				class="barre-mobile__bouton"
-				type="button"
-				popovertarget="menu"
-				aria-label="Ouvrir le menu">
-				<svg class="icon icon--22" aria-hidden="true">
-					<use href="{% static 'assets/css/icons.svg' %}#menu"></use>
-				</svg>
-			</button>
-			<span class="barre-mobile__titre">Tableau de bord</span>
-			<div class="barre-mobile__actions">
-				<button
-					class="bascule-theme"
-					type="button"
-					data-bascule-theme
-					aria-label="Changer de thème">
-					☾
-				</button>
-				<span class="avatar avatar--s" aria-hidden="true">CH</span>
-			</div>
-		</header>
+		{% include "barre-admin.html" with titre="Tableau de bord" note="les 7 derniers jours" %}
 
 		<main class="page page--empilee page--aere" id="contenu">
 			<h1 class="sr-only">Tableau de bord</h1>
@@ -144,33 +18,31 @@ Admin · Agora{% endblock title %} {% block content %}
 				<li class="fiche rot" style="--rot: 1deg">
 					<p class="fiche__libelle">Étudiants inscrits</p>
 					<div class="fiche__corps">
-						<p class="fiche__valeur">412</p>
-						<span class="note note--vert">+18 cette semaine</span>
+						<p class="fiche__valeur">{{ nb_inscrits }}</p>
+						<span class="note note--vert">+{{ nb_nouveaux }} cette semaine</span>
 					</div>
 				</li>
 				<li class="fiche rot" style="--rot: -0.8deg">
 					<p class="fiche__libelle">En attente</p>
 					<div class="fiche__corps">
-						<p class="fiche__valeur">9</p>
-						<span class="note note--bleu"
-							>la plus ancienne : 2 j</span
-						>
+						<p class="fiche__valeur">{{ nb_attente }}</p>
+						{% if plus_ancienne %}
+							<span class="note note--bleu">la plus ancienne : {{ plus_ancienne.date_joined|timesince }}</span>
+						{% endif %}
 					</div>
 				</li>
 				<li class="fiche rot" style="--rot: 0.6deg">
-					<p class="fiche__libelle">Signalements ouverts</p>
+					<p class="fiche__libelle">À modérer</p>
 					<div class="fiche__corps">
-						<p class="fiche__valeur">5</p>
-						<span class="note note--rouge">dont 2 urgents !</span>
+						<p class="fiche__valeur">{{ nb_a_traiter }}</p>
+						<span class="note note--rouge">publication{{ nb_a_traiter|pluralize }} signalée{{ nb_a_traiter|pluralize }}</span>
 					</div>
 				</li>
 				<li class="fiche rot" style="--rot: -1deg">
 					<p class="fiche__libelle">Sujets (7 jours)</p>
 					<div class="fiche__corps">
-						<p class="fiche__valeur">238</p>
-						<span class="note note--vert"
-							>+12 % vs semaine passée</span
-						>
+						<p class="fiche__valeur">{{ nb_sujets }}</p>
+						<span class="note note--vert">{{ nb_sujets_avant }} la semaine d'avant</span>
 					</div>
 				</li>
 			</ul>
@@ -178,105 +50,60 @@ Admin · Agora{% endblock title %} {% block content %}
 			<div class="tableau-milieu">
 				<section aria-labelledby="titre-activite">
 					<div class="titre-annote">
-						<h2 class="t-title" id="titre-activite">
-							Activité par espace
-						</h2>
+						<h2 class="t-title" id="titre-activite">Activité par espace</h2>
 						<span class="note">sujets sur 7 jours</span>
 					</div>
 					<!-- Graphique en barres en pur CSS : largeur = --valeur / --max -->
-					<ul
-						class="barres"
-						role="list"
-						style="margin-top: var(--space-4)">
-						<li class="barre" style="--valeur: 82; --max: 82">
-							<span class="barre__espace">ENSISA · 1A IR</span>
-							<span class="barre__piste">
-								<span
-									class="barre__trait surligneur--jaune"></span>
-								<span class="barre__valeur">82</span>
-							</span>
-						</li>
-						<li class="barre" style="--valeur: 54; --max: 82">
-							<span class="barre__espace">ENSISA · 2A IR</span>
-							<span class="barre__piste">
-								<span
-									class="barre__trait surligneur--rose"></span>
-								<span class="barre__valeur">54</span>
-							</span>
-						</li>
-						<li class="barre" style="--valeur: 38; --max: 82">
-							<span class="barre__espace">Vie associative</span>
-							<span class="barre__piste">
-								<span
-									class="barre__trait surligneur--vert"></span>
-								<span class="barre__valeur">38</span>
-							</span>
-						</li>
-						<li class="barre" style="--valeur: 31; --max: 82">
-							<span class="barre__espace">ENSISA · Tous</span>
-							<span class="barre__piste">
-								<span
-									class="barre__trait surligneur--bleu"></span>
-								<span class="barre__valeur">31</span>
-							</span>
-						</li>
-						<li class="barre" style="--valeur: 12; --max: 82">
-							<span class="barre__espace">Annonces</span>
-							<span class="barre__piste">
-								<span
-									class="barre__trait surligneur--jaune"></span>
-								<span class="barre__valeur">12</span>
-							</span>
-						</li>
+					<ul class="barres" role="list" style="margin-top: var(--space-4)">
+						{% for e in activite %}
+							<li class="barre" style="--valeur: {{ e.nb }}; --max: {{ activite_max }}">
+								<span class="barre__espace">{{ e.nom }}</span>
+								<span class="barre__piste">
+									<span class="barre__trait surligneur--{% cycle 'jaune' 'rose' 'vert' 'bleu' %}"></span>
+									<span class="barre__valeur">{{ e.nb }}</span>
+								</span>
+							</li>
+						{% empty %}
+							<li>Aucun espace pour l'instant.</li>
+						{% endfor %}
 					</ul>
 				</section>
 
-				<aside
-					class="postit postit--jaune postit--a-faire rot"
-					style="--rot: -1.5deg">
+				<aside class="postit postit--jaune postit--a-faire rot" style="--rot: -1.5deg">
 					<p class="postit__titre">À faire aujourd'hui</p>
-					<label class="case case--manuscrite"
-						><input type="checkbox" /><span
-							>Valider les 9 inscriptions</span
-						></label
-					>
-					<label class="case case--manuscrite"
-						><input type="checkbox" /><span
-							>Traiter le signalement n° 482</span
-						></label
-					>
-					<label class="case case--manuscrite"
-						><input type="checkbox" checked /><span
-							>Épingler le planning des DS</span
-						></label
-					>
-					<label class="case case--manuscrite"
-						><input type="checkbox" checked /><span
-							>Ouvrir l'espace 2A IR</span
-						></label
-					>
+					<ul role="list">
+						{% if nb_attente %}
+							<li><a href="#titre-inscriptions">Répondre à {{ nb_attente }} inscription{{ nb_attente|pluralize }}</a></li>
+						{% endif %}
+						{% if nb_a_traiter %}
+							<li><a href="{% url 'moderation:signalements' %}">Traiter {{ nb_a_traiter }} signalement{{ nb_a_traiter|pluralize }}</a></li>
+						{% endif %}
+						{% if not nb_attente and not nb_a_traiter %}
+							<li>Rien : tout est à jour ✓</li>
+						{% endif %}
+					</ul>
 				</aside>
 			</div>
 
 			<section aria-labelledby="titre-inscriptions">
 				<div class="bloc-entete">
-					<h2 class="t-title" id="titre-inscriptions">
-						Inscriptions à valider
-					</h2>
-					<span class="tampon tampon--bleu">9 en attente</span>
+					<h2 class="t-title" id="titre-inscriptions">Inscriptions à valider</h2>
+					<span class="tampon tampon--bleu">{{ nb_attente }} en attente</span>
 					<div class="bloc-entete__actions">
-						<a
-							class="btn btn--crayon"
-							href="{% url 'moderation:utilisateurs' %}"
-							>Tout voir</a
-						>
-						<button class="btn btn--encre" type="button">
-							<svg aria-hidden="true">
-								<use
-									href="{% static 'assets/css/icons.svg' %}#check"></use>
-							</svg>
-							Valider la sélection
-						</button>
+						<a class="btn btn--crayon" href="{% url 'moderation:utilisateurs' %}?statut=attente">Tout voir</a>
+						{% if inscriptions %}
+							{# Les cases du tableau sont rattachées à ce formulaire par form="selection". #}
+							<form id="selection" method="post" action="{% url 'moderation:action_comptes' %}">
+								{% csrf_token %}
+								<input type="hidden" name="retour" value="{{ request.get_full_path }}">
+								<button class="btn btn--encre" type="submit" name="action" value="valider">
+									<svg aria-hidden="true">
+										<use href="{% static 'assets/css/icons.svg' %}#check"></use>
+									</svg>
+									Valider la sélection
+								</button>
+							</form>
+						{% endif %}
 					</div>
 				</div>
 				<div class="registre-defile">
@@ -285,151 +112,31 @@ Admin · Agora{% endblock title %} {% block content %}
 							<tr>
 								<th>Étudiant</th>
 								<th>Espace demandé</th>
-								<th>Promo</th>
-								<th>Statut</th>
 								<th>Demandé</th>
-								<th>
-									<span class="sr-only">Actions</span>
-								</th>
+								<th><span class="sr-only">Actions</span></th>
 							</tr>
 						</thead>
 						<tbody>
-							<tr>
-								<td>
-									<div class="personne">
-										<span
-											class="avatar avatar--s"
-											aria-hidden="true"
-											>HT</span
-										>
-										<div>
-											<p class="personne__nom">
-												Hugo Thomas
-											</p>
-											<p class="personne__email">
-												hugo.thomas@uha.fr
-											</p>
+							{% for compte in inscriptions %}
+								<tr>
+									<td>
+										<div class="personne">
+											<input type="checkbox" name="compte" value="{{ compte.pk }}" form="selection"
+												aria-label="Choisir {{ compte }}">
+											<span class="avatar avatar--s" aria-hidden="true">{{ compte.initiales }}</span>
+											<div>
+												<p class="personne__nom">{{ compte }}</p>
+												<p class="personne__email">{{ compte.email }}</p>
+											</div>
 										</div>
-									</div>
-								</td>
-								<td>ENSISA · 1A IR</td>
-								<td>
-									<span class="surligneur surligneur--papier"
-										>1A IR</span
-									>
-								</td>
-								<td>
-									<span class="tampon tampon--bleu"
-										>En attente</span
-									>
-								</td>
-								<td class="registre__meta">il y a 2 j</td>
-								<td>
-									<a class="btn btn--lien" href="#">Gérer</a>
-								</td>
-							</tr>
-							<tr>
-								<td>
-									<div class="personne">
-										<span
-											class="avatar avatar--s"
-											aria-hidden="true"
-											>NB</span
-										>
-										<div>
-											<p class="personne__nom">
-												Nina Blanc
-											</p>
-											<p class="personne__email">
-												nina.blanc@uha.fr
-											</p>
-										</div>
-									</div>
-								</td>
-								<td>ENSISA · 1A IR</td>
-								<td>
-									<span class="surligneur surligneur--papier"
-										>1A IR</span
-									>
-								</td>
-								<td>
-									<span class="tampon tampon--bleu"
-										>En attente</span
-									>
-								</td>
-								<td class="registre__meta">il y a 1 j</td>
-								<td>
-									<a class="btn btn--lien" href="#">Gérer</a>
-								</td>
-							</tr>
-							<tr>
-								<td>
-									<div class="personne">
-										<span
-											class="avatar avatar--s"
-											aria-hidden="true"
-											>AK</span
-										>
-										<div>
-											<p class="personne__nom">
-												Adam Kieffer
-											</p>
-											<p class="personne__email">
-												adam.kieffer@uha.fr
-											</p>
-										</div>
-									</div>
-								</td>
-								<td>ENSISA · 2A IR</td>
-								<td>
-									<span class="surligneur surligneur--papier"
-										>2A IR</span
-									>
-								</td>
-								<td>
-									<span class="tampon tampon--bleu"
-										>En attente</span
-									>
-								</td>
-								<td class="registre__meta">il y a 1 j</td>
-								<td>
-									<a class="btn btn--lien" href="#">Gérer</a>
-								</td>
-							</tr>
-							<tr>
-								<td>
-									<div class="personne">
-										<span
-											class="avatar avatar--s"
-											aria-hidden="true"
-											>LC</span
-										>
-										<div>
-											<p class="personne__nom">
-												Léa Chevalier
-											</p>
-											<p class="personne__email">
-												lea.chevalier@uha.fr
-											</p>
-										</div>
-									</div>
-								</td>
-								<td>ENSISA · 1A IR</td>
-								<td>
-									<span class="surligneur surligneur--papier"
-										>1A IR</span
-									>
-								</td>
-								<td>
-									<span class="tampon tampon--bleu"
-										>En attente</span
-									>
-								</td>
-								<td class="registre__meta">il y a 6 h</td>
-								<td>
-									<a class="btn btn--lien" href="#">Gérer</a>
-								</td>
-							</tr>
+									</td>
+									<td>{{ compte.noms_espaces|default:"—" }}</td>
+									<td class="registre__meta">il y a {{ compte.date_joined|timesince }}</td>
+									<td>{% include "actions-compte.html" %}</td>
+								</tr>
+							{% empty %}
+								<tr><td colspan="4">Aucune inscription en attente.</td></tr>
+							{% endfor %}
 						</tbody>
 					</table>
 				</div>

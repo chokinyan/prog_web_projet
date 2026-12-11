@@ -10,21 +10,42 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
+import os
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
+# En ligne, le fichier WSGI du serveur définit la variable d'environnement
+# AGORA_HOTE (nom du site, sans « https:// »). Elle seule active le mode
+# production ; sur nos machines elle n'existe pas. Voir docs/METTRE_EN_LIGNE.md.
+HOTE = os.environ.get("AGORA_HOTE", "")
+EN_LIGNE = bool(HOTE)
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = "django-insecure-+c73t5vrp6ki+!6tm*(5l$m@a4ru_qmih47og=^gn3crhht^93"
+if EN_LIGNE:
+    # Clé absente : le site refuse de démarrer plutôt que d'utiliser celle du dépôt.
+    SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
+else:
+    # Clé de développement uniquement : elle est visible dans le dépôt.
+    SECRET_KEY = "django-insecure-+c73t5vrp6ki+!6tm*(5l$m@a4ru_qmih47og=^gn3crhht^93"
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = not EN_LIGNE
 
-ALLOWED_HOSTS = ["127.0.0.1", "localhost","https://progwebprojet-backend.vercel.app/"]
+ALLOWED_HOSTS = [HOTE] if EN_LIGNE else ["127.0.0.1", "localhost"]
+
+# En ligne, les cookies ne circulent qu'en HTTPS.
+SESSION_COOKIE_SECURE = EN_LIGNE
+CSRF_COOKIE_SECURE = EN_LIGNE
+CSRF_TRUSTED_ORIGINS = [f"https://{HOTE}"] if EN_LIGNE else []
+
+if EN_LIGNE:
+    # Sans cela, une erreur 500 ne laisse aucune trace dans les journaux.
+    LOGGING = {
+        "version": 1,
+        "disable_existing_loggers": False,
+        "handlers": {"console": {"class": "logging.StreamHandler"}},
+        "loggers": {"django": {"handlers": ["console"], "level": "ERROR"}},
+    }
 
 
 # Application definition
@@ -53,15 +74,9 @@ MIDDLEWARE = [
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
+    "comptes.middleware.SuspensionMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
-    "whitenoise.middleware.WhiteNoiseMiddleware",
 ]
-
-STORAGES = {
-    "staticfiles": {
-        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
-    },
-}
 
 ROOT_URLCONF = "prog_web.urls"
 
@@ -75,6 +90,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "forum.context_processors.notifications",
             ],
         },
     },
@@ -118,7 +134,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = "fr-fr"
 
-TIME_ZONE = "UTC"
+TIME_ZONE = "Europe/Paris"
 
 USE_I18N = True
 
@@ -133,6 +149,7 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 STATICFILES_DIRS = [
     BASE_DIR / "static",
 ]
+# En ligne, c'est le serveur web qui sert STATIC_ROOT (après « collectstatic »).
 
 
 # Email

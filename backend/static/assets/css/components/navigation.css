@@ -288,6 +288,13 @@
 	color: var(--ink-soft);
 	text-decoration: none;
 }
+/* Certains onglets sont des boutons : même aspect que les liens. */
+button.onglet-mobile {
+	background: none;
+	border: 0;
+	font: inherit;
+	cursor: pointer;
+}
 .onglet-mobile span {
 	padding: var(--space-0-5) var(--space-1);
 	border-radius: var(--radius-s);

@@ -26,3 +26,8 @@ node_modules/
 
 # Editeurs
 .idea/
+
+docs/
+
+# Archives (serveur et rendu)
+/*.zip

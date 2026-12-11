@@ -1,5 +1,4 @@
-from django.conf import settings
-from django.test import TestCase, override_settings
+from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 
 from forum.models import Adhesion, Espace
@@ -18,15 +17,7 @@ class UtilisateurGenreTests(TestCase):
         self.assertEqual(utilisateur.genre, 'autre')
 
 
-@override_settings(
-    AGORA_DOMAINES_PAR_DEFAUT=['uha.fr'],
-    STORAGES={
-        **settings.STORAGES,
-        'staticfiles': {
-            'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage',
-        },
-    },
-)
+@override_settings(AGORA_DOMAINES_PAR_DEFAUT=['uha.fr'])
 class InscriptionViewTests(TestCase):
     def setUp(self):
         self.espace = Espace.objects.create(
@@ -69,15 +60,16 @@ class InscriptionViewTests(TestCase):
         self.assertIn('email', response.context['form'].errors)
         self.assertFalse(Utilisateur.objects.exists())
 
+    def test_mot_de_passe_trop_proche_de_l_adresse_refuse(self):
+        self.donnees['password1'] = self.donnees['password2'] = 'camille.martin'
 
-@override_settings(
-    STORAGES={
-        **settings.STORAGES,
-        'staticfiles': {
-            'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage',
-        },
-    },
-)
+        response = self.client.post(reverse('comptes:inscription'), self.donnees)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('password1', response.context['form'].errors)
+        self.assertFalse(Utilisateur.objects.exists())
+
+
 class ConnexionViewTests(TestCase):
     def setUp(self):
         self.url = reverse('comptes:connexion_mot_de_passe')
@@ -149,3 +141,39 @@ class ConnexionViewTests(TestCase):
 
         self.assertRedirects(response, reverse('forum:fil'))
         self.assertIn('_auth_user_id', self.client.session)
+
+
+class DeconnexionTests(TestCase):
+    def setUp(self):
+        utilisateur = Utilisateur.objects.create_user(
+            'actif@uha.fr', 'MotDePasse!2026', statut=Utilisateur.Statut.ACTIF)
+        self.client.force_login(utilisateur)
+        self.url = reverse('comptes:deconnexion')
+
+    def test_le_fil_propose_le_bouton_avec_jeton_csrf(self):
+        response = self.client.get(reverse('forum:fil'))
+
+        self.assertContains(response, f'method="post" action="{self.url}"')
+        self.assertContains(response, 'csrfmiddlewaretoken')
+        self.assertContains(response, 'Se déconnecter')
+
+    def test_post_ferme_la_session_et_redirige_vers_la_connexion(self):
+        response = self.client.post(self.url)
+
+        self.assertRedirects(response, reverse('comptes:connexion'))
+        self.assertNotIn('_auth_user_id', self.client.session)
+
+    def test_get_ne_deconnecte_pas(self):
+        response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 405)
+        self.assertIn('_auth_user_id', self.client.session)
+
+    def test_post_sans_jeton_csrf_refuse(self):
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(Utilisateur.objects.get(email='actif@uha.fr'))
+
+        response = client.post(self.url)
+
+        self.assertEqual(response.status_code, 403)
+        self.assertIn('_auth_user_id', client.session)

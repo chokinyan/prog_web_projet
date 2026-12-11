@@ -58,6 +58,7 @@ class UtilisateurManager(BaseUserManager):
     use_in_migrations = True
 
     def create_user(self, email, password=None, **champs):
+        """Crée un compte avec une adresse en minuscules."""
         if not email:
             raise ValueError("L'adresse e-mail est obligatoire.")
         utilisateur = self.model(email=self.normalize_email(email).lower(), **champs)
@@ -66,6 +67,7 @@ class UtilisateurManager(BaseUserManager):
         return utilisateur
 
     def create_superuser(self, email, password=None, **champs):
+        """Crée un administrateur actif (manage.py createsuperuser)."""
         champs.setdefault('is_staff', True)
         champs.setdefault('is_superuser', True)
         champs.setdefault('role_global', Utilisateur.Role.ADMIN)
@@ -119,6 +121,7 @@ class Utilisateur(AbstractUser):
     def save(self, *args, **kwargs):
         # Un compte en attente de validation ne peut pas se connecter :
         # le système d'authentification de Django refuse is_active=False.
+        """Recalcule is_active à partir du statut avant d'enregistrer."""
         self.is_active = self.statut != self.Statut.EN_ATTENTE
         super().save(*args, **kwargs)
 
@@ -128,19 +131,30 @@ class Utilisateur(AbstractUser):
     # --- Méthodes métier : les vues et templates posent des questions simples
     @property
     def initiales(self):
+        """Initiales affichées dans les avatars."""
         return (self.first_name[:1] + self.last_name[:1]).upper() or self.email[:2].upper()
 
     @property
     def est_admin(self):
+        """Rôle administrateur ou superutilisateur."""
         return self.role_global == self.Role.ADMIN or self.is_superuser
 
     @property
     def est_suspendu(self):
+        """Suspendu sans date de fin, ou pas encore terminé."""
         if self.statut != self.Statut.SUSPENDU:
             return False
         return self.suspendu_jusqu_au is None or self.suspendu_jusqu_au > timezone.now()
 
+    @property
+    def est_moderateur(self):
+        """Administrateur, ou modérateur d'au moins un espace."""
+        from forum.models import Adhesion
+        return self.est_admin or self.adhesions.filter(
+            role_espace=Adhesion.Role.MODERATEUR).exists()
+
     def est_membre(self, espace):
+        """Ce compte a-t-il une adhésion à cet espace ?"""
         return self.adhesions.filter(espace=espace).exists()
 
     def peut_moderer(self, espace):
@@ -165,4 +179,5 @@ class Invitation(models.Model):
 
     @property
     def est_valide(self):
+        """Pas encore utilisée et pas périmée."""
         return self.utilisee_le is None and self.expire_le > timezone.now()

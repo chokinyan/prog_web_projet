@@ -3,6 +3,7 @@ from django.db import models
 
 
 class Signalement(models.Model):
+    """Alerte envoyée par un membre sur une publication."""
     class Motif(models.TextChoices):
         CORRIGE = 'corrige', 'Corrigé non autorisé'
         HARCELEMENT = 'harcelement', 'Harcèlement'
@@ -41,12 +42,15 @@ class Signalement(models.Model):
 
 
 class EntreeAudit(models.Model):
+    """Une ligne du journal : qui a fait quoi, quand, depuis quelle adresse."""
     class Action(models.TextChoices):
         IDENTITE_CONSULTEE = 'identite', "Consultation de l'identité d'un anonyme"
         PUBLICATION_RETIREE = 'retrait', 'Publication retirée'
         AVERTISSEMENT = 'avertissement', 'Avertissement'
         SUSPENSION = 'suspension', 'Suspension'
         INSCRIPTION_VALIDEE = 'validation', 'Inscription validée'
+        INSCRIPTION_REFUSEE = 'refus', 'Inscription refusée'
+        REACTIVATION = 'reactivation', 'Compte réactivé'
         SIGNALEMENT_CLASSE = 'classement', 'Signalement classé'
 
     acteur = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT,

@@ -1,469 +1,97 @@
-{% extends "head.html" %} {% load static %} {% block title %}Utilisateurs ·
-Admin · Agora{% endblock title %} {% block content %}
+{% extends "head.html" %}
+{% load static %}
+{% block title %}Utilisateurs · Admin · Agora{% endblock title %}
+{% block content %}
 <a class="evitement" href="#contenu">Aller au contenu</a>
 
 <div class="app">
-	<!-- ===== Marge « admin » : mêmes composants que la marge étudiant ===== -->
-	<nav
-		class="marge"
-		id="menu"
-		popover
-		aria-label="Navigation de l'administration">
-		<button
-			class="marge__fermer"
-			type="button"
-			popovertarget="menu"
-			popovertargetaction="hide"
-			aria-label="Fermer le menu">
-			<svg class="icon icon--22" aria-hidden="true">
-				<use href="{% static 'assets/css/icons.svg' %}#x"></use>
-			</svg>
-		</button>
-		<a class="marge__logo" href="{% url 'moderation:tableau_de_bord' %}">
-			<span class="marge__nom">Agora</span>
-			<span class="marge__sous-titre">salle des profs ✎</span>
-		</a>
-
-		<a class="nav-item" href="{% url 'moderation:tableau_de_bord' %}">
-			<svg class="icon" aria-hidden="true">
-				<use href="{% static 'assets/css/icons.svg' %}#chart"></use>
-			</svg>
-			<span class="nav-item__label">Tableau de bord</span>
-		</a>
-		<a
-			class="nav-item"
-			href="{% url 'moderation:utilisateurs' %}"
-			aria-current="page">
-			<svg class="icon" aria-hidden="true">
-				<use href="{% static 'assets/css/icons.svg' %}#users"></use>
-			</svg>
-			<span class="nav-item__label">Utilisateurs</span>
-		</a>
-		<a class="nav-item" href="#">
-			<svg class="icon" aria-hidden="true">
-				<use href="{% static 'assets/css/icons.svg' %}#mail"></use>
-			</svg>
-			<span class="nav-item__label">Invitations</span>
-			<span class="nav-item__compteur">4</span>
-		</a>
-		<a class="nav-item" href="#">
-			<svg class="icon" aria-hidden="true">
-				<use href="{% static 'assets/css/icons.svg' %}#layers"></use>
-			</svg>
-			<span class="nav-item__label">Espaces</span>
-		</a>
-
-		<p class="marge__rubrique">Modération</p>
-		<a class="nav-item" href="{% url 'moderation:signalements' %}">
-			<svg class="icon" aria-hidden="true">
-				<use href="{% static 'assets/css/icons.svg' %}#flag"></use>
-			</svg>
-			<span class="nav-item__label">Signalements</span>
-			<span class="nav-item__compteur">5</span>
-		</a>
-		<a class="nav-item" href="#">
-			<svg class="icon" aria-hidden="true">
-				<use href="{% static 'assets/css/icons.svg' %}#shield"></use>
-			</svg>
-			<span class="nav-item__label">Journal d'audit</span>
-		</a>
-
-		<p class="marge__rubrique">Système</p>
-		<a class="nav-item" href="#">
-			<svg class="icon" aria-hidden="true">
-				<use href="{% static 'assets/css/icons.svg' %}#settings"></use>
-			</svg>
-			<span class="nav-item__label">Paramètres</span>
-		</a>
-
-		<a class="btn btn--lien marge__retour" href="{% url 'forum:fil' %}">
-			<svg aria-hidden="true">
-				<use
-					href="{% static 'assets/css/icons.svg' %}#arrow-left"></use>
-			</svg>
-			Retour au forum
-		</a>
-		<div class="marge__moi">
-			<span class="avatar avatar--m" aria-hidden="true">CH</span>
-			<div>
-				<p class="marge__moi-nom">Chokinyan</p>
-				<p class="marge__moi-role">administrateur</p>
-			</div>
-		</div>
-	</nav>
+	{% include "marge-admin.html" %}
 
 	<div class="app__principal">
-		<!-- ===== Barre du haut, type « Titre » ===== -->
-		<header class="barre-haut">
-			<p class="barre-haut__titre">
-				Utilisateurs <span class="note">412 inscrits</span>
-			</p>
-			<div class="barre-haut__actions">
-				<button class="bascule-theme" type="button" data-bascule-theme>
-					☾ nuit
-				</button>
-				<a class="lien-icone" href="#" aria-label="Notifications">
-					<svg class="icon icon--22" aria-hidden="true">
-						<use
-							href="{% static 'assets/css/icons.svg' %}#bell"></use>
-					</svg>
-				</a>
-				<span class="avatar avatar--s" aria-hidden="true">CH</span>
-			</div>
-		</header>
-
-		<header class="barre-mobile">
-			<button
-				class="barre-mobile__bouton"
-				type="button"
-				popovertarget="menu"
-				aria-label="Ouvrir le menu">
-				<svg class="icon icon--22" aria-hidden="true">
-					<use href="{% static 'assets/css/icons.svg' %}#menu"></use>
-				</svg>
-			</button>
-			<span class="barre-mobile__titre">Utilisateurs</span>
-			<div class="barre-mobile__actions">
-				<button
-					class="bascule-theme"
-					type="button"
-					data-bascule-theme
-					aria-label="Changer de thème">
-					☾
-				</button>
-				<span class="avatar avatar--s" aria-hidden="true">CH</span>
-			</div>
-		</header>
+		{% include "barre-admin.html" with titre="Utilisateurs" %}
 
 		<main class="page page--empilee" id="contenu">
-			<h1 class="sr-only">Utilisateurs</h1>
-			<div class="outils">
+			<h1 class="sr-only">Utilisateurs ({{ nb_comptes }} comptes)</h1>
+
+			<form class="outils" method="get" role="search">
 				<div class="champ">
-					<label class="champ__libelle" for="filtre-utilisateurs"
-						>Rechercher</label
-					>
-					<input
-						class="champ__saisie"
-						id="filtre-utilisateurs"
-						type="search"
-						placeholder="nom, e-mail, promo…"
-						data-filtre-table="registre-utilisateurs" />
+					<label class="champ__libelle" for="recherche">Rechercher</label>
+					<input class="champ__saisie" id="recherche" type="search" name="q"
+						value="{{ recherche }}" placeholder="nom ou e-mail…">
 				</div>
-				<a class="btn btn--crayon" href="#">Exporter (CSV)</a>
-				<a class="btn btn--encre" href="#">
-					<svg aria-hidden="true">
-						<use
-							href="{% static 'assets/css/icons.svg' %}#plus"></use>
-					</svg>
-					Inviter des étudiants
-				</a>
-			</div>
+				{% if statut %}<input type="hidden" name="statut" value="{{ statut }}">{% endif %}
+				<button class="btn btn--encre" type="submit">Chercher</button>
+			</form>
 
 			<div>
-				<div
-					class="intercalaires"
-					role="tablist"
-					aria-label="Filtrer les utilisateurs"
-					data-onglets-table="registre-utilisateurs">
-					<button
-						class="intercalaire"
-						type="button"
-						role="tab"
-						aria-selected="true"
-						data-statut="">
-						Tous · 412
-					</button>
-					<button
-						class="intercalaire"
-						type="button"
-						role="tab"
-						aria-selected="false"
-						data-statut="attente">
-						En attente · 9
-					</button>
-					<button
-						class="intercalaire"
-						type="button"
-						role="tab"
-						aria-selected="false"
-						data-statut="moderateur">
-						Modérateurs · 3
-					</button>
-					<button
-						class="intercalaire"
-						type="button"
-						role="tab"
-						aria-selected="false"
-						data-statut="suspendu">
-						Suspendus · 2
-					</button>
-				</div>
+				<nav class="intercalaires" aria-label="Filtrer les utilisateurs">
+					{% for code, libelle, nombre in onglets %}
+						<a class="intercalaire" href="{% querystring statut=code page=None %}"
+							{% if code == statut %}aria-current="page"{% endif %}>{{ libelle }} · {{ nombre }}</a>
+					{% endfor %}
+				</nav>
 				<div class="registre-defile">
-					<table class="registre" id="registre-utilisateurs">
+					<table class="registre">
 						<thead>
 							<tr>
 								<th>Utilisateur</th>
 								<th>Espace</th>
 								<th>Rôle</th>
 								<th>Statut</th>
-								<th>Dernière activité</th>
-								<th>
-									<span class="sr-only">Actions</span>
-								</th>
+								<th>Dernière connexion</th>
+								<th><span class="sr-only">Actions</span></th>
 							</tr>
 						</thead>
 						<tbody>
-							<tr data-statut="admin actif">
-								<td>
-									<div class="personne">
-										<span
-											class="avatar avatar--s"
-											aria-hidden="true"
-											>CH</span
-										>
-										<div>
-											<p class="personne__nom">
-												Chokinyan
-											</p>
-											<p class="personne__email">
-												chokinyan@uha.fr
-											</p>
+							{% for compte in comptes %}
+								<tr>
+									<td>
+										<div class="personne">
+											<span class="avatar avatar--s" aria-hidden="true">{{ compte.initiales }}</span>
+											<div>
+												<p class="personne__nom">{{ compte }}</p>
+												<p class="personne__email">{{ compte.email }}</p>
+											</div>
 										</div>
-									</div>
-								</td>
-								<td>ENSISA · 1A IR</td>
-								<td>
-									<span class="surligneur surligneur--jaune"
-										>Admin</span
-									>
-								</td>
-								<td>
-									<span class="tampon tampon--vert"
-										>Actif</span
-									>
-								</td>
-								<td class="registre__meta">en ligne</td>
-								<td>
-									<a class="btn btn--lien" href="#">Gérer</a>
-								</td>
-							</tr>
-							<tr data-statut="actif">
-								<td>
-									<div class="personne">
-										<span
-											class="avatar avatar--s"
-											aria-hidden="true"
-											>LM</span
-										>
-										<div>
-											<p class="personne__nom">
-												Lucas Martin
-											</p>
-											<p class="personne__email">
-												lucas.martin@uha.fr
-											</p>
-										</div>
-									</div>
-								</td>
-								<td>ENSISA · 1A IR</td>
-								<td>
-									<span class="surligneur surligneur--papier"
-										>Étudiant</span
-									>
-								</td>
-								<td>
-									<span class="tampon tampon--vert"
-										>Actif</span
-									>
-								</td>
-								<td class="registre__meta">il y a 3 h</td>
-								<td>
-									<a class="btn btn--lien" href="#">Gérer</a>
-								</td>
-							</tr>
-							<tr data-statut="actif">
-								<td>
-									<div class="personne">
-										<span
-											class="avatar avatar--s"
-											aria-hidden="true"
-											>ER</span
-										>
-										<div>
-											<p class="personne__nom">
-												Emma Roux
-											</p>
-											<p class="personne__email">
-												emma.roux@uha.fr
-											</p>
-										</div>
-									</div>
-								</td>
-								<td>ENSISA · 1A IR</td>
-								<td>
-									<span class="surligneur surligneur--papier"
-										>Étudiant</span
-									>
-								</td>
-								<td>
-									<span class="tampon tampon--vert"
-										>Actif</span
-									>
-								</td>
-								<td class="registre__meta">il y a 20 min</td>
-								<td>
-									<a class="btn btn--lien" href="#">Gérer</a>
-								</td>
-							</tr>
-							<tr data-statut="moderateur actif">
-								<td>
-									<div class="personne">
-										<span
-											class="avatar avatar--s"
-											aria-hidden="true"
-											>SB</span
-										>
-										<div>
-											<p class="personne__nom">
-												Sarah Bernard
-											</p>
-											<p class="personne__email">
-												sarah.bernard@uha.fr
-											</p>
-										</div>
-									</div>
-								</td>
-								<td>ENSISA · 2A IR</td>
-								<td>
-									<span class="surligneur surligneur--bleu"
-										>Modératrice</span
-									>
-								</td>
-								<td>
-									<span class="tampon tampon--vert"
-										>Actif</span
-									>
-								</td>
-								<td class="registre__meta">il y a 1 j</td>
-								<td>
-									<a class="btn btn--lien" href="#">Gérer</a>
-								</td>
-							</tr>
-							<tr data-statut="attente">
-								<td>
-									<div class="personne">
-										<span
-											class="avatar avatar--s"
-											aria-hidden="true"
-											>HT</span
-										>
-										<div>
-											<p class="personne__nom">
-												Hugo Thomas
-											</p>
-											<p class="personne__email">
-												hugo.thomas@uha.fr
-											</p>
-										</div>
-									</div>
-								</td>
-								<td>ENSISA · 1A IR</td>
-								<td>
-									<span class="surligneur surligneur--papier"
-										>Étudiant</span
-									>
-								</td>
-								<td>
-									<span class="tampon tampon--bleu"
-										>En attente</span
-									>
-								</td>
-								<td class="registre__meta">—</td>
-								<td>
-									<a class="btn btn--lien" href="#">Gérer</a>
-								</td>
-							</tr>
-							<tr data-statut="suspendu">
-								<td>
-									<div class="personne">
-										<span
-											class="avatar avatar--s"
-											aria-hidden="true"
-											>IP</span
-										>
-										<div>
-											<p class="personne__nom">
-												Inès Petit
-											</p>
-											<p class="personne__email">
-												ines.petit@uha.fr
-											</p>
-										</div>
-									</div>
-								</td>
-								<td>ENSISA · 1A IR</td>
-								<td>
-									<span class="surligneur surligneur--papier"
-										>Étudiant</span
-									>
-								</td>
-								<td>
-									<span class="tampon tampon--rouge"
-										>Suspendue</span
-									>
-								</td>
-								<td class="registre__meta">il y a 6 j</td>
-								<td>
-									<a class="btn btn--lien" href="#">Gérer</a>
-								</td>
-							</tr>
-							<tr data-statut="actif">
-								<td>
-									<div class="personne">
-										<span
-											class="avatar avatar--s"
-											aria-hidden="true"
-											>MK</span
-										>
-										<div>
-											<p class="personne__nom">
-												Maxime Kern
-											</p>
-											<p class="personne__email">
-												maxime.kern@uha.fr
-											</p>
-										</div>
-									</div>
-								</td>
-								<td>ENSISA · 2A IR</td>
-								<td>
-									<span class="surligneur surligneur--papier"
-										>Étudiant</span
-									>
-								</td>
-								<td>
-									<span class="tampon tampon--vert"
-										>Actif</span
-									>
-								</td>
-								<td class="registre__meta">il y a 2 j</td>
-								<td>
-									<a class="btn btn--lien" href="#">Gérer</a>
-								</td>
-							</tr>
+									</td>
+									<td>{{ compte.noms_espaces|default:"—" }}</td>
+									<td>
+										{% if compte.est_admin %}
+											<span class="surligneur surligneur--jaune">Admin</span>
+										{% elif compte.est_modo %}
+											<span class="surligneur surligneur--bleu">Modération</span>
+										{% else %}
+											<span class="surligneur surligneur--papier">Étudiant</span>
+										{% endif %}
+									</td>
+									<td>
+										{% if compte.statut == 'attente' %}
+											<span class="tampon tampon--bleu">En attente</span>
+										{% elif compte.est_suspendu %}
+											<span class="tampon tampon--rouge">Suspendu</span>
+										{% else %}
+											<span class="tampon tampon--vert">Actif</span>
+										{% endif %}
+									</td>
+									<td class="registre__meta">
+										{% if compte.last_login %}il y a {{ compte.last_login|timesince }}{% else %}—{% endif %}
+									</td>
+									<td>{% include "actions-compte.html" %}</td>
+								</tr>
+							{% empty %}
+								<tr><td colspan="6">Aucun compte ne correspond.</td></tr>
+							{% endfor %}
 						</tbody>
 					</table>
 				</div>
 				<nav class="pagination" aria-label="Pagination">
-					<p class="pagination__resume">page 1 sur 59 · 7 par page</p>
-					<a class="btn btn--crayon" href="#" aria-disabled="true">
-						<svg aria-hidden="true">
-							<use
-								href="{% static 'assets/css/icons.svg' %}#arrow-left"></use>
-						</svg>
-						Précédent
-					</a>
-					<a class="btn btn--crayon" href="#">Suivant</a>
+					<p class="pagination__resume">page {{ page_obj.number }} sur {{ paginator.num_pages }}</p>
+					{% if page_obj.has_previous %}
+						<a class="btn btn--crayon" href="{% querystring page=page_obj.previous_page_number %}">Précédent</a>
+					{% endif %}
+					{% if page_obj.has_next %}
+						<a class="btn btn--crayon" href="{% querystring page=page_obj.next_page_number %}">Suivant</a>
+					{% endif %}
 				</nav>
 			</div>
 		</main>

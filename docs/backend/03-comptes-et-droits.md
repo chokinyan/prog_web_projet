@@ -2,6 +2,9 @@
 
 [← 2 · Modèles](02-modeles.md) · [Sommaire](README.md) · Suivant : [4 · Forum et API →](04-forum-et-api.md)
 
+> **État au 10/12** · **fait** : inscription, connexion, déconnexion, protection des pages. **Reste** : validation depuis le site, suspension, invitations.
+> Détail : [AVANCEMENT.md](../AVANCEMENT.md).
+
 Pages concernées : `index.html`, `connexion.html`,
 `connexion-mot-de-passe.html`, `inscription.html`.
 
