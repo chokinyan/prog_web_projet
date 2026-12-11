@@ -1,25 +1,21 @@
 from django.urls import path
-from django.views.generic import TemplateView
 
-from .views import SignalerView
+from .views import (
+    ActionComptesView, DecisionView, SignalementsView, SignalerView,
+    TableauDeBordView, UtilisateursView,
+)
 
 app_name = "moderation"
 
 urlpatterns = [
-    path(
-        "",
-        TemplateView.as_view(template_name="admin-tableau-de-bord.html"),
-        name="tableau_de_bord",
-    ),
-    path(
-        "utilisateurs/",
-        TemplateView.as_view(template_name="admin-utilisateurs.html"),
-        name="utilisateurs",
-    ),
+    path("", TableauDeBordView.as_view(), name="tableau_de_bord"),
+    path("utilisateurs/", UtilisateursView.as_view(), name="utilisateurs"),
+    path("comptes/", ActionComptesView.as_view(), name="action_comptes"),
     path(
         "signalements/",
-        TemplateView.as_view(template_name="admin-signalements.html"),
+        SignalementsView.as_view(),
         name="signalements",
     ),
+    path("publications/<int:pk>/decision/", DecisionView.as_view(), name="decision"),
     path("signalements/<int:pk>/", SignalerView.as_view(), name="signaler"),
 ]

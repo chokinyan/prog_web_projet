@@ -1,416 +1,131 @@
-{% extends "head.html" %} {% load static %} {% block title %}Signalements ·
-Admin · Agora{% endblock title %} {% block content %}
+{% extends "head.html" %} {% load static %}
+{% block title %}Signalements · Admin · Agora{% endblock title %}
+{% block content %}
 <a class="evitement" href="#contenu">Aller au contenu</a>
 
 <div class="app">
-	<!-- ===== Marge « admin » : mêmes composants que la marge étudiant ===== -->
-	<nav
-		class="marge"
-		id="menu"
-		popover
-		aria-label="Navigation de l'administration">
-		<button
-			class="marge__fermer"
-			type="button"
-			popovertarget="menu"
-			popovertargetaction="hide"
-			aria-label="Fermer le menu">
-			<svg class="icon icon--22" aria-hidden="true">
-				<use href="{% static 'assets/css/icons.svg' %}#x"></use>
-			</svg>
-		</button>
-		<a class="marge__logo" href="{% url 'moderation:tableau_de_bord' %}">
-			<span class="marge__nom">Agora</span>
-			<span class="marge__sous-titre">salle des profs ✎</span>
-		</a>
-
-		<a class="nav-item" href="{% url 'moderation:tableau_de_bord' %}">
-			<svg class="icon" aria-hidden="true">
-				<use href="{% static 'assets/css/icons.svg' %}#chart"></use>
-			</svg>
-			<span class="nav-item__label">Tableau de bord</span>
-		</a>
-		<a class="nav-item" href="{% url 'moderation:utilisateurs' %}">
-			<svg class="icon" aria-hidden="true">
-				<use href="{% static 'assets/css/icons.svg' %}#users"></use>
-			</svg>
-			<span class="nav-item__label">Utilisateurs</span>
-		</a>
-		<a class="nav-item" href="#">
-			<svg class="icon" aria-hidden="true">
-				<use href="{% static 'assets/css/icons.svg' %}#mail"></use>
-			</svg>
-			<span class="nav-item__label">Invitations</span>
-			<span class="nav-item__compteur">4</span>
-		</a>
-		<a class="nav-item" href="#">
-			<svg class="icon" aria-hidden="true">
-				<use href="{% static 'assets/css/icons.svg' %}#layers"></use>
-			</svg>
-			<span class="nav-item__label">Espaces</span>
-		</a>
-
-		<p class="marge__rubrique">Modération</p>
-		<a
-			class="nav-item"
-			href="{% url 'moderation:signalements' %}"
-			aria-current="page">
-			<svg class="icon" aria-hidden="true">
-				<use href="{% static 'assets/css/icons.svg' %}#flag"></use>
-			</svg>
-			<span class="nav-item__label">Signalements</span>
-			<span class="nav-item__compteur">5</span>
-		</a>
-		<a class="nav-item" href="#">
-			<svg class="icon" aria-hidden="true">
-				<use href="{% static 'assets/css/icons.svg' %}#shield"></use>
-			</svg>
-			<span class="nav-item__label">Journal d'audit</span>
-		</a>
-
-		<p class="marge__rubrique">Système</p>
-		<a class="nav-item" href="#">
-			<svg class="icon" aria-hidden="true">
-				<use href="{% static 'assets/css/icons.svg' %}#settings"></use>
-			</svg>
-			<span class="nav-item__label">Paramètres</span>
-		</a>
-
-		<a class="btn btn--lien marge__retour" href="{% url 'forum:fil' %}">
-			<svg aria-hidden="true">
-				<use
-					href="{% static 'assets/css/icons.svg' %}#arrow-left"></use>
-			</svg>
-			Retour au forum
-		</a>
-		<div class="marge__moi">
-			<span class="avatar avatar--m" aria-hidden="true">CH</span>
-			<div>
-				<p class="marge__moi-nom">Chokinyan</p>
-				<p class="marge__moi-role">administrateur</p>
-			</div>
-		</div>
-	</nav>
+	{% include "marge-admin.html" %}
 
 	<div class="app__principal">
-		<!-- ===== Barre du haut, type « Titre » ===== -->
 		<header class="barre-haut">
 			<p class="barre-haut__titre">
-				Signalements <span class="note">5 ouverts</span>
+				Signalements <span class="note">{{ nb_a_traiter }} à traiter</span>
 			</p>
 			<div class="barre-haut__actions">
-				<button class="bascule-theme" type="button" data-bascule-theme>
-					☾ nuit
-				</button>
-				<a class="lien-icone" href="#" aria-label="Notifications">
-					<svg class="icon icon--22" aria-hidden="true">
-						<use
-							href="{% static 'assets/css/icons.svg' %}#bell"></use>
-					</svg>
-				</a>
-				<span class="avatar avatar--s" aria-hidden="true">CH</span>
+				<button class="bascule-theme" type="button" data-bascule-theme>☾ nuit</button>
+				<span class="avatar avatar--s" aria-hidden="true">{{ user.initiales }}</span>
 			</div>
 		</header>
 
 		<header class="barre-mobile">
-			<button
-				class="barre-mobile__bouton"
-				type="button"
-				popovertarget="menu"
-				aria-label="Ouvrir le menu">
+			<button class="barre-mobile__bouton" type="button" popovertarget="menu" aria-label="Ouvrir le menu">
 				<svg class="icon icon--22" aria-hidden="true">
 					<use href="{% static 'assets/css/icons.svg' %}#menu"></use>
 				</svg>
 			</button>
 			<span class="barre-mobile__titre">Signalements</span>
 			<div class="barre-mobile__actions">
-				<button
-					class="bascule-theme"
-					type="button"
-					data-bascule-theme
-					aria-label="Changer de thème">
-					☾
-				</button>
-				<span class="avatar avatar--s" aria-hidden="true">CH</span>
+				<button class="bascule-theme" type="button" data-bascule-theme aria-label="Changer de thème">☾</button>
 			</div>
 		</header>
 
 		<main class="page page--empilee" id="contenu">
 			<h1 class="sr-only">Signalements</h1>
 			<div>
-				<div
-					class="intercalaires"
-					role="tablist"
-					aria-label="Filtrer les signalements">
-					<button
-						class="intercalaire"
-						type="button"
-						role="tab"
-						aria-selected="true">
-						Ouverts · 5
-					</button>
-					<button
-						class="intercalaire"
-						type="button"
-						role="tab"
-						aria-selected="false">
-						Traités · 128
-					</button>
-					<button
-						class="intercalaire"
-						type="button"
-						role="tab"
-						aria-selected="false">
-						Tous
-					</button>
-				</div>
+				<nav class="intercalaires" aria-label="Filtrer les signalements">
+					{% for code, libelle in onglets %}
+						<a class="intercalaire" href="?statut={{ code }}" {% if code == statut %}aria-current="page"{% endif %}>{{ libelle }}</a>
+					{% endfor %}
+				</nav>
 
 				<div class="moderation">
-					<!-- File d'attente : cliquer un signalement le sélectionne (script.js) -->
-					<nav
-						class="signalements"
-						aria-label="File des signalements"
-						data-file-signalements>
-						<a
-							class="signalement"
-							href="#signalement-482"
-							aria-current="true"
-							data-signalement="482">
-							<span class="signalement__entete">
-								<span class="surligneur surligneur--rose"
-									>Corrigé non autorisé</span
-								>
-								<span class="signalement__date"
-									>il y a 40 min</span
-								>
-							</span>
-							<span class="signalement__titre"
-								>Réponse anonyme dans « Algo &amp; structures
-								»</span
-							>
-							<span class="signalement__meta"
-								>Signalé 3 fois · ENSISA · 1A IR</span
-							>
-						</a>
-						<a
-							class="signalement"
-							href="#signalement-481"
-							data-signalement="481">
-							<span class="signalement__entete">
-								<span class="surligneur surligneur--rose"
-									>Harcèlement</span
-								>
-								<span class="signalement__date"
-									>il y a 2 h</span
-								>
-							</span>
-							<span class="signalement__titre"
-								>Commentaire sous « Planning des contrôles
-								»</span
-							>
-							<span class="signalement__meta"
-								>Signalé 2 fois · ENSISA · Tous</span
-							>
-						</a>
-						<a
-							class="signalement"
-							href="#signalement-480"
-							data-signalement="480">
-							<span class="signalement__entete">
-								<span class="surligneur surligneur--papier"
-									>Spam</span
-								>
-								<span class="signalement__date"
-									>il y a 5 h</span
-								>
-							</span>
-							<span class="signalement__titre"
-								>Sujet « Vends cours particuliers »</span
-							>
-							<span class="signalement__meta"
-								>Signalé 1 fois · Vie associative</span
-							>
-						</a>
-						<a
-							class="signalement"
-							href="#signalement-479"
-							data-signalement="479">
-							<span class="signalement__entete">
-								<span class="surligneur surligneur--papier"
-									>Hors-sujet</span
-								>
-								<span class="signalement__date"
-									>il y a 1 j</span
-								>
-							</span>
-							<span class="signalement__titre"
-								>Sujet « Qui a vu le match hier ? »</span
-							>
-							<span class="signalement__meta"
-								>Signalé 1 fois · ENSISA · 2A IR</span
-							>
-						</a>
-						<a
-							class="signalement"
-							href="#signalement-478"
-							data-signalement="478">
-							<span class="signalement__entete">
-								<span class="surligneur surligneur--jaune"
-									>Données perso.</span
-								>
-								<span class="signalement__date"
-									>il y a 1 j</span
-								>
-							</span>
-							<span class="signalement__titre"
-								>Sujet « Groupe de TP, numéros »</span
-							>
-							<span class="signalement__meta"
-								>Signalé 2 fois · ENSISA · 1A IR</span
-							>
-						</a>
+					<!-- File d'attente : une ligne par publication signalée -->
+					<nav class="signalements" aria-label="File des signalements">
+						{% for publication in file %}
+							<a class="signalement" href="?statut={{ statut }}&p={{ publication.pk }}" {% if publication == choisie %}aria-current="true"{% endif %}>
+								<span class="signalement__entete">
+									<span class="surligneur surligneur--rose">{{ publication.motifs.0.get_motif_display }}</span>
+									<span class="signalement__date">il y a {{ publication.dernier|timesince }}</span>
+								</span>
+								<span class="signalement__titre">{% if publication.est_sujet %}Sujet{% else %}Réponse dans{% endif %} « {{ publication.le_sujet.titre }} »</span>
+								<span class="signalement__meta">Signalé {{ publication.nb_signalements }} fois · {{ publication.le_sujet.espace }}</span>
+							</a>
+						{% empty %}
+							<p class="liste-vide note">rien à traiter ici</p>
+						{% endfor %}
 					</nav>
 
-					<!-- Détail du signalement sélectionné -->
-					<article
-						class="detail"
-						id="signalement-482"
-						aria-labelledby="titre-signalement">
-						<div class="detail__entete">
-							<h2 class="t-title" id="titre-signalement">
-								Signalement n° 482
-							</h2>
-							<span class="tampon tampon--rouge">Ouvert</span>
-							<span class="note note--rouge"
-								>règle n° 2 : pas de corrigés !</span
-							>
-						</div>
-						<p class="detail__meta">
-							reçu il y a 40 min · ENSISA · 1A IR · Algo &amp;
-							structures
-						</p>
-
-						<section>
-							<h3 class="bloc-titre">Contenu signalé</h3>
-							<blockquote class="citation">
-								<div class="citation__auteur">
-									<span
-										class="avatar avatar--s"
-										aria-hidden="true"
-										>?</span
-									>
-									<span class="identite-ligne__nom"
-										>Étudiant anonyme</span
-									>
-									<span class="surligneur surligneur--papier"
-										>Anonyme</span
-									>
-								</div>
-								<p class="t-body">
-									Voici le corrigé complet du DS de l'an
-									dernier, je le mets en pièce jointe pour
-									tout le monde. À partager avec la promo.
-								</p>
-								<p class="citation__piece">
-									<svg
-										class="icon icon--16"
-										aria-hidden="true">
-										<use
-											href="{% static 'assets/css/icons.svg' %}#clip"></use>
-									</svg>
-									corrige_DS_algo_2025.pdf
-								</p>
-							</blockquote>
-						</section>
-
-						<section>
-							<h3 class="bloc-titre">Pourquoi on le signale</h3>
-							<ul
-								role="list"
-								style="
-									display: flex;
-									flex-direction: column;
-									gap: var(--space-2);
-								">
-								<li class="motif-ligne">
-									<span class="motif-ligne__qui">Emma R.</span
-									><span class="motif-ligne__texte"
-										>Le DS est encore utilisé cette année,
-										ça fausse le contrôle.</span
-									>
-								</li>
-								<li class="motif-ligne">
-									<span class="motif-ligne__qui"
-										>Sarah B. (modératrice)</span
-									><span class="motif-ligne__texte"
-										>Corrigé officiel : contraire à la règle
-										2 de l'espace.</span
-									>
-								</li>
-								<li class="motif-ligne">
-									<span class="motif-ligne__qui"
-										>Étudiant anonyme</span
-									><span class="motif-ligne__texte"
-										>Merci de le retirer avant les
-										contrôles.</span
-									>
-								</li>
-							</ul>
-						</section>
-
-						<section>
-							<h3 class="bloc-titre">
-								Identité réelle · admins seulement
-							</h3>
-							<!-- Côté Django : afficher ce bloc crée une EntreeAudit (qui a regardé, quand) -->
-							<div class="identite">
-								<svg class="icon icon--22" aria-hidden="true">
-									<use
-										href="{% static 'assets/css/icons.svg' %}#eye-off"></use>
-								</svg>
-								<div class="identite__textes">
-									<p class="identite__nom">
-										Lucas Martin · lucas.martin@uha.fr · 1A
-										IR
-									</p>
-									<p class="identite__note">
-										ta consultation est notée dans le
-										journal d'audit
-									</p>
-								</div>
-								<a class="btn btn--crayon" href="#"
-									>Voir le profil</a
-								>
+					{% if choisie %}
+						<article class="detail" aria-labelledby="titre-signalement">
+							<div class="detail__entete">
+								<h2 class="t-title" id="titre-signalement">{% if choisie.est_sujet %}Sujet{% else %}Réponse{% endif %} signalé{% if not choisie.est_sujet %}e{% endif %}</h2>
+								{% if ouvert %}
+									<span class="tampon tampon--rouge">Ouvert</span>
+								{% else %}
+									<span class="tampon tampon--vert">Traité</span>
+								{% endif %}
 							</div>
-						</section>
+							<p class="detail__meta">{{ choisie.le_sujet.espace }} · « {{ choisie.le_sujet.titre }} »</p>
 
-						<div class="decision" data-decision>
-							<button
-								class="btn btn--rouge"
-								type="button"
-								data-decision-action="Post retiré">
-								Retirer le post
-							</button>
-							<button
-								class="btn btn--crayon"
-								type="button"
-								data-decision-action="Auteur averti">
-								Avertir l'auteur
-							</button>
-							<button
-								class="btn btn--crayon"
-								type="button"
-								data-decision-action="Auteur suspendu 7 jours">
-								Suspendre 7 jours
-							</button>
-							<button
-								class="btn btn--lien"
-								type="button"
-								data-decision-action="Classé sans suite">
-								Classer sans suite
-							</button>
-						</div>
-					</article>
+							<section>
+								<h3 class="bloc-titre">Contenu signalé</h3>
+								<blockquote class="citation">
+									<div class="citation__auteur">
+										<span class="identite-ligne__nom">{% if choisie.anonyme %}Étudiant anonyme{% else %}{{ choisie.auteur }}{% endif %}</span>
+										{% if choisie.supprime_le %}<span class="surligneur surligneur--rose">Retiré</span>{% endif %}
+									</div>
+									<div class="t-body">{{ choisie.contenu|linebreaks }}</div>
+								</blockquote>
+							</section>
+
+							<section>
+								<h3 class="bloc-titre">Pourquoi on le signale</h3>
+								<ul role="list">
+									{% for signalement in choisie.motifs %}
+										<li class="motif-ligne">
+											<span class="motif-ligne__qui">{{ signalement.emetteur }}</span>
+											<span class="motif-ligne__texte">
+												{{ signalement.get_motif_display }}{% if signalement.commentaire %} : {{ signalement.commentaire }}{% endif %}
+												{% if signalement.decision %}(décision : {{ signalement.get_decision_display }}){% endif %}
+											</span>
+										</li>
+									{% endfor %}
+								</ul>
+							</section>
+
+							{% if choisie.anonyme and user.est_admin %}
+								<section>
+									<h3 class="bloc-titre">Identité réelle · admins seulement</h3>
+									<div class="identite">
+										<svg class="icon icon--22" aria-hidden="true">
+											<use href="{% static 'assets/css/icons.svg' %}#eye-off"></use>
+										</svg>
+										<div class="identite__textes">
+											{% if identite %}
+												<p class="identite__nom">{{ identite }} · {{ identite.email }}</p>
+												<p class="identite__note">cette consultation est notée dans le journal d'audit</p>
+											{% else %}
+												<p class="identite__note">la consulter sera noté dans le journal d'audit</p>
+											{% endif %}
+										</div>
+										{% if not identite %}
+											<a class="btn btn--crayon" href="?statut={{ statut }}&p={{ choisie.pk }}&identite=1">Voir l'identité</a>
+										{% endif %}
+									</div>
+								</section>
+							{% endif %}
+
+							{% if ouvert %}
+								<form class="decision" method="post" action="{% url 'moderation:decision' choisie.pk %}">
+									{% csrf_token %}
+									{% if "retire" in decisions %}<button class="btn btn--rouge" name="decision" value="retire">Retirer le post</button>{% endif %}
+									{% if "averti" in decisions %}<button class="btn btn--crayon" name="decision" value="averti">Avertir l'auteur</button>{% endif %}
+									{% if "suspendu" in decisions %}<button class="btn btn--crayon" name="decision" value="suspendu">Retirer et suspendre 7 jours</button>{% endif %}
+									{% if "classe" in decisions %}<button class="btn btn--lien" name="decision" value="classe">Classer sans suite</button>{% endif %}
+								</form>
+							{% endif %}
+						</article>
+					{% endif %}
 				</div>
 			</div>
 		</main>

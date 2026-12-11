@@ -1,0 +1,36 @@
+{% extends "head.html" %}
+{% block title %}Mentions légales et confidentialité · Agora{% endblock title %}
+{% block content %}
+<a class="evitement" href="#contenu">Aller au contenu</a>
+
+<main class="page" id="contenu">
+	<div class="page__colonne informations">
+		<a class="btn btn--lien" href="{% url 'forum:accueil' %}" style="align-self: flex-start">← Retour à l'accueil</a>
+
+		<section id="mentions">
+			<h1 class="t-title">Mentions légales</h1>
+			<p>Agora est un projet étudiant réalisé pour un cours de programmation web
+				par des étudiants de l'ENSISA (2026).</p>
+		</section>
+
+		<section id="confidentialite">
+			<h2 class="t-title">Confidentialité</h2>
+			<p><strong>Ce que le site enregistre :</strong> prénom, nom, adresse
+				universitaire, genre (facultatif), formation et mot de passe (haché,
+				jamais en clair) ; tes messages, votes, signalements et notifications.</p>
+			<p><strong>Anonymat :</strong> un message anonyme cache ton nom aux autres
+				étudiants. Les administrateurs peuvent voir l'auteur en cas d'abus.</p>
+			<p><strong>Suppression :</strong> un message supprimé n'est plus affiché,
+				mais reste dans la base pour la modération.</p>
+			<p><strong>Journal :</strong> les actions de modération et d'administration
+				sont notées avec la date et l'adresse IP de la personne qui agit.</p>
+			<p><strong>Cookies :</strong> seulement ceux qui font marcher la connexion et
+				protègent les formulaires. Le choix jour/nuit reste dans ton navigateur.</p>
+			<p><strong>Polices :</strong> elles sont chargées depuis Google Fonts ; ton
+				navigateur contacte donc les serveurs de Google.</p>
+			<p><strong>Tes données :</strong> pour les corriger ou fermer ton compte,
+				demande à un administrateur.</p>
+		</section>
+	</div>
+</main>
+{% endblock content %}

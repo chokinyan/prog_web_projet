@@ -4,8 +4,20 @@ from . import views
 
 app_name = "forum"
 
+# Deux routes peuvent porter le même nom : Django choisit selon l'argument donné
+# ({% url 'forum:sujet' %} ou {% url 'forum:sujet' sujet.pk %}).
 urlpatterns = [
     path("", views.main, name="accueil"),
-    path("fil/", views.fil, name="fil"),
-    path("sujet/", views.sujet, name="sujet"),
+    path("fil/", views.FilView.as_view(), name="fil"),
+    path("espaces/<slug:slug>/", views.FilView.as_view(), name="fil"),
+    path("sujet/", views.SujetView.as_view(), name="sujet"),
+    path("sujets/<int:pk>/", views.SujetView.as_view(), name="sujet"),
+    path("sujets/<int:pk>/reponses/", views.ReponsesView.as_view(), name="reponses"),
+    path("publications/<int:pk>/vote/", views.VoterView.as_view(), name="voter"),
+    path("publications/<int:pk>/meilleure/", views.MeilleureReponseView.as_view(), name="meilleure"),
+    path("sujets/<int:pk>/suivre/", views.SuivreView.as_view(), name="suivre"),
+    path("informations/", views.InformationsView.as_view(), name="informations"),
+    path("publications/<int:pk>/modifier/", views.ModifierView.as_view(), name="modifier"),
+    path("publications/<int:pk>/supprimer/", views.SupprimerView.as_view(), name="supprimer"),
+    path("notifications/", views.NotificationsView.as_view(), name="notifications"),
 ]

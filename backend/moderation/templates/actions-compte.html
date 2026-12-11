@@ -1,0 +1,22 @@
+{% comment %}
+Boutons d'une ligne de tableau. Variable : compte.
+{% endcomment %}
+<form class="actions-compte" method="post" action="{% url 'moderation:action_comptes' %}">
+	{% csrf_token %}
+	<input type="hidden" name="compte" value="{{ compte.pk }}">
+	<input type="hidden" name="retour" value="{{ request.get_full_path }}">
+	{% if compte.statut == 'attente' %}
+		<button class="btn btn--lien" type="submit" name="action" value="valider">Valider</button>
+		<button class="btn btn--lien" type="submit" name="action" value="refuser"
+			data-confirmer="Refuser et supprimer la demande de {{ compte }} ?">Refuser</button>
+	{% elif compte.est_suspendu %}
+		<button class="btn btn--lien" type="submit" name="action" value="reactiver">Réactiver</button>
+	{% elif not compte.est_admin %}
+		<button class="btn btn--lien" type="submit" name="action" value="suspendre"
+			data-confirmer="Suspendre {{ compte }} pendant 7 jours ?">Suspendre</button>
+	{% endif %}
+	{# La fiche complète (rôle, espaces…) reste dans l'administration de Django. #}
+	{% if user.is_staff %}
+		<a class="btn btn--lien" href="{% url 'admin:comptes_utilisateur_change' compte.pk %}">Gérer</a>
+	{% endif %}
+</form>

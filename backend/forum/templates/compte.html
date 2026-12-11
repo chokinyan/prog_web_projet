@@ -1,0 +1,59 @@
+{% load static %}
+{% comment %}
+Fenêtre « Mon compte » : ouverte par l'avatar ou l'onglet « Moi ».
+{% endcomment %}
+{% if user.is_authenticated %}
+	<dialog
+		class="dialogue"
+		id="dialogue-compte"
+		aria-labelledby="titre-dialogue-compte">
+		<div class="dialogue__corps">
+			<div class="dialogue__entete">
+				<div>
+					<p class="note">Mon compte Agora</p>
+					<h2 class="t-title" id="titre-dialogue-compte">
+						{{ user.get_full_name|default:user.pseudo|default:user.email }}
+					</h2>
+				</div>
+				<button
+					class="dialogue__fermer"
+					type="button"
+					data-ferme-dialogue
+					aria-label="Fermer les détails du compte">
+					<svg class="icon icon--22" aria-hidden="true">
+						<use href="{% static 'assets/css/icons.svg' %}#x"></use>
+					</svg>
+				</button>
+			</div>
+			<div class="champ">
+				<span class="champ__libelle">Adresse e-mail</span>
+				<p class="champ__aide">{{ user.email }}</p>
+			</div>
+			{% if user.pseudo %}
+				<div class="champ">
+					<span class="champ__libelle">Pseudo</span>
+					<p class="champ__aide">{{ user.pseudo }}</p>
+				</div>
+			{% endif %}
+			<div class="champ">
+				<span class="champ__libelle">Rôle</span>
+				<p class="champ__aide">{{ user.get_role_global_display }}</p>
+			</div>
+			<div class="champ">
+				<span class="champ__libelle">État du compte</span>
+				<p class="champ__aide">{{ user.get_statut_display }}</p>
+			</div>
+			<div class="champ">
+				<span class="champ__libelle">Vérification de l'adresse e-mail</span>
+				<p class="champ__aide">
+					{% if user.email_verifie_le %}Vérifiée{% else %}Non vérifiée{% endif %}
+				</p>
+			</div>
+			<p><a class="btn btn--lien" href="{% url 'forum:fil' %}?filtre=miens">Voir mes sujets</a></p>
+			<form class="dialogue__pied" method="post" action="{% url 'comptes:deconnexion' %}">
+				{% csrf_token %}
+				<button class="btn btn--crayon" type="submit">Se déconnecter</button>
+			</form>
+		</div>
+	</dialog>
+{% endif %}

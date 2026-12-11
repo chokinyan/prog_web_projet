@@ -1,22 +1,31 @@
-from django.conf import settings
 from django.core.management import call_command
-from django.test import TestCase, override_settings
+from django.test import TestCase
 from django.urls import reverse
 
 from comptes.models import Utilisateur
-from .models import Espace
+from .models import Adhesion, Cours, Espace, Notification, Reponse, Sujet, Vote
 
 
-@override_settings(
-    STORAGES={
-        **settings.STORAGES,
-        'staticfiles': {
-            'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage',
-        },
-    },
-)
 class PagesForumTests(TestCase):
+    def test_visiteur_anonyme_redirige_vers_la_connexion(self):
+        for nom in ('forum:fil', 'forum:sujet'):
+            with self.subTest(page=nom):
+                url = reverse(nom)
+                self.assertRedirects(self.client.get(url),
+                                     f"{reverse('comptes:connexion')}?next={url}")
+
+    def test_sujet_s_affiche_pour_un_compte_connecte(self):
+        utilisateur = Utilisateur.objects.create_user(
+            'lecteur@uha.fr', 'MotDePasse!2026', statut=Utilisateur.Statut.ACTIF)
+        self.client.force_login(utilisateur)
+
+        self.assertEqual(self.client.get(reverse('forum:sujet')).status_code, 200)
+
     def test_fil_s_affiche_sans_erreur_de_syntaxe_de_template(self):
+        utilisateur = Utilisateur.objects.create_user(
+            'lecteur@uha.fr', 'MotDePasse!2026', statut=Utilisateur.Statut.ACTIF)
+        self.client.force_login(utilisateur)
+
         response = self.client.get(reverse('forum:fil'))
 
         self.assertEqual(response.status_code, 200)
@@ -45,6 +54,234 @@ class PagesForumTests(TestCase):
         self.assertContains(response, 'Actif')
 
 
+class CycleSujetTests(TestCase):
+    """Créer un sujet, le voir dans le fil, l'ouvrir, filtrer."""
+
+    @classmethod
+    def setUpTestData(cls):
+        call_command('donnees_demo', verbosity=0)
+        cls.lucas = Utilisateur.objects.get(email='lucas.martin@uha.fr')
+        cls.sarah = Utilisateur.objects.get(email='sarah.bernard@uha.fr')
+        cls.promo = Espace.objects.get(slug='ensisa-1a-ir')
+        cls.ecole = Espace.objects.get(slug='ensisa-tous')
+        cls.autre_promo = Espace.objects.get(slug='ensisa-2a-ir')
+        cls.algo = Cours.objects.get(intitule='Algo & structures')
+        cls.sujet_de_sarah = Sujet.objects.create(
+            espace=cls.promo, auteur=cls.sarah, titre='Examen de maths', contenu='Quand ?')
+        cls.sujet_cache = Sujet.objects.create(
+            espace=cls.autre_promo, auteur=cls.sarah, titre='Réservé aux 2A', contenu='x')
+
+    def setUp(self):
+        self.client.force_login(self.lucas)
+
+    def publier(self, **champs):
+        """Envoie le formulaire « Écrire un sujet »."""
+        donnees = {'espace': self.promo.pk, 'titre': 'Mon titre', 'contenu': 'Mon texte'}
+        return self.client.post(reverse('forum:fil'), {**donnees, **champs})
+
+    def titres(self, adresse='/fil/', **parametres):
+        """Titres affichés par le fil, dans l'ordre."""
+        reponse = self.client.get(adresse, parametres)
+        return [sujet.titre for sujet in reponse.context['sujets']]
+
+    def test_publier_enregistre_le_sujet_et_ouvre_sa_page(self):
+        reponse = self.publier(cours=self.algo.pk, anonyme='on')
+
+        sujet = Sujet.objects.get(titre='Mon titre')
+        self.assertEqual((sujet.auteur, sujet.espace, sujet.cours, sujet.anonyme),
+                         (self.lucas, self.promo, self.algo, True))
+        self.assertRedirects(reponse, f'/sujets/{sujet.pk}/')
+
+    def test_publier_dans_l_espace_ouvert_a_toute_l_ecole(self):
+        self.publier(espace=self.ecole.pk)
+
+        self.assertEqual(Sujet.objects.get(titre='Mon titre').espace, self.ecole)
+
+    def test_publication_refusee(self):
+        cas = {
+            'formation dont on n\'est pas membre': ({'espace': self.autre_promo.pk}, 'espace'),
+            'cours d\'une autre formation': (
+                {'espace': self.ecole.pk, 'cours': self.algo.pk}, 'cours'),
+            'titre vide': ({'titre': ''}, 'titre'),
+        }
+        for nom, (champs, champ_en_erreur) in cas.items():
+            with self.subTest(nom):
+                reponse = self.publier(**champs)
+
+                self.assertEqual(reponse.status_code, 200)
+                self.assertIn(champ_en_erreur, reponse.context['form'].errors)
+                self.assertContains(reponse, 'data-ouvre-au-chargement')
+        self.assertEqual(Sujet.objects.count(), 3)
+
+    def test_compte_suspendu_ne_peut_pas_publier(self):
+        self.lucas.statut = Utilisateur.Statut.SUSPENDU
+        self.lucas.save()
+
+        self.assertRedirects(self.publier(), reverse('comptes:connexion'))
+        self.assertFalse(Sujet.objects.filter(titre='Mon titre').exists())
+
+    def test_le_titre_du_fil_mene_a_la_page_du_sujet(self):
+        adresse = self.sujet_de_sarah.get_absolute_url()
+
+        self.assertContains(self.client.get('/fil/'), f'href="{adresse}"')
+        self.assertContains(self.client.get(adresse), 'Quand ?')
+
+    def test_sujet_et_espace_inaccessibles(self):
+        self.assertNotIn('Réservé aux 2A', self.titres())
+        self.assertEqual(self.client.get(self.sujet_cache.get_absolute_url()).status_code, 404)
+        self.assertEqual(self.client.get(self.autre_promo.get_absolute_url()).status_code, 404)
+
+    def test_un_administrateur_voit_toutes_les_formations(self):
+        admin = Utilisateur.objects.create_superuser('admin@uha.fr', 'MotDePasse!2026')
+        self.client.force_login(admin)
+
+        self.assertIn('Réservé aux 2A', self.titres())
+
+    def test_filtres(self):
+        complexite = Sujet.objects.get(titre__startswith='Complexité').titre
+        Vote.objects.create(utilisateur=self.lucas, publication=Sujet.objects.get(
+            titre__startswith='Complexité'))
+        cas = [
+            ({}, ['Examen de maths', complexite]),
+            ({'filtre': 'miens'}, [complexite]),
+            ({'filtre': 'autres'}, ['Examen de maths']),
+            ({'filtre': 'sans-reponse'}, ['Examen de maths']),
+            ({'filtre': 'populaires'}, [complexite, 'Examen de maths']),
+            ({'filtre': 'epingles'}, []),
+            ({'q': 'exam'}, ['Examen de maths']),
+            ({'cours': self.algo.pk}, [complexite]),
+            ({'filtre': 'autres', 'cours': self.algo.pk}, []),
+            ({'filtre': 'inconnu', 'cours': 'abc'}, ['Examen de maths', complexite]),
+        ]
+        for parametres, attendus in cas:
+            with self.subTest(parametres):
+                self.assertEqual(self.titres(**parametres), attendus)
+
+    def test_la_page_d_un_espace_ne_montre_que_ses_sujets(self):
+        self.publier(espace=self.ecole.pk)
+
+        self.assertEqual(self.titres(self.ecole.get_absolute_url()), ['Mon titre'])
+
+    def test_auteur_anonyme_cache_aux_etudiants(self):
+        Sujet.objects.filter(pk=self.sujet_de_sarah.pk).update(anonyme=True)
+
+        for adresse in ('/fil/?filtre=autres', self.sujet_de_sarah.get_absolute_url()):
+            with self.subTest(adresse):
+                reponse = self.client.get(adresse)
+
+                self.assertContains(reponse, 'Étudiant anonyme')
+                self.assertNotContains(reponse, 'sarah.bernard')
+
+
+class ReponsesEtNotificationsTests(TestCase):
+    """Répondre à un sujet, rafraîchir les réponses, être prévenu."""
+
+    @classmethod
+    def setUpTestData(cls):
+        call_command('donnees_demo', verbosity=0)
+        cls.lucas = Utilisateur.objects.get(email='lucas.martin@uha.fr')
+        cls.sarah = Utilisateur.objects.get(email='sarah.bernard@uha.fr')
+        cls.promo = Espace.objects.get(slug='ensisa-1a-ir')
+        cls.nina = Utilisateur.objects.create_user(
+            'nina@uha.fr', 'MotDePasse!2026', first_name='Nina', last_name='Roux',
+            statut=Utilisateur.Statut.ACTIF)
+        Adhesion.objects.create(utilisateur=cls.nina, espace=cls.promo)
+        cls.sujet = Sujet.objects.create(
+            espace=cls.promo, auteur=cls.lucas, titre='Salle du TD ?', contenu='Où ?')
+        cls.adresse = f'/sujets/{cls.sujet.pk}/'
+        cls.adresse_json = f'{cls.adresse}reponses/'
+
+    def repondre(self, qui, texte='En B204.', **champs):
+        self.client.force_login(qui)
+        return self.client.post(self.adresse, {'contenu': texte, **champs})
+
+    def prevenus(self):
+        """Comptes qui ont une notification non lue."""
+        return set(Notification.objects.non_lues().values_list('destinataire__email', flat=True))
+
+    def test_la_reponse_est_enregistree_et_visible(self):
+        reponse = self.repondre(self.sarah)
+
+        creee = self.sujet.reponses.get()
+        self.assertEqual((creee.auteur, creee.contenu), (self.sarah, 'En B204.'))
+        self.assertRedirects(reponse, f'{self.adresse}#reponse-{creee.pk}')
+        self.assertContains(self.client.get(self.adresse), 'En B204.')
+
+    def test_sont_prevenus_l_auteur_et_les_participants_sauf_soi(self):
+        self.repondre(self.sarah)
+        self.assertEqual(self.prevenus(), {'lucas.martin@uha.fr'})
+
+        Notification.objects.all().delete()
+        self.repondre(self.nina)
+        self.assertEqual(self.prevenus(), {'lucas.martin@uha.fr', 'sarah.bernard@uha.fr'})
+
+    def test_compteur_puis_lecture_en_ouvrant_le_sujet(self):
+        self.repondre(self.sarah)
+        self.client.force_login(self.lucas)
+
+        self.assertContains(self.client.get('/fil/'), 'Notifications (1 non lues)')
+        page = self.client.get('/notifications/')
+        self.assertContains(page, 'Sarah Bernard')
+        self.assertContains(page, 'Salle du TD ?')
+        self.assertContains(self.client.get(self.adresse), 'Notifications (0 non lues)')
+        self.assertEqual(self.prevenus(), set())
+
+    def test_tout_marquer_comme_lu(self):
+        self.repondre(self.sarah)
+        self.client.force_login(self.lucas)
+
+        self.assertRedirects(self.client.post('/notifications/'), '/notifications/')
+        self.assertEqual(self.prevenus(), set())
+
+    def test_un_anonyme_reste_anonyme(self):
+        self.repondre(self.sarah, anonyme='on')
+        self.client.force_login(self.lucas)
+
+        for adresse in ('/notifications/', self.adresse_json, self.adresse):
+            with self.subTest(adresse):
+                contenu = self.client.get(adresse).content.decode()
+
+                self.assertNotIn('Sarah', contenu)
+                self.assertNotIn('sarah.bernard', contenu)
+
+    def test_rafraichissement_ne_renvoie_que_les_nouvelles(self):
+        self.repondre(self.sarah, 'première')
+        premiere = self.sujet.reponses.get().pk
+        self.repondre(self.nina, 'seconde\r\nligne')
+        self.client.force_login(self.lucas)
+
+        reponses = self.client.get(self.adresse_json, {'depuis': premiere}).json()['reponses']
+
+        self.assertEqual([(r['auteur'], r['texte']) for r in reponses],
+                         [('Nina Roux', 'seconde\nligne')])
+
+    def test_reponses_refusees(self):
+        espace_ferme = Sujet.objects.create(
+            espace=Espace.objects.get(slug='ensisa-2a-ir'), auteur=self.sarah,
+            titre='2A', contenu='x')
+        self.client.force_login(self.lucas)
+        for adresse in (espace_ferme.get_absolute_url(), f'/sujets/{espace_ferme.pk}/reponses/'):
+            with self.subTest(adresse):
+                self.assertEqual(self.client.get(adresse).status_code, 404)
+        self.assertEqual(
+            self.client.post(espace_ferme.get_absolute_url(), {'contenu': 'x'}).status_code, 404)
+
+        self.assertEqual(self.repondre(self.sarah, '   ').status_code, 200)
+
+        Sujet.objects.filter(pk=self.sujet.pk).update(verrouille=True)
+        self.assertEqual(self.repondre(self.sarah).status_code, 403)
+
+        self.assertEqual(Reponse.objects.filter(sujet__in=[self.sujet, espace_ferme]).count(), 0)
+
+    def test_anonymat_interdit_par_l_espace(self):
+        Espace.objects.filter(pk=self.promo.pk).update(anonymat_autorise=False)
+
+        reponse = self.repondre(self.sarah, anonyme='on')
+
+        self.assertIn('anonyme', reponse.context['form'].errors)
+        self.assertFalse(self.sujet.reponses.exists())
+
+
 class DonneesDemoTests(TestCase):
     def test_cree_les_trois_espaces_promo_de_la_maquette(self):
         call_command('donnees_demo')
@@ -58,3 +295,64 @@ class DonneesDemoTests(TestCase):
             noms,
             ['ENSISA · 1A IR', 'ENSISA · 2A IR', 'ENSISA · 3A IR'],
         )
+
+
+class VotesTests(TestCase):
+    """Voter pour un sujet ou une réponse : une voix par personne."""
+
+    @classmethod
+    def setUpTestData(cls):
+        call_command('donnees_demo', verbosity=0)
+        cls.lucas = Utilisateur.objects.get(email='lucas.martin@uha.fr')
+        cls.sarah = Utilisateur.objects.get(email='sarah.bernard@uha.fr')
+        cls.sujet = Sujet.objects.get(titre__startswith='Complexité')   # de Lucas
+        cls.reponse = cls.sujet.reponses.get()                          # de Sarah
+
+    def voter(self, qui, publication):
+        self.client.force_login(qui)
+        return self.client.post(reverse('forum:voter', args=[publication.pk]))
+
+    def test_un_clic_pose_le_vote_un_second_le_retire(self):
+        self.assertEqual(self.voter(self.lucas, self.reponse).json(),
+                         {'score': 1, 'a_vote': True})
+        self.assertEqual(self.voter(self.lucas, self.reponse).json(),
+                         {'score': 0, 'a_vote': False})
+        self.assertFalse(Vote.objects.exists())
+
+    def test_la_page_se_souvient_de_mon_vote(self):
+        self.voter(self.sarah, self.sujet)
+        bouton = f'data-voter="{reverse("forum:voter", args=[self.sujet.pk])}"'
+
+        for adresse in (self.sujet.get_absolute_url(), reverse('forum:fil')):
+            with self.subTest(page=adresse):
+                self.client.force_login(self.sarah)
+                page = self.client.get(adresse)
+                self.assertContains(page, bouton)
+                self.assertContains(page, 'aria-pressed="true"', count=1)
+
+                self.client.force_login(self.lucas)     # son propre sujet
+                page = self.client.get(adresse)
+                self.assertNotContains(page, 'aria-pressed="true"')
+                self.assertContains(page, 'disabled title="On ne vote pas pour soi"')
+
+    def test_le_rafraichissement_donne_l_etat_du_vote(self):
+        self.voter(self.lucas, self.reponse)
+
+        donnees = self.client.get(
+            reverse('forum:reponses', args=[self.sujet.pk])).json()['reponses'][0]
+
+        self.assertEqual(
+            (donnees['score'], donnees['a_vote'], donnees['mienne']), (1, True, False))
+
+    def test_votes_refuses(self):
+        ailleurs = Sujet.objects.create(
+            espace=Espace.objects.get(slug='ensisa-2a-ir'), auteur=self.lucas,
+            titre='Sujet des 2A', contenu='x')
+        self.assertEqual(self.voter(self.lucas, self.sujet).status_code, 403)
+        self.assertEqual(self.voter(self.sarah, ailleurs).status_code, 404)
+        self.reponse.retirer()
+        self.assertEqual(self.voter(self.lucas, self.reponse).status_code, 404)
+        self.client.logout()
+        reponse = self.client.post(reverse('forum:voter', args=[self.sujet.pk]))
+        self.assertEqual(reponse.status_code, 302)
+        self.assertFalse(Vote.objects.exists())

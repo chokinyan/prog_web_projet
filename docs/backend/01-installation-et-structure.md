@@ -2,6 +2,9 @@
 
 [← Sommaire](README.md) · Suivant : [2 · Modèles →](02-modeles.md)
 
+> **État au 10/12** · **fait** : apps, templates, fichiers statiques, modèle utilisateur. **Reste** : réglages de production, nettoyage des templates. Le gabarit commun s'appelle `templates/head.html`.
+> Détail : [AVANCEMENT.md](../AVANCEMENT.md).
+
 ## 1.1 Environnement
 
 ```bash
