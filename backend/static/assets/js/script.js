@@ -19,6 +19,11 @@
 
 /** Petites fonctions partagées par toutes les classes. */
 class Outils {
+	static jetonCsrf() {
+		const meta = document.querySelector('meta[name="csrf-token"]');
+		return meta ? meta.content : '';
+	}
+
 	/**
 	 * Raccourci pour querySelectorAll qui renvoie un vrai tableau.
 	 * @param {string} selecteur
@@ -250,6 +255,108 @@ class Dialogues {
 }
 
 /* ==========================================================================
+   Fil de l'espace : onglets, recherche, nouveau sujet
+   ========================================================================== */
+
+/**
+ * Trie et filtre la liste des sujets sans recharger la page.
+ * Chaque <article> porte data-score, data-date, data-reponses, data-epingle.
+ *
+ * Django : on peut aussi faire le tri côté serveur (?tri=populaires) ;
+ * ce script ne sert alors qu'à éviter le rechargement.
+ */
+class FilSujets {
+	constructor(liste) {
+		this.liste = liste;
+		this.onglets = Outils.tous('[data-filtre]');
+		this.recherche = document.querySelector('[data-recherche]');
+		this.vide = document.querySelector('[data-liste-vide]');
+		this.filtre = 'recents';
+
+		this.onglets.forEach((onglet) => {
+			onglet.addEventListener('click', () => this.choisirOnglet(onglet));
+		});
+		// Flèches gauche/droite entre les onglets (motif « tablist » ARIA).
+		this.onglets.forEach((onglet, i) => {
+			onglet.addEventListener('keydown', (evenement) => {
+				const pas = { ArrowRight: 1, ArrowLeft: -1 }[evenement.key];
+				if (pas) {
+					const cible = this.onglets[(i + pas + this.onglets.length) % this.onglets.length];
+					cible.focus();
+					this.choisirOnglet(cible);
+				}
+			});
+		});
+		if (this.recherche) {
+			this.recherche.addEventListener('input', () => this.appliquer());
+			this.recherche.form.addEventListener('submit', (evenement) => evenement.preventDefault());
+		}
+
+		// Ordre d'origine = ordre envoyé par le serveur (« Récents »).
+		this.sujets.forEach((sujet, i) => {
+			sujet.dataset.ordre = String(i);
+		});
+
+		this.appliquer();
+	}
+
+	get sujets() {
+		return Outils.tous('article', this.liste);
+	}
+
+	choisirOnglet(onglet) {
+		this.onglets.forEach((autre) => {
+			autre.setAttribute('aria-selected', String(autre === onglet));
+			autre.tabIndex = autre === onglet ? 0 : -1;
+		});
+		this.filtre = onglet.dataset.filtre;
+		this.appliquer();
+	}
+
+	/** Trie puis masque les sujets qui ne passent pas le filtre. */
+	appliquer() {
+		const texte = this.recherche ? this.recherche.value.trim().toLowerCase() : '';
+		const tries = this.sujets.sort((a, b) => this.comparer(a, b));
+		let visibles = 0;
+
+		tries.forEach((sujet) => {
+			this.liste.append(sujet); // append déplace l'élément : la liste est réordonnée
+			const visible = this.passeFiltre(sujet) && sujet.textContent.toLowerCase().includes(texte);
+			sujet.hidden = !visible;
+			visibles += visible ? 1 : 0;
+		});
+		if (this.vide) {
+			this.vide.hidden = visibles > 0;
+		}
+	}
+
+	/**
+	 * « Populaires » : score décroissant.
+	 * Sinon : sujets épinglés d'abord, puis l'ordre d'origine du serveur.
+	 */
+	comparer(a, b) {
+		if (this.filtre === 'populaires') {
+			return Number(b.dataset.score) - Number(a.dataset.score);
+		}
+		const epingleA = a.dataset.epingle === 'true' ? 0 : 1;
+		const epingleB = b.dataset.epingle === 'true' ? 0 : 1;
+		return epingleA - epingleB || Number(a.dataset.ordre) - Number(b.dataset.ordre);
+	}
+
+	passeFiltre(sujet) {
+		switch (this.filtre) {
+			case 'sans-reponse':
+				return sujet.dataset.reponses === '0';
+			case 'epingles':
+				return sujet.dataset.epingle === 'true';
+			default:
+				return true;
+		}
+	}
+
+}
+
+/* ==========================================================================
    Page sujet : réponses (envoi + rafraîchissement)
    ========================================================================== */
 
@@ -351,6 +458,20 @@ class FilReponses {
 			signaler.dataset.ouvreDialogue = 'dialogue-signaler';
 			signaler.dataset.action = r.signaler;
 			actions.append(signaler);
+		}
+		if (r.supprimer) {
+			const formulaire = Outils.creer('form');
+			formulaire.method = 'post';
+			formulaire.action = r.supprimer;
+			const csrf = Outils.creer('input');
+			csrf.type = 'hidden';
+			csrf.name = 'csrfmiddlewaretoken';
+			csrf.value = Outils.jetonCsrf();
+			const supprimer = Outils.creer('button', 'btn btn--lien', 'Supprimer la réponse');
+			supprimer.type = 'submit';
+			supprimer.dataset.confirmer = 'Supprimer cette réponse ?';
+			formulaire.append(csrf, supprimer);
+			actions.append(formulaire);
 		}
 
 		article.append(votes, entete, corps, actions);

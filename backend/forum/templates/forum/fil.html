@@ -1,0 +1,152 @@
+{% extends "head.html" %}
+{% load static agora %}
+{% block title %}{% if espace %}{{ espace.nom }} · {% endif %}Agora{% endblock %}
+{% block content %}
+<a class="evitement" href="#contenu">Aller au contenu</a>
+<div class="app">
+  {% if user.is_authenticated %}
+    <nav class="marge" id="menu" popover aria-label="Navigation du forum">
+      <a class="marge__logo" href="{% url 'forum:fil' %}">
+        <span class="marge__nom">Agora</span>
+        <span class="marge__sous-titre">cahier de la promo</span>
+      </a>
+      <a class="nav-item" href="{% url 'forum:fil' %}" {% if not espace %}aria-current="page"{% endif %}>
+        <svg class="icon" aria-hidden="true"><use href="{% static 'assets/css/icons.svg' %}#home"></use></svg>
+        <span class="nav-item__label">Fil</span>
+      </a>
+      <p class="marge__rubrique">Mes espaces</p>
+      {% for espace_nav in espaces_navigation %}
+        <a class="nav-item" href="{{ espace_nav.get_absolute_url }}" {% if espace_nav == espace %}aria-current="page"{% endif %}>
+          <svg class="icon" aria-hidden="true"><use href="{% static 'assets/css/icons.svg' %}#users"></use></svg>
+          <span class="nav-item__label">{{ espace_nav.nom }}</span>
+        </a>
+        {% for cours_nav in espace_nav.cours.all %}
+          <a class="nav-item" href="{{ espace_nav.get_absolute_url }}?cours={{ cours_nav.pk }}" {% if request.GET.cours == cours_nav.pk|stringformat:"s" %}aria-current="page"{% endif %}>
+            <svg class="icon" aria-hidden="true"><use href="{% static 'assets/css/icons.svg' %}#book"></use></svg>
+            <span class="nav-item__label">{{ cours_nav.intitule }}</span>
+          </a>
+        {% endfor %}
+      {% endfor %}
+      <div class="marge__moi">
+        <span class="avatar avatar--m" aria-hidden="true">{{ user.initiales }}</span>
+        <div>
+          <p class="marge__moi-nom">{{ user.get_full_name|default:user.pseudo|default:user.email }}</p>
+          <p class="marge__moi-role">{{ user.get_statut_display }}</p>
+        </div>
+        <button class="btn btn--lien" type="button" data-ouvre-dialogue="dialogue-compte">Détails</button>
+      </div>
+    </nav>
+  {% endif %}
+  <div class="app__principal">
+    {% if messages %}
+      {% for message in messages %}<p class="annonce" role="status">{{ message }}</p>{% endfor %}
+    {% endif %}
+    <main class="page" id="contenu">
+    <div class="page__colonne">
+      <div class="entete">
+        <div class="entete__titres">
+          <h1 class="entete__titre">{% if espace %}{{ espace.nom }}{% else %}Fil de mes espaces{% endif %}</h1>
+          {% if espace %}<p class="entete__sous-titre">{{ espace.get_type_display }} · {{ espace.membres.count }} membres</p>{% else %}<p class="entete__sous-titre">Publications de tous tes espaces</p>{% endif %}
+        </div>
+        {% if espace %}<button class="btn btn--encre" type="button" data-ouvre-dialogue="dialogue-sujet">Écrire un sujet</button>{% endif %}
+      </div>
+
+      <nav class="intercalaires" aria-label="Trier les sujets">
+        <a class="intercalaire" href="?tri=recents&amp;cours={{ request.GET.cours }}&amp;q={{ request.GET.q }}" {% if tri == 'recents' %}aria-current="page"{% endif %}>Récents</a>
+        <a class="intercalaire" href="?tri=populaires&amp;cours={{ request.GET.cours }}&amp;q={{ request.GET.q }}" {% if tri == 'populaires' %}aria-current="page"{% endif %}>Populaires</a>
+        <a class="intercalaire" href="?tri=sans-reponse&amp;cours={{ request.GET.cours }}&amp;q={{ request.GET.q }}" {% if tri == 'sans-reponse' %}aria-current="page"{% endif %}>Sans réponse</a>
+        <a class="intercalaire" href="?tri=epingles&amp;cours={{ request.GET.cours }}&amp;q={{ request.GET.q }}" {% if tri == 'epingles' %}aria-current="page"{% endif %}>Épinglés</a>
+      </nav>
+
+      <form class="recherche" role="search" method="get" action="">
+        <input type="hidden" name="tri" value="{{ tri }}" />
+        {% if request.GET.cours %}<input type="hidden" name="cours" value="{{ request.GET.cours }}" />{% endif %}
+        <input id="recherche" name="q" type="search" value="{{ request.GET.q }}" placeholder="Chercher un sujet…" data-recherche />
+      </form>
+
+      <div class="liste-sujets" data-liste-sujets>
+        {% for sujet in sujets %}
+          <article class="sujet" data-score="{{ sujet.score|default:0 }}" data-date="{{ sujet.cree_le|date:'c' }}" data-reponses="{{ sujet.nb_reponses }}" data-epingle="{{ sujet.epingle|yesno:'true,false' }}">
+            <div class="sujet__votes">
+              <button class="vote" type="button" data-url-vote="{% url 'forum:api_vote' pk=sujet.pk %}" aria-pressed="{% if sujet.pk in mes_votes %}true{% else %}false{% endif %}" aria-label="Voter pour ce sujet">
+                <svg class="icon icon--18" aria-hidden="true"><use href="{% static 'assets/css/icons.svg' %}#arrow-up"></use></svg>
+              </button>
+              <span class="sujet__score" data-score-affiche>{{ sujet.score|default:0 }}</span>
+            </div>
+            <div class="sujet__tags">
+              {% if not espace %}<span class="surligneur surligneur--bleu">{{ sujet.espace.nom }}</span>{% endif %}
+              {% if sujet.cours %}<span class="surligneur surligneur--{{ sujet.cours.couleur }}">{{ sujet.cours.intitule }}</span>{% endif %}
+            </div>
+            <div class="sujet__auteur">
+              <span class="avatar avatar--s" aria-hidden="true">{{ sujet|initiales_pour:user }}</span>
+              <span class="sujet__nom">{{ sujet|nom_pour:user }}</span>
+              <span class="sujet__date">· {{ sujet.cree_le|timesince }}</span>
+            </div>
+            {% if sujet.epingle %}<div class="sujet__statut"><span class="tampon tampon--bleu">Épinglé</span></div>{% elif sujet.statut == 'resolu' %}<div class="sujet__statut"><span class="tampon tampon--vert">Résolu</span></div>{% endif %}
+            <h2 class="sujet__titre"><a href="{{ sujet.get_absolute_url }}">{{ sujet.titre }}</a></h2>
+            <p class="sujet__extrait">{{ sujet.contenu|truncatechars:180 }}</p>
+            <div class="sujet__pied">
+              <span>{{ sujet.nb_reponses }} réponse{{ sujet.nb_reponses|pluralize }}</span>
+              {% if user.est_admin or sujet.auteur_id == user.pk %}
+                <form method="post" action="{% url 'forum:supprimer_publication' pk=sujet.pk %}" onsubmit="return confirm('Supprimer ce sujet et ses réponses ?')">
+                  {% csrf_token %}
+                  <button class="btn btn--lien" type="submit">Supprimer</button>
+                </form>
+              {% endif %}
+            </div>
+          </article>
+        {% empty %}
+          <p>{% if espace %}Aucun sujet dans cet espace.{% else %}Aucun sujet dans tes espaces.{% endif %}</p>
+        {% endfor %}
+      </div>
+
+      {% if is_paginated %}
+        <nav aria-label="Pagination">
+          {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}&tri={{ tri }}&q={{ request.GET.q }}&cours={{ request.GET.cours }}">Précédent</a>{% endif %}
+          {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}&tri={{ tri }}&q={{ request.GET.q }}&cours={{ request.GET.cours }}">Suivant</a>{% endif %}
+        </nav>
+      {% endif %}
+    </div>
+    </main>
+  </div>
+</div>
+
+{% if espace %}
+<dialog class="dialogue" id="dialogue-sujet" aria-labelledby="titre-dialogue-sujet">
+  <form class="dialogue__corps" method="post" action="{% url 'forum:creer_sujet' slug=espace.slug %}" data-formulaire-sujet>
+    {% csrf_token %}
+    <div class="dialogue__entete"><h2 class="t-title" id="titre-dialogue-sujet">Écrire un sujet</h2></div>
+    {{ form.non_field_errors }}
+    {% if form.errors %}
+      <p class="formulaire__erreur" role="alert">
+        {% for field, errors in form.errors.items %}
+          {{ errors|join:" " }}
+        {% endfor %}
+      </p>
+    {% endif %}
+    <div class="champ">
+      <label class="champ__libelle" for="sujet-titre">Titre</label>
+      <input class="champ__saisie" id="sujet-titre" name="titre" maxlength="150" required />
+    </div>
+    <div class="champ">
+      <label class="champ__libelle" for="sujet-cours">Cours</label>
+      <select class="champ__saisie" id="sujet-cours" name="cours">
+        {% for cours in form.fields.cours.queryset %}<option value="{{ cours.pk }}" data-couleur="{{ cours.couleur }}">{{ cours.intitule }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="champ">
+      <label class="champ__libelle" for="sujet-contenu">Détails</label>
+      <textarea class="champ__saisie champ__saisie--zone" id="sujet-contenu" name="contenu" rows="5" required></textarea>
+    </div>
+    {% if 'anonyme' in form.fields %}
+      <label class="interrupteur"><input type="checkbox" role="switch" name="anonyme" /> publier anonymement</label>
+    {% endif %}
+    <div class="dialogue__pied">
+      <button class="btn btn--crayon" type="button" data-ferme-dialogue>Annuler</button>
+      <button class="btn btn--encre" type="submit">Publier</button>
+    </div>
+  </form>
+</dialog>
+{% endif %}
+{% include "forum/_dialogue_compte.html" %}
+{% endblock %}

@@ -4,9 +4,10 @@
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="csrf-token" content="{{ csrf_token }}" />
 		<title>{% block title %}Agora{% endblock %}</title>
 		<link rel="stylesheet" href="{% static 'assets/css/style.css' %}" />
-		<script src="{% static 'assets/js/script.js' %}" defer></script>
+		<script src="{% static 'assets/js/script.js' %}?v=2" defer></script>
 		{% block extra_head %}{% endblock %}
 	</head>
 	<body>

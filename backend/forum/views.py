@@ -3,6 +3,7 @@
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import PermissionDenied
+from django.db import transaction
 from django.db.models import Max, Q, Sum
 from django.http import Http404, HttpResponseServerError, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -58,6 +59,7 @@ class MargeMixin:
             "espaces": espaces,
             "liste_cours": cours,
             "modere": self.request.user.est_moderateur,
+            "base_fil": espace.get_absolute_url() if espace else reverse("forum:fil"),
         }
 
 
@@ -282,6 +284,10 @@ class ReponsesView(LoginRequiredMixin, View):
                 "modifier": reverse("forum:modifier", args=[reponse.pk])
                 if reponse.auteur_id == request.user.pk and not sujet.verrouille
                 else "",
+                "supprimer": reverse("forum:supprimer", args=[reponse.pk])
+                if request.user.est_admin
+                or (reponse.auteur_id == request.user.pk and not sujet.verrouille)
+                else "",
             }
             for reponse in reponses
         ]
@@ -424,13 +430,30 @@ class ModifierView(MaPublicationMixin, MargeMixin, UpdateView):
         return contexte
 
 
-class SupprimerView(MaPublicationMixin, View):
-    """POST : l'auteur retire son sujet ou sa réponse."""
+class SupprimerView(LoginRequiredMixin, View):
+    """POST : l'auteur ou un administrateur retire une publication."""
 
     def post(self, request, pk):
         """Retire la publication et revient à la page précédente utile."""
-        publication = self.publication
-        publication.retirer()
+        publication = get_object_or_404(
+            Publication, pk=pk, supprime_le__isnull=True
+        )
+        sujet_parent = get_object_or_404(
+            sujets_lisibles(request.user), pk=publication.sujet_parent.pk
+        )
+        if not request.user.est_admin and (
+            publication.auteur_id != request.user.pk or sujet_parent.verrouille
+        ):
+            raise PermissionDenied
+
+        publication = publication.concrete
+        with transaction.atomic():
+            if isinstance(publication, Sujet):
+                reponses = publication.reponses.visibles()
+                Publication.objects.filter(
+                    pk__in=reponses.values_list("pk", flat=True)
+                ).update(supprime_le=timezone.now())
+            publication.retirer()
         if isinstance(publication, Sujet):
             messages.success(request, "Sujet supprimé.")
             return redirect(publication.espace.get_absolute_url())

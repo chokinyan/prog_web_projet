@@ -144,6 +144,11 @@
 							{% endif %}
 							{% if sujet.auteur_id == user.pk and not sujet.verrouille %}
 								{% include "mes-actions.html" with publication=sujet question="Supprimer ce sujet et ses réponses ?" %}
+							{% elif user.est_admin %}
+								<form method="post" action="{% url 'forum:supprimer' sujet.pk %}">
+									{% csrf_token %}
+									<button class="btn btn--lien" type="submit" data-confirmer="Supprimer ce sujet et ses réponses ?">Supprimer</button>
+								</form>
 							{% else %}
 								<button class="btn btn--lien" type="button" data-ouvre-dialogue="dialogue-signaler" data-action="{% url 'moderation:signaler' sujet.pk %}">
 									<svg aria-hidden="true">
@@ -214,6 +219,11 @@
 										{% endif %}
 										{% if reponse.auteur_id == user.pk and not sujet.verrouille %}
 											{% include "mes-actions.html" with publication=reponse question="Supprimer ta réponse ?" %}
+										{% elif user.est_admin %}
+											<form method="post" action="{% url 'forum:supprimer' reponse.pk %}">
+												{% csrf_token %}
+												<button class="btn btn--lien" type="submit" data-confirmer="Supprimer cette réponse ?">Supprimer</button>
+											</form>
 										{% else %}
 											<button class="btn btn--lien" type="button" data-ouvre-dialogue="dialogue-signaler" data-action="{% url 'moderation:signaler' reponse.pk %}">
 												Signaler
