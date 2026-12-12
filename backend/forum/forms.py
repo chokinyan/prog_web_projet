@@ -1,26 +1,3 @@
-<<<<<<< HEAD
-from django import forms
-
-from .models import Cours, Reponse, Sujet
-
-
-class SujetForm(forms.ModelForm):
-    class Meta:
-        model = Sujet
-        fields = ["titre", "cours", "contenu", "anonyme"]
-
-    def __init__(self, *args, espace, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.fields["cours"].queryset = Cours.objects.filter(espace=espace)
-        if not espace.anonymat_autorise:
-            del self.fields["anonyme"]
-
-
-class ReponseForm(forms.ModelForm):
-    class Meta:
-        model = Reponse
-        fields = ["contenu", "anonyme"]
-=======
 """Formulaires du forum."""
 
 from django import forms
@@ -167,4 +144,3 @@ class ReponseForm(forms.ModelForm):
         if anonyme and self.sujet and not self.sujet.espace.anonymat_autorise:
             raise forms.ValidationError("L'anonymat n'est pas autorisé dans cet espace.")
         return anonyme
->>>>>>> a41fd9f356db7f19a3f8f597dcb24a03ef18e906

@@ -7,7 +7,7 @@ from django.utils.timesince import timesince
 from django.views import View
 
 from .forms import ReponseForm
-from .models import Publication, Sujet, Vote
+from .models import Espace, Notification, Publication, Sujet, Vote
 
 
 class SerialiseurReponse:
@@ -41,8 +41,9 @@ class ReponsesApi(ApiMixin, View):
         if request.user.is_authenticated:
             self.sujet = get_object_or_404(Sujet.objects.visibles(), pk=kwargs["pk"])
             if not (
-                request.user.est_admin
-                or request.user.est_membre(self.sujet.espace)
+                Espace.objects.accessibles_a(request.user)
+                .filter(pk=self.sujet.espace_id)
+                .exists()
             ):
                 return JsonResponse({"erreur": "interdit"}, status=403)
         return super().dispatch(request, *args, **kwargs)
@@ -72,13 +73,15 @@ class ReponsesApi(ApiMixin, View):
     def post(self, request, pk):
         if self.sujet.verrouille:
             return JsonResponse({"erreur": "sujet verrouillé"}, status=403)
-        form = ReponseForm(request.POST)
+        form = ReponseForm(
+            request.POST, utilisateur=request.user, sujet=self.sujet
+        )
         if not form.is_valid():
             return JsonResponse({"erreurs": form.errors.get_json_data()}, status=400)
         reponse = form.save(commit=False)
         reponse.sujet = self.sujet
-        reponse.auteur = request.user
         reponse.save()
+        Notification.prevenir(reponse)
         reponse.score = 0
         return JsonResponse(
             SerialiseurReponse(request.user)(reponse),
@@ -93,9 +96,9 @@ class VoteApi(ApiMixin, View):
             Publication, pk=pk, supprime_le__isnull=True
         )
         espace = publication.espace_parent
-        if not (
-            request.user.est_membre(espace) or request.user.est_admin
-        ):
+        if not Espace.objects.accessibles_a(request.user).filter(pk=espace.pk).exists():
+            return JsonResponse({"erreur": "interdit"}, status=403)
+        if publication.auteur_id == request.user.pk:
             return JsonResponse({"erreur": "interdit"}, status=403)
         vote, cree = Vote.objects.get_or_create(
             utilisateur=request.user, publication=publication

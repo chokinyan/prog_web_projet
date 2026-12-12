@@ -192,29 +192,6 @@ class Votes {
 
 	/** @param {HTMLButtonElement} bouton */
 	async voter(bouton) {
-<<<<<<< HEAD
-		const url = bouton.dataset.urlVote;
-		if (!url) {
-			return;
-		}
-		const conteneur = bouton.hasAttribute('data-vote-utile') ? bouton : bouton.parentElement;
-		const affichage = conteneur.querySelector('[data-score-affiche]');
-		try {
-			const reponse = await fetch(url, {
-				method: 'POST',
-				headers: { 'X-CSRFToken': Outils.jetonCsrf() },
-			});
-			if (!reponse.ok) return;
-			const donnees = await reponse.json();
-			affichage.textContent = String(donnees.score);
-			bouton.setAttribute('aria-pressed', String(donnees.a_vote));
-		} catch (erreur) {
-			console.warn('Vote impossible', erreur);
-		}
-		const article = bouton.closest('[data-score]');
-		if (article) {
-			article.dataset.score = String(affichage.textContent);
-=======
 		// Le jeton CSRF vient d'un des formulaires de la page.
 		const jeton = document.querySelector('[name="csrfmiddlewaretoken"]').value;
 		try {
@@ -232,7 +209,6 @@ class Votes {
 			bouton.setAttribute('aria-pressed', String(donnees.a_vote));
 		} catch (erreur) {
 			Annonce.afficher('Vote non enregistré. Recharge la page.');
->>>>>>> a41fd9f356db7f19a3f8f597dcb24a03ef18e906
 		}
 	}
 }
@@ -279,7 +255,6 @@ class Dialogues {
 }
 
 /* ==========================================================================
-<<<<<<< HEAD
    Fil de l'espace : onglets, recherche, nouveau sujet
    ========================================================================== */
 
@@ -382,8 +357,6 @@ class FilSujets {
 }
 
 /* ==========================================================================
-=======
->>>>>>> a41fd9f356db7f19a3f8f597dcb24a03ef18e906
    Page sujet : réponses (envoi + rafraîchissement)
    ========================================================================== */
 
@@ -407,43 +380,6 @@ class FilReponses {
 		}
 	}
 
-<<<<<<< HEAD
-	async envoyer(evenement, formulaire) {
-		evenement.preventDefault();
-		const champ = formulaire.querySelector('textarea');
-		const texte = champ.value.trim();
-		if (!texte) {
-			champ.setAttribute('aria-invalid', 'true');
-			champ.focus();
-			return;
-		}
-		champ.removeAttribute('aria-invalid');
-		try {
-			const reponse = await fetch(this.urlApi, {
-				method: 'POST',
-				body: new FormData(formulaire),
-				headers: {
-					Accept: 'application/json',
-					'X-CSRFToken': Outils.jetonCsrf(),
-				},
-			});
-			if (reponse.status === 201) {
-				const r = await reponse.json();
-				this.ajouter(r);
-				this.dernierId = Math.max(this.dernierId, r.id);
-				formulaire.reset();
-				Annonce.afficher('Réponse publiée.');
-			} else {
-				Annonce.afficher('La réponse n\'a pas pu être publiée.');
-			}
-		} catch (erreur) {
-			console.warn('Publication impossible', erreur);
-			Annonce.afficher('La réponse n\'a pas pu être publiée.');
-		}
-	}
-
-=======
->>>>>>> a41fd9f356db7f19a3f8f597dcb24a03ef18e906
 	/** Interroge le serveur et ajoute les nouvelles réponses. */
 	async rafraichir() {
 		if (document.hidden) {
@@ -510,29 +446,6 @@ class FilReponses {
 		const actions = Outils.creer('div', 'reponse__actions');
 		const repondre = Outils.creer('a', 'btn btn--lien', 'Répondre');
 		repondre.href = '#ta-reponse';
-<<<<<<< HEAD
-		const signaler = Outils.creer('button', 'btn btn--lien', 'Signaler');
-		signaler.type = 'button';
-		signaler.dataset.ouvreDialogue = 'dialogue-signaler';
-		actions.append(repondre, signaler);
-		if (r.peut_supprimer && r.url_suppression) {
-			const formulaire = Outils.creer('form');
-			formulaire.method = 'post';
-			formulaire.action = r.url_suppression;
-			const csrf = Outils.creer('input');
-			csrf.type = 'hidden';
-			csrf.name = 'csrfmiddlewaretoken';
-			csrf.value = Outils.jetonCsrf();
-			const supprimer = Outils.creer('button', 'btn btn--lien', 'Supprimer la réponse');
-			supprimer.type = 'submit';
-			formulaire.addEventListener('submit', (evenement) => {
-				if (!window.confirm('Supprimer cette réponse ?')) {
-					evenement.preventDefault();
-				}
-			});
-			formulaire.append(csrf, supprimer);
-			actions.append(formulaire);
-=======
 		actions.append(repondre);
 		if (r.modifier) {
 			// Notre réponse : un lien vers la page qui permet de la changer ou de la supprimer.
@@ -545,7 +458,20 @@ class FilReponses {
 			signaler.dataset.ouvreDialogue = 'dialogue-signaler';
 			signaler.dataset.action = r.signaler;
 			actions.append(signaler);
->>>>>>> a41fd9f356db7f19a3f8f597dcb24a03ef18e906
+		}
+		if (r.supprimer) {
+			const formulaire = Outils.creer('form');
+			formulaire.method = 'post';
+			formulaire.action = r.supprimer;
+			const csrf = Outils.creer('input');
+			csrf.type = 'hidden';
+			csrf.name = 'csrfmiddlewaretoken';
+			csrf.value = Outils.jetonCsrf();
+			const supprimer = Outils.creer('button', 'btn btn--lien', 'Supprimer la réponse');
+			supprimer.type = 'submit';
+			supprimer.dataset.confirmer = 'Supprimer cette réponse ?';
+			formulaire.append(csrf, supprimer);
+			actions.append(formulaire);
 		}
 
 		article.append(votes, entete, corps, actions);
@@ -584,15 +510,8 @@ class FormulaireEntree {
 
 		Outils.tous('[aria-invalid]', f).forEach((champ) => champ.removeAttribute('aria-invalid'));
 
-<<<<<<< HEAD
-		if (
-			this.inscription &&
-			!email.value.trim().toLowerCase().endsWith(FormulaireEntree.DOMAINE)
-		) {
-=======
 		// Les domaines autorisés sont en base : seul le serveur les vérifie.
 		if (!email.value.includes('@')) {
->>>>>>> a41fd9f356db7f19a3f8f597dcb24a03ef18e906
 			champsInvalides.push(email);
 			message = 'Indique ton adresse e-mail.';
 		} else if (!mdp.value) {

@@ -199,6 +199,12 @@
 											<span class="note">← c'est toi !</span>
 										{% endif %}
 									</p>
+									{% if user.est_admin or sujet.auteur_id == user.pk %}
+										<form method="post" action="{% url 'forum:supprimer' sujet.pk %}">
+											{% csrf_token %}
+											<button class="btn btn--lien" type="submit" data-confirmer="Supprimer ce sujet et ses réponses ?">Supprimer</button>
+										</form>
+									{% endif %}
 								</article>
 							{% empty %}
 								<p class="liste-vide note">rien par ici… pour l'instant !</p>

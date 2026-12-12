@@ -1,13 +1,10 @@
 from django.core.management import call_command
-from django.test import TestCase
+from django.conf import settings
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from comptes.models import Utilisateur
-<<<<<<< HEAD
-from .models import Adhesion, Cours, Espace, Reponse, Sujet, Vote
-=======
 from .models import Adhesion, Cours, Espace, Notification, Reponse, Sujet, Vote
->>>>>>> a41fd9f356db7f19a3f8f597dcb24a03ef18e906
 
 
 class PagesForumTests(TestCase):
@@ -27,17 +24,11 @@ class PagesForumTests(TestCase):
 
     def test_fil_s_affiche_sans_erreur_de_syntaxe_de_template(self):
         utilisateur = Utilisateur.objects.create_user(
-<<<<<<< HEAD
             'fil@uha.fr',
             'MotDePasse!2026',
             statut=Utilisateur.Statut.ACTIF,
         )
         self.client.force_login(utilisateur)
-=======
-            'lecteur@uha.fr', 'MotDePasse!2026', statut=Utilisateur.Statut.ACTIF)
-        self.client.force_login(utilisateur)
-
->>>>>>> a41fd9f356db7f19a3f8f597dcb24a03ef18e906
         response = self.client.get(reverse('forum:fil'))
 
         self.assertEqual(response.status_code, 200)
@@ -350,6 +341,32 @@ class ReponsesEtNotificationsTests(TestCase):
         self.assertEqual([(r['auteur'], r['texte']) for r in reponses],
                          [('Nina Roux', 'seconde\nligne')])
 
+    def test_rafraichissement_autorise_la_suppression_a_l_auteur_et_aux_admins(self):
+        self.repondre(self.sarah)
+        reponse = self.sujet.reponses.get()
+        adresse_suppression = reverse('forum:supprimer', args=[reponse.pk])
+
+        for utilisateur, peut_supprimer in (
+            (self.sarah, True),
+            (self.lucas, False),
+            (
+                Utilisateur.objects.create_user(
+                    'admin@example.com',
+                    'MotDePasse!2026',
+                    role_global=Utilisateur.Role.ADMIN,
+                    statut=Utilisateur.Statut.ACTIF,
+                ),
+                True,
+            ),
+        ):
+            with self.subTest(utilisateur=utilisateur.email):
+                self.client.force_login(utilisateur)
+                donnees = self.client.get(self.adresse_json).json()['reponses'][0]
+                self.assertEqual(
+                    donnees['supprimer'],
+                    adresse_suppression if peut_supprimer else '',
+                )
+
     def test_reponses_refusees(self):
         espace_ferme = Sujet.objects.create(
             espace=Espace.objects.get(slug='ensisa-2a-ir'), auteur=self.sarah,
@@ -392,7 +409,6 @@ class DonneesDemoTests(TestCase):
         )
 
 
-<<<<<<< HEAD
 @override_settings(
     STORAGES={
         **settings.STORAGES,
@@ -457,6 +473,19 @@ class ApiReponsesTests(TestCase):
         )
         data = response.json()
         self.assertEqual([item['id'] for item in data['reponses']], [seconde.pk])
+
+    def test_api_cree_une_reponse_avec_le_compte_et_le_sujet_courants(self):
+        self.client.force_login(self.b)
+
+        response = self.client.post(
+            reverse('forum:api_reponses', kwargs={'pk': self.sujet.pk}),
+            {'contenu': 'Réponse par API'},
+        )
+
+        reponse = Reponse.objects.get()
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual((reponse.auteur, reponse.sujet), (self.b, self.sujet))
+        self.assertEqual(reponse.contenu, 'Réponse par API')
 
     def test_anonymat_ne_revele_pas_le_vrai_nom(self):
         Reponse.objects.create(
@@ -558,8 +587,9 @@ class ApiReponsesTests(TestCase):
     def test_creer_sujet_redirige_vers_le_fil_et_reste_affiche(self):
         self.client.force_login(self.a)
         response = self.client.post(
-            reverse('forum:creer_sujet', kwargs={'slug': self.espace.slug}),
+            reverse('forum:fil'),
             {
+                'espace': self.espace.pk,
                 'titre': 'Nouveau sujet',
                 'contenu': 'Voici les détails',
                 'anonyme': False,
@@ -567,7 +597,7 @@ class ApiReponsesTests(TestCase):
         )
         sujet = Sujet.objects.get(titre='Nouveau sujet')
         self.assertEqual(response.status_code, 302)
-        self.assertEqual(response.url, self.espace.get_absolute_url())
+        self.assertEqual(response.url, sujet.get_absolute_url())
         self.assertTrue(
             Sujet.objects.visibles()
             .filter(espace=self.espace, titre='Nouveau sujet')
@@ -587,8 +617,9 @@ class ApiReponsesTests(TestCase):
         Adhesion.objects.create(utilisateur=self.a, espace=autre_espace)
         self.client.force_login(self.a)
         response = self.client.post(
-            reverse('forum:creer_sujet', kwargs={'slug': autre_espace.slug}),
+            reverse('forum:fil'),
             {
+                'espace': autre_espace.pk,
                 'titre': 'Question de 2A',
                 'contenu': 'Détails de 2A',
                 'cours': cours.pk,
@@ -601,7 +632,7 @@ class ApiReponsesTests(TestCase):
         fil = self.client.get(autre_espace.get_absolute_url(), {'cours': cours.pk})
         self.assertContains(fil, 'Question de 2A')
         self.assertContains(fil, 'Cours de 2A')
-=======
+
 class VotesTests(TestCase):
     """Voter pour un sujet ou une réponse : une voix par personne."""
 
@@ -661,4 +692,3 @@ class VotesTests(TestCase):
         reponse = self.client.post(reverse('forum:voter', args=[self.sujet.pk]))
         self.assertEqual(reponse.status_code, 302)
         self.assertFalse(Vote.objects.exists())
->>>>>>> a41fd9f356db7f19a3f8f597dcb24a03ef18e906

@@ -142,7 +142,6 @@ class ConnexionViewTests(TestCase):
         self.assertRedirects(response, reverse('forum:fil'))
         self.assertIn('_auth_user_id', self.client.session)
 
-<<<<<<< HEAD
     def test_admin_actif_peut_se_connecter_avec_une_adresse_hors_uha(self):
         Utilisateur.objects.create_user(
             'admin@example.com',
@@ -155,7 +154,6 @@ class ConnexionViewTests(TestCase):
 
         self.assertRedirects(response, reverse('forum:fil'))
         self.assertIn('_auth_user_id', self.client.session)
-=======
 
 class DeconnexionTests(TestCase):
     def setUp(self):
@@ -191,4 +189,3 @@ class DeconnexionTests(TestCase):
 
         self.assertEqual(response.status_code, 403)
         self.assertIn('_auth_user_id', client.session)
->>>>>>> a41fd9f356db7f19a3f8f597dcb24a03ef18e906
