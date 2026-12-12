@@ -50,9 +50,9 @@ mot de passe · Agora{% endblock title %} {% block content %}
 			</a>
 
 			<div>
-				<h1 class="t-display">Connexion avec adresse UHA et mot de passe</h1>
+				<h1 class="t-display">Connexion avec adresse e-mail et mot de passe</h1>
 				<p class="formulaire__sous-titre">
-					Pour les comptes créés sur invitation.
+					Utilise l'adresse e-mail associée à ton compte.
 				</p>
 			</div>
 
@@ -66,7 +66,7 @@ mot de passe · Agora{% endblock title %} {% block content %}
 
 			<div class="champ">
 				<label class="champ__libelle" for="email"
-					>Adresse universitaire</label
+					>Adresse e-mail</label
 				>
 				<input
 					class="champ__saisie"
@@ -75,11 +75,11 @@ mot de passe · Agora{% endblock title %} {% block content %}
 					type="email"
 					value="{{ form.username.value|default:'' }}"
 					autocomplete="email"
-					placeholder="prenom.nom@uha.fr"
+					placeholder="prénom.nom@uha.fr"
 					aria-describedby="email-aide"
 					required />
 				<p class="champ__aide" id="email-aide">
-					seules les adresses vérifiées passent
+					Connectez-vous avec votre adresse mail UHA.
 				</p>
 			</div>
 

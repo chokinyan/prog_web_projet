@@ -1,0 +1,21 @@
+<dialog class="dialogue" id="dialogue-compte" aria-labelledby="titre-dialogue-compte">
+  <div class="dialogue__corps">
+    <div class="dialogue__entete">
+      <div>
+        <p class="note">Mon compte Agora</p>
+        <h2 class="t-title" id="titre-dialogue-compte">
+          {{ user.get_full_name|default:user.pseudo|default:user.email }}
+        </h2>
+      </div>
+      <button class="dialogue__fermer" type="button" data-ferme-dialogue aria-label="Fermer">×</button>
+    </div>
+    <p>{{ user.email }}</p>
+    <p>{{ user.get_statut_display }}</p>
+    <div class="dialogue__pied">
+      <form method="post" action="{% url 'comptes:deconnexion' %}">
+        {% csrf_token %}
+        <button class="btn btn--encre" type="submit">Se déconnecter</button>
+      </form>
+    </div>
+  </div>
+</dialog>

@@ -1,0 +1,129 @@
+{% extends "head.html" %}
+{% load static agora %}
+{% block title %}{{ sujet.titre }} · Agora{% endblock %}
+{% block content %}
+<a class="evitement" href="#contenu">Aller au contenu</a>
+<div class="app">
+  <nav class="marge" id="menu" popover aria-label="Navigation du forum">
+    <a class="marge__logo" href="{% url 'forum:fil' %}">
+      <span class="marge__nom">Agora</span>
+      <span class="marge__sous-titre">cahier de la promo</span>
+    </a>
+    <a class="nav-item" href="{% url 'forum:fil' %}">
+      <svg class="icon" aria-hidden="true"><use href="{% static 'assets/css/icons.svg' %}#home"></use></svg>
+      <span class="nav-item__label">Fil</span>
+    </a>
+    <p class="marge__rubrique">Espace courant</p>
+    <a class="nav-item" href="{{ sujet.espace.get_absolute_url }}" aria-current="page">
+      <svg class="icon" aria-hidden="true"><use href="{% static 'assets/css/icons.svg' %}#users"></use></svg>
+      <span class="nav-item__label">{{ sujet.espace.nom }}</span>
+    </a>
+    {% for cours in sujet.espace.cours.all %}
+      <a class="nav-item" href="{{ sujet.espace.get_absolute_url }}?q={{ cours.intitule|urlencode }}">
+        <svg class="icon" aria-hidden="true"><use href="{% static 'assets/css/icons.svg' %}#book"></use></svg>
+        <span class="nav-item__label">{{ cours.intitule }}</span>
+      </a>
+    {% endfor %}
+    <div class="marge__moi">
+      <span class="avatar avatar--m" aria-hidden="true">{{ user.initiales }}</span>
+      <div>
+        <p class="marge__moi-nom">{{ user.get_full_name|default:user.pseudo|default:user.email }}</p>
+        <p class="marge__moi-role">{{ user.get_statut_display }}</p>
+      </div>
+      <button class="btn btn--lien" type="button" data-ouvre-dialogue="dialogue-compte">Détails</button>
+    </div>
+  </nav>
+  <div class="app__principal">
+    <header class="barre-haut">
+      <a class="btn btn--lien" href="{{ sujet.espace.get_absolute_url }}">← Retour à {{ sujet.espace.nom }}</a>
+      <div class="barre-haut__actions">
+        <button class="bascule-theme" type="button" data-bascule-theme>☾ nuit</button>
+      </div>
+    </header>
+    <main class="page page--sujet" id="contenu">
+      <div class="page__colonne">
+    <article class="question">
+      <div class="question__meta">
+        {% if sujet.cours %}<span class="surligneur surligneur--{{ sujet.cours.couleur }}">{{ sujet.cours.intitule }}</span>{% endif %}
+        {% if sujet.statut == 'resolu' %}<span class="tampon tampon--vert">Résolu</span>{% endif %}
+        <span class="question__vues">{{ sujet.nb_vues }} vues</span>
+      </div>
+      <h1 class="t-display">{{ sujet.titre }}</h1>
+      <div class="question__auteur">
+        <span class="avatar avatar--m" aria-hidden="true">{{ sujet|initiales_pour:user }}</span>
+        <div><p class="identite-ligne__nom">{{ sujet|nom_pour:user }}</p></div>
+      </div>
+      <div class="t-body">{{ sujet.contenu|linebreaks }}</div>
+      <div class="question__actions">
+        <button class="btn btn--crayon" type="button" aria-pressed="{% if sujet.pk in mes_votes %}true{% else %}false{% endif %}" data-vote-utile data-url-vote="{% url 'forum:api_vote' pk=sujet.pk %}">
+          <span data-score-affiche>{{ sujet.score|default:0 }}</span> · utile
+        </button>
+        {% if user.est_admin or sujet.auteur_id == user.pk %}
+          <form method="post" action="{% url 'forum:supprimer_publication' pk=sujet.pk %}" onsubmit="return confirm('Supprimer ce sujet et ses réponses ?')">
+            {% csrf_token %}
+            <button class="btn btn--lien" type="submit">Supprimer le sujet</button>
+          </form>
+        {% endif %}
+        {% if user == sujet.auteur %}
+          <span class="note">Tu es l'auteur de ce sujet</span>
+        {% endif %}
+      </div>
+    </article>
+
+    <section aria-labelledby="titre-reponses">
+      <div class="titre-annote">
+        <h2 class="t-title" id="titre-reponses"><span data-nb-reponses>{{ reponses|length }}</span> réponses</h2>
+        <span class="note">triées par utilité</span>
+      </div>
+      <div data-liste-reponses data-url-api="{% url 'forum:api_reponses' pk=sujet.pk %}" data-dernier-id="{{ dernier_id }}">
+        {% for reponse in reponses %}
+          <article class="reponse{% if reponse == sujet.meilleure_reponse %} reponse--meilleure{% endif %}" data-id="{{ reponse.pk }}">
+            <div class="reponse__votes">
+              <button class="vote" type="button" data-url-vote="{% url 'forum:api_vote' pk=reponse.pk %}" aria-pressed="{% if reponse.pk in mes_votes %}true{% else %}false{% endif %}" aria-label="Voter pour cette réponse">
+                <svg class="icon icon--18" aria-hidden="true"><use href="{% static 'assets/css/icons.svg' %}#arrow-up"></use></svg>
+              </button>
+              <span class="reponse__score" data-score-affiche>{{ reponse.score|default:0 }}</span>
+            </div>
+            {% if reponse == sujet.meilleure_reponse %}<div class="reponse__statut"><span class="tampon tampon--vert">Meilleure réponse</span></div>{% endif %}
+            <div class="reponse__entete">
+              <span class="avatar avatar--s" aria-hidden="true">{{ reponse|initiales_pour:user }}</span>
+              <span class="reponse__nom">{{ reponse|nom_pour:user }}</span>
+              <span class="reponse__date">· il y a {{ reponse.cree_le|timesince }}</span>
+            </div>
+            <div class="reponse__texte">{{ reponse.contenu|linebreaks }}</div>
+            <div class="reponse__actions">
+              {% if user == sujet.auteur and reponse != sujet.meilleure_reponse %}
+                <form method="post" action="{% url 'forum:valider_reponse' pk=sujet.pk reponse_pk=reponse.pk %}">
+                  {% csrf_token %}<button class="btn btn--lien" type="submit">Valider comme meilleure réponse</button>
+                </form>
+              {% endif %}
+              {% if user.est_admin or reponse.auteur_id == user.pk %}
+                <form method="post" action="{% url 'forum:supprimer_publication' pk=reponse.pk %}" onsubmit="return confirm('Supprimer cette réponse ?')">
+                  {% csrf_token %}<button class="btn btn--lien" type="submit">Supprimer la réponse</button>
+                </form>
+              {% endif %}
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    </section>
+
+    {% if not sujet.verrouille %}
+      <form class="ta-reponse" id="ta-reponse" method="post" action="{% url 'forum:api_reponses' pk=sujet.pk %}" data-formulaire-reponse>
+        {% csrf_token %}
+        <div class="champ">
+          <label class="champ__libelle" for="texte-reponse">Ta réponse</label>
+          <textarea class="champ__saisie champ__saisie--zone" id="texte-reponse" name="contenu" rows="4" required></textarea>
+        </div>
+        {% if 'anonyme' in form.fields %}<label class="interrupteur"><input type="checkbox" role="switch" name="anonyme" /> publier anonymement</label>{% endif %}
+        <button class="btn btn--encre" type="submit">Publier la réponse</button>
+      </form>
+    {% else %}
+      <p>Ce sujet est verrouillé.</p>
+    {% endif %}
+      </div>
+    </main>
+  </div>
+</div>
+{% include "forum/_dialogue_compte.html" %}
+{% endblock %}

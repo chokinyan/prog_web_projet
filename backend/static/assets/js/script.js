@@ -19,6 +19,11 @@
 
 /** Petites fonctions partagées par toutes les classes. */
 class Outils {
+	static jetonCsrf() {
+		const meta = document.querySelector('meta[name="csrf-token"]');
+		return meta ? meta.content : '';
+	}
+
 	/**
 	 * Raccourci pour querySelectorAll qui renvoie un vrai tableau.
 	 * @param {string} selecteur
@@ -189,19 +194,28 @@ class Votes {
 	}
 
 	/** @param {HTMLButtonElement} bouton */
-	voter(bouton) {
+	async voter(bouton) {
+		const url = bouton.dataset.urlVote;
+		if (!url) {
+			return;
+		}
 		const conteneur = bouton.hasAttribute('data-vote-utile') ? bouton : bouton.parentElement;
 		const affichage = conteneur.querySelector('[data-score-affiche]');
-		const dejaVote = bouton.getAttribute('aria-pressed') === 'true';
-		const score = Number(affichage.textContent) + (dejaVote ? -1 : 1);
-
-		affichage.textContent = String(score);
-		bouton.setAttribute('aria-pressed', String(!dejaVote));
-
-		// Le tri « Populaires » du fil lit data-score sur l'article.
+		try {
+			const reponse = await fetch(url, {
+				method: 'POST',
+				headers: { 'X-CSRFToken': Outils.jetonCsrf() },
+			});
+			if (!reponse.ok) return;
+			const donnees = await reponse.json();
+			affichage.textContent = String(donnees.score);
+			bouton.setAttribute('aria-pressed', String(donnees.a_vote));
+		} catch (erreur) {
+			console.warn('Vote impossible', erreur);
+		}
 		const article = bouton.closest('[data-score]');
 		if (article) {
-			article.dataset.score = String(score);
+			article.dataset.score = String(affichage.textContent);
 		}
 	}
 }
@@ -298,10 +312,6 @@ class FilSujets {
 			sujet.dataset.ordre = String(i);
 		});
 
-		const formulaire = document.querySelector('[data-formulaire-sujet]');
-		if (formulaire) {
-			formulaire.addEventListener('submit', (evenement) => this.publier(evenement, formulaire));
-		}
 		this.appliquer();
 	}
 
@@ -359,70 +369,6 @@ class FilSujets {
 		}
 	}
 
-	/**
-	 * Ajoute le sujet écrit dans le dialogue en tête du fil.
-	 * Django : POST du formulaire vers la vue de création, puis le serveur
-	 * renvoie le sujet créé (ou redirige vers sa page).
-	 */
-	publier(evenement, formulaire) {
-		if (!formulaire.reportValidity()) {
-			evenement.preventDefault();
-			return;
-		}
-		const donnees = new FormData(formulaire);
-		const anonyme = donnees.get('anonyme') === 'on';
-		const cours = formulaire.querySelector('[name="cours"]');
-		const nom = anonyme ? 'Étudiant anonyme' : 'Chokinyan';
-
-		const article = Outils.creer('article', 'sujet');
-		Object.assign(article.dataset, {
-			score: '0',
-			date: new Date().toISOString(),
-			reponses: '0',
-			epingle: 'false',
-			ordre: '-1', // le plus récent passe devant les autres sujets non épinglés
-		});
-
-		const votes = Outils.creer('div', 'sujet__votes');
-		const vote = Outils.creer('button', 'vote');
-		vote.type = 'button';
-		vote.setAttribute('aria-pressed', 'false');
-		vote.setAttribute('aria-label', 'Voter pour ce sujet');
-		vote.append(Outils.icone('arrow-up', '18'));
-		const score = Outils.creer('span', 'sujet__score', '0');
-		score.dataset.scoreAffiche = '';
-		votes.append(vote, score);
-
-		const tags = Outils.creer('div', 'sujet__tags');
-		const tag = Outils.creer('span', `surligneur surligneur--${cours.value}`);
-		tag.textContent = cours.selectedOptions[0].textContent;
-		tags.append(tag);
-
-		const auteur = Outils.creer('div', 'sujet__auteur');
-		const avatar = Outils.creer('span', 'avatar avatar--s', anonyme ? '?' : Outils.initiales(nom));
-		avatar.setAttribute('aria-hidden', 'true');
-		auteur.append(avatar, Outils.creer('span', 'sujet__nom', nom), Outils.creer('span', 'sujet__date', '· à l\'instant'));
-
-		const statut = Outils.creer('div', 'sujet__statut');
-		statut.append(Outils.creer('span', 'tampon tampon--rouge', 'Sans réponse'));
-
-		const titre = Outils.creer('h2', 'sujet__titre');
-		const lien = Outils.creer('a', '', donnees.get('titre'));
-		lien.href = 'sujet.html';
-		titre.append(lien);
-
-		const pied = Outils.creer('p', 'sujet__pied');
-		pied.append(Outils.icone('message', '16'), ' 0 réponse');
-
-		article.append(votes, tags, auteur, statut, titre, Outils.creer('p', 'sujet__extrait', donnees.get('texte')), pied);
-		this.sujets.forEach((sujet) => {
-			sujet.dataset.ordre = String(Number(sujet.dataset.ordre) + 1);
-		});
-		this.liste.prepend(article);
-		formulaire.reset();
-		this.appliquer();
-		Annonce.afficher('Sujet publié dans ENSISA · 1A IR.');
-	}
 }
 
 /* ==========================================================================
@@ -456,7 +402,7 @@ class FilReponses {
 		}
 	}
 
-	envoyer(evenement, formulaire) {
+	async envoyer(evenement, formulaire) {
 		evenement.preventDefault();
 		const champ = formulaire.querySelector('textarea');
 		const texte = champ.value.trim();
@@ -466,21 +412,28 @@ class FilReponses {
 			return;
 		}
 		champ.removeAttribute('aria-invalid');
-		const anonyme = formulaire.querySelector('[name="anonyme"]').checked;
-
-		// Django : remplacer par
-		//   fetch(this.urlApi, { method: 'POST', body: new FormData(formulaire),
-		//     headers: { 'X-CSRFToken': jeton } })
-		// puis ajouter la réponse renvoyée par le serveur.
-		this.ajouter({
-			auteur: anonyme ? 'Étudiant anonyme' : 'Chokinyan',
-			anonyme,
-			date: 'à l\'instant',
-			texte,
-			score: 0,
-		});
-		formulaire.reset();
-		Annonce.afficher('Réponse publiée.');
+		try {
+			const reponse = await fetch(this.urlApi, {
+				method: 'POST',
+				body: new FormData(formulaire),
+				headers: {
+					Accept: 'application/json',
+					'X-CSRFToken': Outils.jetonCsrf(),
+				},
+			});
+			if (reponse.status === 201) {
+				const r = await reponse.json();
+				this.ajouter(r);
+				this.dernierId = Math.max(this.dernierId, r.id);
+				formulaire.reset();
+				Annonce.afficher('Réponse publiée.');
+			} else {
+				Annonce.afficher('La réponse n\'a pas pu être publiée.');
+			}
+		} catch (erreur) {
+			console.warn('Publication impossible', erreur);
+			Annonce.afficher('La réponse n\'a pas pu être publiée.');
+		}
 	}
 
 	/** Interroge le serveur et ajoute les nouvelles réponses. */
@@ -546,6 +499,24 @@ class FilReponses {
 		signaler.type = 'button';
 		signaler.dataset.ouvreDialogue = 'dialogue-signaler';
 		actions.append(repondre, signaler);
+		if (r.peut_supprimer && r.url_suppression) {
+			const formulaire = Outils.creer('form');
+			formulaire.method = 'post';
+			formulaire.action = r.url_suppression;
+			const csrf = Outils.creer('input');
+			csrf.type = 'hidden';
+			csrf.name = 'csrfmiddlewaretoken';
+			csrf.value = Outils.jetonCsrf();
+			const supprimer = Outils.creer('button', 'btn btn--lien', 'Supprimer la réponse');
+			supprimer.type = 'submit';
+			formulaire.addEventListener('submit', (evenement) => {
+				if (!window.confirm('Supprimer cette réponse ?')) {
+					evenement.preventDefault();
+				}
+			});
+			formulaire.append(csrf, supprimer);
+			actions.append(formulaire);
+		}
 
 		article.append(votes, entete, corps, actions);
 		this.liste.append(article);
@@ -598,7 +569,10 @@ class FormulaireEntree {
 
 		Outils.tous('[aria-invalid]', f).forEach((champ) => champ.removeAttribute('aria-invalid'));
 
-		if (!email.value.trim().toLowerCase().endsWith(FormulaireEntree.DOMAINE)) {
+		if (
+			this.inscription &&
+			!email.value.trim().toLowerCase().endsWith(FormulaireEntree.DOMAINE)
+		) {
 			champsInvalides.push(email);
 			message = `Utilise ton adresse universitaire (${FormulaireEntree.DOMAINE}).`;
 		} else if (!mdp.value) {

@@ -149,3 +149,16 @@ class ConnexionViewTests(TestCase):
 
         self.assertRedirects(response, reverse('forum:fil'))
         self.assertIn('_auth_user_id', self.client.session)
+
+    def test_admin_actif_peut_se_connecter_avec_une_adresse_hors_uha(self):
+        Utilisateur.objects.create_user(
+            'admin@example.com',
+            self.mot_de_passe,
+            role_global=Utilisateur.Role.ADMIN,
+            statut=Utilisateur.Statut.ACTIF,
+        )
+
+        response = self.connecter('admin@example.com')
+
+        self.assertRedirects(response, reverse('forum:fil'))
+        self.assertIn('_auth_user_id', self.client.session)

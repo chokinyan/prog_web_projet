@@ -38,7 +38,7 @@ class Espace(models.Model):
         return self.nom
 
     def get_absolute_url(self):
-        return reverse("forum:fil", kwargs={"slug": self.slug})
+        return reverse("forum:fil_espace", kwargs={"slug": self.slug})
 
 
 class Adhesion(models.Model):
