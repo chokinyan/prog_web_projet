@@ -2,6 +2,9 @@
 
 [← 5 · Modération](05-moderation.md) · [Sommaire](README.md)
 
+> **État au 11/12** · **fait** : 55 tests, code prêt pour la production (WhiteNoise retiré). **Reste** : ouvrir le compte et déployer ([guide pas à pas](../METTRE_EN_LIGNE.md), qui remplace le §6.5), rapport et zip.
+> Détail : [AVANCEMENT.md](../AVANCEMENT.md).
+
 ## 6.1 Style de code (consigne « clean code »)
 
 **Python : PEP 8 / Google Python Style Guide**

@@ -36,6 +36,7 @@
 	display: flex;
 	align-items: center;
 	gap: var(--space-2);
+	flex-wrap: wrap;
 	min-width: 0;
 }
 .sujet__statut {
@@ -186,6 +187,33 @@
 }
 .reponse__actions {
 	grid-area: actions;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-4);
+}
+/* Pages d'erreur (403, 404, 500). */
+.erreur {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: var(--space-4);
+	min-height: 100vh;
+	text-align: center;
+}
+.erreur__code {
+	font: 700 72px/1 var(--font-hand);
+	color: var(--ink-soft);
+}
+/* Page « Mentions légales et confidentialité ». */
+.informations section {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-3);
+}
+/* Boutons de l'auteur (Modifier, Supprimer) sous son message. */
+.mes-actions {
 	display: flex;
 	align-items: center;
 	gap: var(--space-4);
@@ -341,6 +369,13 @@
 .vote:hover {
 	color: var(--pen);
 }
+.vote:disabled {
+	opacity: 0.4;
+	cursor: default;
+}
+.vote:disabled:hover {
+	color: var(--ink-soft);
+}
 .vote[aria-pressed='true'] {
 	color: var(--pen);
 	background: var(--hl-yellow);
@@ -388,6 +423,33 @@
 	text-align: center;
 }
 
+/* --- Notifications ----------------------------------------------------------
+   Une ligne par réponse ; les non lues sont surlignées. */
+.notifications {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.notification {
+	padding: var(--space-4);
+	border-bottom: var(--stroke-hair) dashed var(--rule-blue);
+}
+.notification a {
+	color: var(--ink);
+	font: 400 15px/22px var(--font-body);
+}
+.notification--nouvelle {
+	background: var(--hl-yellow);
+}
+.notification__detail {
+	margin-top: var(--space-1);
+	font: 400 12px/16px var(--font-mono);
+	color: var(--ink-soft);
+}
+.notification__marque {
+	color: var(--red-pen);
+}
+
 /* --- Question (page Sujet) --------------------------------------------------- */
 .question {
 	display: flex;
@@ -429,8 +491,11 @@
 }
 .question__actions {
 	gap: var(--space-5);
+	/* La colonne est étroite quand la marge et le côté sont affichés. */
+	flex-wrap: wrap;
 }
-.question__actions .btn--lien:last-child {
+.question__actions > .btn--lien:last-child,
+.question__actions > .mes-actions {
 	margin-left: auto;
 }
 
@@ -459,6 +524,10 @@
 	flex-direction: column;
 	gap: var(--space-3);
 	padding: var(--space-4) 0 0 var(--space-16);
+}
+/* Sur la page « Modifier », pas de retrait : il n'y a pas de colonne de votes. */
+.ta-reponse--page {
+	padding-left: 0;
 }
 .ta-reponse__envoi {
 	display: flex;
@@ -613,7 +682,6 @@ select.champ__saisie option {
 	}
 	.question__actions {
 		gap: var(--space-3);
-		flex-wrap: wrap;
 	}
 	.ecrire {
 		grid-template-columns: minmax(0, 1fr);

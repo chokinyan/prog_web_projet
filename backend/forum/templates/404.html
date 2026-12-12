@@ -1,4 +1,5 @@
-{% extends "head.html" %} {% load static %} {% block title %}Agora Erreur 404 !
-{%endblock title %} {% block content %}
-<p>Erreur 404 !</p>
-{% endblock content %}
+{% extends "erreur.html" %}
+{% block code_titre %}404{% endblock %}
+{% block code %}404{% endblock %}
+{% block message %}Page introuvable{% endblock %}
+{% block conseil %}L'adresse est fausse, ou ce contenu a été supprimé.{% endblock %}

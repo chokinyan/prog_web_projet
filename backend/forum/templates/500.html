@@ -1,4 +1,5 @@
-{% extends "head.html" %} {% load static %} {% block title %}Agora Erreur 500 !
-{%endblock title %} {% block content %}
-<p>Erreur 500 !</p>
-{% endblock content %}
+{% extends "erreur.html" %}
+{% block code_titre %}500{% endblock %}
+{% block code %}500{% endblock %}
+{% block message %}Erreur du serveur{% endblock %}
+{% block conseil %}Le problème vient de chez nous. Réessaie dans un moment.{% endblock %}

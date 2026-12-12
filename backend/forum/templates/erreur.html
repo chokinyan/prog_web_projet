@@ -1,0 +1,13 @@
+{% extends "head.html" %}
+{% comment %}
+Base des pages d'erreur : blocs « code », « message » et « conseil ».
+{% endcomment %}
+{% block title %}Erreur {% block code_titre %}{% endblock %} · Agora{% endblock title %}
+{% block content %}
+<main class="erreur" id="contenu">
+	<p class="erreur__code">{% block code %}{% endblock %}</p>
+	<h1 class="t-title">{% block message %}{% endblock %}</h1>
+	<p>{% block conseil %}{% endblock %}</p>
+	<a class="btn btn--encre" href="/">Retour à l'accueil</a>
+</main>
+{% endblock content %}

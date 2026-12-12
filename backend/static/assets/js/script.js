@@ -3,13 +3,13 @@
  *
  * Un seul fichier, chargé avec `defer` sur toutes les pages. Chaque
  * fonctionnalité est une classe qui ne s'active que si les éléments dont elle
- * a besoin existent dans la page (ex. : FilSujets ne fait rien sur la page de
- * connexion). Les éléments sont repérés par des attributs `data-*`, jamais
+ * a besoin existent dans la page (ex. : FilReponses ne fait rien sur la page
+ * de connexion). Les éléments sont repérés par des attributs `data-*`, jamais
  * par les classes CSS : on peut changer le style sans casser le script.
  *
- * Aucune bibliothèque : JavaScript natif (ES2020). Les données affichées
- * sont pour l'instant écrites en dur dans le HTML ; les commentaires
- * « Django : » indiquent où brancher le serveur.
+ * Aucune bibliothèque : JavaScript natif (ES2020). Les données viennent des
+ * gabarits Django ; le script ne parle au serveur que pour les votes et pour
+ * rafraîchir les réponses.
  */
 'use strict';
 
@@ -175,18 +175,15 @@ class GestionTheme {
    ========================================================================== */
 
 /**
- * Votes : flèche des sujets/réponses (.vote) et bouton « 12 · utile ».
- * Un clic ajoute ou retire une voix ; aria-pressed garde l'état.
- * Délégation d'évènements : un seul écouteur sur document, ce qui marche
- * aussi pour les sujets et réponses ajoutés plus tard par le script.
+ * Votes : flèche des sujets et réponses, et bouton « 12 · utile ».
  *
- * Django : envoyer un POST /api/votes/ (avec le jeton CSRF) et afficher le
- * score renvoyé par le serveur au lieu de le calculer ici.
+ * Un bouton à voter porte data-voter (son adresse). Le serveur pose ou retire
+ * le vote et renvoie le score, que l'on affiche sans recharger la page.
  */
 class Votes {
 	constructor() {
 		document.addEventListener('click', (evenement) => {
-			const bouton = evenement.target.closest('.vote, [data-vote-utile]');
+			const bouton = evenement.target.closest('[data-voter]');
 			if (bouton) {
 				this.voter(bouton);
 			}
@@ -195,6 +192,7 @@ class Votes {
 
 	/** @param {HTMLButtonElement} bouton */
 	async voter(bouton) {
+<<<<<<< HEAD
 		const url = bouton.dataset.urlVote;
 		if (!url) {
 			return;
@@ -216,22 +214,26 @@ class Votes {
 		const article = bouton.closest('[data-score]');
 		if (article) {
 			article.dataset.score = String(affichage.textContent);
+=======
+		// Le jeton CSRF vient d'un des formulaires de la page.
+		const jeton = document.querySelector('[name="csrfmiddlewaretoken"]').value;
+		try {
+			const reponse = await fetch(bouton.dataset.voter, {
+				method: 'POST',
+				headers: { 'X-CSRFToken': jeton, Accept: 'application/json' },
+			});
+			if (!reponse.ok) {
+				throw new Error(`HTTP ${reponse.status}`);
+			}
+			const donnees = await reponse.json();
+			// Le score est dans le bouton (« utile ») ou à côté de la flèche.
+			const conteneur = bouton.querySelector('[data-score-affiche]') ? bouton : bouton.parentElement;
+			conteneur.querySelector('[data-score-affiche]').textContent = String(donnees.score);
+			bouton.setAttribute('aria-pressed', String(donnees.a_vote));
+		} catch (erreur) {
+			Annonce.afficher('Vote non enregistré. Recharge la page.');
+>>>>>>> a41fd9f356db7f19a3f8f597dcb24a03ef18e906
 		}
-	}
-}
-
-/** Bouton « Suivre » d'un sujet. */
-class Suivre {
-	constructor(bouton) {
-		this.bouton = bouton;
-		bouton.addEventListener('click', () => this.basculer());
-	}
-
-	basculer() {
-		const suivi = this.bouton.getAttribute('aria-pressed') !== 'true';
-		this.bouton.setAttribute('aria-pressed', String(suivi));
-		this.bouton.textContent = suivi ? 'Suivi ✓' : 'Suivre';
-		Annonce.afficher(suivi ? 'Tu suis ce sujet.' : 'Tu ne suis plus ce sujet.');
 	}
 }
 
@@ -242,8 +244,11 @@ class Suivre {
 /**
  * Ouvre un <dialog> natif avec showModal() : le navigateur gère le fond
  * grisé, la touche Échap et le piège du focus clavier.
- * - [data-ouvre-dialogue="id"] ouvre le dialogue « id » ;
- * - [data-ferme-dialogue] (dans un dialogue) le ferme.
+ * - [data-ouvre-dialogue="id"] ouvre le dialogue « id » ; si le bouton porte
+ *   data-action, le formulaire du dialogue sera envoyé à cette adresse ;
+ * - [data-ferme-dialogue] (dans un dialogue) le ferme ;
+ * - <dialog data-ouvre-au-chargement> s'ouvre dès l'arrivée sur la page
+ *   (formulaire refusé par le serveur, à corriger).
  */
 class Dialogues {
 	constructor() {
@@ -251,7 +256,7 @@ class Dialogues {
 			const ouvreur = evenement.target.closest('[data-ouvre-dialogue]');
 			if (ouvreur) {
 				evenement.preventDefault();
-				this.ouvrir(ouvreur.dataset.ouvreDialogue);
+				this.ouvrir(ouvreur.dataset.ouvreDialogue, ouvreur.dataset.action);
 				return;
 			}
 			const fermeur = evenement.target.closest('[data-ferme-dialogue]');
@@ -259,10 +264,14 @@ class Dialogues {
 				fermeur.closest('dialog').close();
 			}
 		});
+		Outils.tous('dialog[data-ouvre-au-chargement]').forEach((d) => this.ouvrir(d.id));
 	}
 
-	ouvrir(id) {
+	ouvrir(id, action) {
 		const dialogue = document.getElementById(id);
+		if (dialogue && action) {
+			dialogue.querySelector('form').action = action;
+		}
 		if (dialogue && !dialogue.open) {
 			dialogue.showModal();
 		}
@@ -270,6 +279,7 @@ class Dialogues {
 }
 
 /* ==========================================================================
+<<<<<<< HEAD
    Fil de l'espace : onglets, recherche, nouveau sujet
    ========================================================================== */
 
@@ -372,17 +382,17 @@ class FilSujets {
 }
 
 /* ==========================================================================
+=======
+>>>>>>> a41fd9f356db7f19a3f8f597dcb24a03ef18e906
    Page sujet : réponses (envoi + rafraîchissement)
    ========================================================================== */
 
 /**
- * Gère la liste des réponses d'un sujet : c'est le « chat » du projet.
+ * Rafraîchit la liste des réponses d'un sujet : c'est le « chat » du projet.
  *
- * - Envoi : le formulaire « Ta réponse » ajoute la réponse en bas.
- * - Rafraîchissement : si la liste porte data-url-api (ajouté par le
- *   template Django), on interroge le serveur toutes les 5 s et on ajoute
- *   les réponses arrivées entre-temps. Sans cet attribut (maquette
- *   statique), le rafraîchissement reste éteint.
+ * L'envoi est un formulaire ordinaire, traité par Django. Ce script interroge
+ * l'adresse data-url-api toutes les 5 s et ajoute les réponses arrivées
+ * entre-temps (celles des autres), sans recharger la page.
  */
 class FilReponses {
 	static INTERVALLE_MS = 5000;
@@ -392,16 +402,12 @@ class FilReponses {
 		this.compteur = document.querySelector('[data-nb-reponses]');
 		this.urlApi = liste.dataset.urlApi || null;
 		this.dernierId = Number(liste.dataset.dernierId || 0);
-
-		const formulaire = document.querySelector('[data-formulaire-reponse]');
-		if (formulaire) {
-			formulaire.addEventListener('submit', (evenement) => this.envoyer(evenement, formulaire));
-		}
 		if (this.urlApi) {
 			window.setInterval(() => this.rafraichir(), FilReponses.INTERVALLE_MS);
 		}
 	}
 
+<<<<<<< HEAD
 	async envoyer(evenement, formulaire) {
 		evenement.preventDefault();
 		const champ = formulaire.querySelector('textarea');
@@ -436,6 +442,8 @@ class FilReponses {
 		}
 	}
 
+=======
+>>>>>>> a41fd9f356db7f19a3f8f597dcb24a03ef18e906
 	/** Interroge le serveur et ajoute les nouvelles réponses. */
 	async rafraichir() {
 		if (document.hidden) {
@@ -461,7 +469,7 @@ class FilReponses {
 
 	/**
 	 * Construit une <article class="reponse"> (même structure que le HTML).
-	 * @param {{id?: number, auteur: string, anonyme: boolean, date: string, texte: string, score: number}} r
+	 * @param {{id?: number, auteur: string, anonyme: boolean, date: string, texte: string, score: number, a_vote: boolean, mienne: boolean, voter: string, signaler: string, modifier: string}} r
 	 */
 	ajouter(r) {
 		// Déjà affichée (ex. : notre propre réponse revenue par le rafraîchissement) ?
@@ -470,14 +478,17 @@ class FilReponses {
 		}
 		const article = Outils.creer('article', 'reponse');
 		if (r.id) {
+			article.id = `reponse-${r.id}`;
 			article.dataset.id = String(r.id);
 		}
 
 		const votes = Outils.creer('div', 'reponse__votes');
 		const vote = Outils.creer('button', 'vote');
 		vote.type = 'button';
-		vote.setAttribute('aria-pressed', 'false');
+		vote.setAttribute('aria-pressed', String(r.a_vote));
 		vote.setAttribute('aria-label', 'Voter pour cette réponse');
+		vote.dataset.voter = r.voter;
+		vote.disabled = r.mienne; // on ne vote pas pour soi
 		vote.append(Outils.icone('arrow-up', '18'));
 		const score = Outils.creer('span', 'reponse__score', String(r.score));
 		score.dataset.scoreAffiche = '';
@@ -490,11 +501,16 @@ class FilReponses {
 
 		// Le texte peut contenir des retours à la ligne : un paragraphe par bloc.
 		const corps = Outils.creer('div', 'reponse__texte');
-		r.texte.split(/\n{2,}/).forEach((bloc) => corps.append(Outils.creer('p', '', bloc)));
+		r.texte.split(/\n{2,}/).forEach((bloc) => {
+			const paragraphe = Outils.creer('p', '', bloc);
+			paragraphe.style.whiteSpace = 'pre-line'; // garde les retours à la ligne simples
+			corps.append(paragraphe);
+		});
 
 		const actions = Outils.creer('div', 'reponse__actions');
 		const repondre = Outils.creer('a', 'btn btn--lien', 'Répondre');
 		repondre.href = '#ta-reponse';
+<<<<<<< HEAD
 		const signaler = Outils.creer('button', 'btn btn--lien', 'Signaler');
 		signaler.type = 'button';
 		signaler.dataset.ouvreDialogue = 'dialogue-signaler';
@@ -516,29 +532,30 @@ class FilReponses {
 			});
 			formulaire.append(csrf, supprimer);
 			actions.append(formulaire);
+=======
+		actions.append(repondre);
+		if (r.modifier) {
+			// Notre réponse : un lien vers la page qui permet de la changer ou de la supprimer.
+			const modifier = Outils.creer('a', 'btn btn--lien', 'Modifier');
+			modifier.href = r.modifier;
+			actions.append(modifier);
+		} else {
+			const signaler = Outils.creer('button', 'btn btn--lien', 'Signaler');
+			signaler.type = 'button';
+			signaler.dataset.ouvreDialogue = 'dialogue-signaler';
+			signaler.dataset.action = r.signaler;
+			actions.append(signaler);
+>>>>>>> a41fd9f356db7f19a3f8f597dcb24a03ef18e906
 		}
 
 		article.append(votes, entete, corps, actions);
 		this.liste.append(article);
 
 		if (this.compteur) {
-			this.compteur.textContent = String(this.liste.children.length);
+			const nombre = this.liste.children.length;
+			this.compteur.textContent = String(nombre);
+			document.querySelector('[data-pluriel]').textContent = nombre > 1 ? 's' : '';
 		}
-	}
-}
-
-/** Envoi du dialogue « Signaler ». */
-class FormulaireSignalement {
-	constructor(formulaire) {
-		formulaire.addEventListener('submit', (evenement) => {
-			if (!formulaire.reportValidity()) {
-				evenement.preventDefault();
-				return;
-			}
-			// Django : POST /api/signalements/ { publication, motif, detail }
-			formulaire.reset();
-			Annonce.afficher('Merci ! Les modérateurs de l\'espace vont regarder.');
-		});
 	}
 }
 
@@ -551,8 +568,6 @@ class FormulaireSignalement {
  * vérifications du serveur (Django refait tout, côté formulaire Python).
  */
 class FormulaireEntree {
-	static DOMAINE = '@uha.fr';
-
 	constructor(formulaire, inscription = false) {
 		this.formulaire = formulaire;
 		this.inscription = inscription;
@@ -569,12 +584,17 @@ class FormulaireEntree {
 
 		Outils.tous('[aria-invalid]', f).forEach((champ) => champ.removeAttribute('aria-invalid'));
 
+<<<<<<< HEAD
 		if (
 			this.inscription &&
 			!email.value.trim().toLowerCase().endsWith(FormulaireEntree.DOMAINE)
 		) {
+=======
+		// Les domaines autorisés sont en base : seul le serveur les vérifie.
+		if (!email.value.includes('@')) {
+>>>>>>> a41fd9f356db7f19a3f8f597dcb24a03ef18e906
 			champsInvalides.push(email);
-			message = `Utilise ton adresse universitaire (${FormulaireEntree.DOMAINE}).`;
+			message = 'Indique ton adresse e-mail.';
 		} else if (!mdp.value) {
 			champsInvalides.push(mdp);
 			message = 'Indique ton mot de passe.';
@@ -623,77 +643,18 @@ class FormulaireEntree {
 }
 
 /* ==========================================================================
-   Administration
+   Confirmation : un bouton portant data-confirmer="question" demande
+   « OK / Annuler » avant d'envoyer son formulaire.
    ========================================================================== */
 
-/**
- * Registre des utilisateurs : recherche texte + onglets de statut.
- * Chaque <tr> porte data-statut="actif moderateur …".
- * Django : avec beaucoup d'utilisateurs, filtrer côté serveur (?q=&statut=)
- * avec la pagination ; ce script ne filtre que la page affichée.
- */
-class FiltreRegistre {
-	constructor(table) {
-		this.lignes = Outils.tous('tbody tr', table);
-		this.recherche = document.querySelector(`[data-filtre-table="${table.id}"]`);
-		this.onglets = Outils.tous(`[data-onglets-table="${table.id}"] [role="tab"]`);
-		this.statut = '';
-
-		if (this.recherche) {
-			this.recherche.addEventListener('input', () => this.appliquer());
-		}
-		this.onglets.forEach((onglet) => {
-			onglet.addEventListener('click', () => {
-				this.onglets.forEach((autre) => autre.setAttribute('aria-selected', String(autre === onglet)));
-				this.statut = onglet.dataset.statut;
-				this.appliquer();
-			});
-		});
-	}
-
-	appliquer() {
-		const texte = this.recherche ? this.recherche.value.trim().toLowerCase() : '';
-		this.lignes.forEach((ligne) => {
-			const statutOk = !this.statut || ligne.dataset.statut.split(' ').includes(this.statut);
-			const texteOk = ligne.textContent.toLowerCase().includes(texte);
-			ligne.hidden = !(statutOk && texteOk);
-		});
-	}
-}
-
-/**
- * File de modération : sélection d'un signalement et boutons de décision.
- * Django : chaque signalement est un lien vers /admin/signalements/<id>/ ;
- * les décisions sont des POST qui créent aussi une EntreeAudit.
- */
-class Moderation {
-	constructor(file) {
-		this.elements = Outils.tous('[data-signalement]', file);
-		this.elements.forEach((element) => {
-			element.addEventListener('click', (evenement) => {
+class Confirmation {
+	constructor() {
+		document.addEventListener('click', (evenement) => {
+			const bouton = evenement.target.closest('[data-confirmer]');
+			if (bouton && !window.confirm(bouton.dataset.confirmer)) {
 				evenement.preventDefault();
-				this.selectionner(element);
-			});
+			}
 		});
-
-		Outils.tous('[data-decision-action]').forEach((bouton) => {
-			bouton.addEventListener('click', () => this.decider(bouton.dataset.decisionAction));
-		});
-	}
-
-	selectionner(element) {
-		this.elements.forEach((autre) => autre.removeAttribute('aria-current'));
-		element.setAttribute('aria-current', 'true');
-		const titre = document.getElementById('titre-signalement');
-		if (titre) {
-			titre.textContent = `Signalement n° ${element.dataset.signalement}`;
-		}
-	}
-
-	decider(action) {
-		const choisi = this.elements.find((e) => e.getAttribute('aria-current') === 'true');
-		const numero = choisi ? choisi.dataset.signalement : '?';
-		Annonce.afficher(`n° ${numero} : ${action}.`);
 	}
 }
 
@@ -706,25 +667,17 @@ class Application {
 		new GestionTheme();
 		new Votes();
 		new Dialogues();
+		new Confirmation();
 
-		const filSujets = document.querySelector('[data-liste-sujets]');
-		if (filSujets) {
-			new FilSujets(filSujets);
-		}
 		const filReponses = document.querySelector('[data-liste-reponses]');
 		if (filReponses) {
 			new FilReponses(filReponses);
 		}
-		Outils.tous('[data-suivre]').forEach((bouton) => new Suivre(bouton));
-		Outils.tous('[data-formulaire-signaler]').forEach((f) => new FormulaireSignalement(f));
 		Outils.tous('[data-formulaire-connexion]').forEach((f) => new FormulaireEntree(f));
 		Outils.tous('[data-formulaire-inscription]').forEach((f) => new FormulaireEntree(f, true));
-		Outils.tous('table.registre[id]').forEach((table) => new FiltreRegistre(table));
 
-		const file = document.querySelector('[data-file-signalements]');
-		if (file) {
-			new Moderation(file);
-		}
+		// Messages envoyés par Django (voir les gabarits).
+		Outils.tous('[data-annonce]').forEach((m) => Annonce.afficher(m.textContent));
 
 		// Sur mobile, fermer le tiroir quand on suit un lien de la marge.
 		const menu = document.getElementById('menu');

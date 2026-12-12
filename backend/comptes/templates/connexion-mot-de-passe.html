@@ -39,6 +39,8 @@ mot de passe · Agora{% endblock title %} {% block content %}
 			novalidate
 			data-formulaire-connexion>
 			{% csrf_token %}
+			{# Page demandée avant la connexion ; LoginView vérifie qu'elle est sur ce site. #}
+			<input type="hidden" name="next" value="{{ next }}">
 			<a
 				class="btn btn--lien formulaire__retour"
 				href="{% url 'comptes:connexion' %}">
@@ -52,7 +54,11 @@ mot de passe · Agora{% endblock title %} {% block content %}
 			<div>
 				<h1 class="t-display">Connexion avec adresse e-mail et mot de passe</h1>
 				<p class="formulaire__sous-titre">
+<<<<<<< HEAD
 					Utilise l'adresse e-mail associée à ton compte.
+=======
+					Pour les comptes validés par un administrateur.
+>>>>>>> a41fd9f356db7f19a3f8f597dcb24a03ef18e906
 				</p>
 			</div>
 
@@ -101,14 +107,13 @@ mot de passe · Agora{% endblock title %} {% block content %}
 			</button>
 
 			<p class="formulaire__liens">
-				<a class="btn btn--lien" href="#">Mot de passe oublié ?</a>
+				Mot de passe oublié ? Un administrateur de ton école peut le changer.
 			</p>
 
 			<aside class="postit postit--jaune rot" style="--rot: -1.5deg">
 				<p class="postit__titre">Pas encore de compte ?</p>
 				<p class="postit__texte">
-					Inscription sur invitation, ou avec une adresse étudiante
-					validée par un admin.
+					Inscris-toi avec ton adresse étudiante : un admin valide la demande.
 				</p>
 				<a
 					class="btn btn--crayon"

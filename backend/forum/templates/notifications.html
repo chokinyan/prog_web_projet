@@ -1,0 +1,68 @@
+{% extends "head.html" %} {% load static %}
+{% block title %}Notifications · Agora{% endblock title %}
+{% block content %}
+<a class="evitement" href="#contenu">Aller au contenu</a>
+
+<div class="app">
+	{% include "marge.html" %}
+
+	<div class="app__principal">
+		<header class="barre-mobile">
+			<button class="barre-mobile__bouton" type="button" popovertarget="menu" aria-label="Ouvrir le menu">
+				<svg class="icon icon--22" aria-hidden="true">
+					<use href="{% static 'assets/css/icons.svg' %}#menu"></use>
+				</svg>
+			</button>
+			<a class="barre-mobile__logo" href="{% url 'forum:fil' %}">Agora</a>
+			<div class="barre-mobile__actions">
+				<button class="bascule-theme" type="button" data-bascule-theme aria-label="Changer de thème">☾</button>
+			</div>
+		</header>
+
+		<main class="page" id="contenu">
+			<div class="page__colonne">
+				<div class="entete">
+					<div class="entete__titres">
+						<h1 class="entete__titre">Notifications</h1>
+						<p class="entete__sous-titre">réponses à tes discussions et messages de la modération</p>
+					</div>
+					{% if nb_notifications %}
+						<form method="post">
+							{% csrf_token %}
+							<button class="btn btn--crayon" type="submit">Tout marquer comme lu</button>
+						</form>
+					{% endif %}
+				</div>
+
+				<ul class="notifications" role="list">
+					{% for notification in notifications %}
+						<li class="notification{% if not notification.lue_le %} notification--nouvelle{% endif %}">
+							{% with reponse=notification.reponse adresse=notification.adresse %}
+								{% if adresse %}<a href="{{ adresse }}">{% else %}<p>{% endif %}
+								{% if reponse %}
+									<strong>{% if reponse.anonyme and not user.est_admin %}Étudiant anonyme{% else %}{{ reponse.auteur }}{% endif %}</strong>
+									a répondu à « {{ reponse.sujet.titre }} »
+								{% else %}
+									<strong>Avertissement de la modération</strong>
+									à propos de ton message dans « {{ notification.sujet.titre }} » :
+									relis les règles de l'espace.
+								{% endif %}
+								{% if adresse %}</a>{% else %}</p>{% endif %}
+							{% endwith %}
+							<p class="notification__detail">
+								il y a {{ notification.cree_le|timesince }}
+								{% if not notification.lue_le %}· <span class="notification__marque">nouveau</span>{% endif %}
+							</p>
+						</li>
+					{% empty %}
+						<li class="liste-vide note">aucune notification pour l'instant</li>
+					{% endfor %}
+				</ul>
+			</div>
+		</main>
+
+		{% include "onglets-mobiles.html" with actif="alertes" %}
+	</div>
+</div>
+{% include "compte.html" %}
+{% endblock content %}

@@ -19,6 +19,7 @@ class ConnexionForm(AuthenticationForm):
     }
 
     def clean(self):
+        """Met l'adresse en minuscules, puis vérifie le mot de passe."""
         email = self.cleaned_data.get('username')
         password = self.cleaned_data.get('password')
         if email and password:
@@ -44,6 +45,7 @@ class ConnexionForm(AuthenticationForm):
         return self.cleaned_data
 
     def confirm_login_allowed(self, user):
+        """Refuse en plus les comptes suspendus."""
         super().confirm_login_allowed(user)
         if user.est_suspendu:
             if user.suspendu_jusqu_au is None:
@@ -87,19 +89,30 @@ class InscriptionForm(forms.ModelForm):
         return email
 
     def clean(self):
+        """Les deux mots de passe doivent être identiques."""
         donnees = super().clean()
         mdp1, mdp2 = donnees.get('password1'), donnees.get('password2')
         if mdp1 and mdp2 and mdp1 != mdp2:
             self.add_error('password2', 'Les deux mots de passe ne sont pas identiques.')
-        if mdp1:
-            # Les validateurs de AUTH_PASSWORD_VALIDATORS (longueur, mot trop courant…)
-            try:
-                password_validation.validate_password(mdp1, self.instance)
-            except forms.ValidationError as erreur:
-                self.add_error('password1', erreur)
         return donnees
 
+    def _post_clean(self):
+        """Applique les règles de mot de passe, une fois ``self.instance`` rempli.
+
+        Pendant ``clean()``, le prénom, le nom et l'adresse ne sont pas encore
+        copiés dans l'instance : la règle de ressemblance ne verrait rien.
+        """
+        super()._post_clean()
+        mdp = self.cleaned_data.get('password1')
+        if mdp:
+            # Les validateurs de AUTH_PASSWORD_VALIDATORS (longueur, mot trop courant…)
+            try:
+                password_validation.validate_password(mdp, self.instance)
+            except forms.ValidationError as erreur:
+                self.add_error('password1', erreur)
+
     def save(self, commit=True):
+        """Crée un compte « en attente », membre de l'espace choisi."""
         utilisateur = super().save(commit=False)
         utilisateur.set_password(self.cleaned_data['password1'])
         utilisateur.statut = Utilisateur.Statut.EN_ATTENTE

@@ -2,6 +2,9 @@
 
 [← 3 · Comptes et droits](03-comptes-et-droits.md) · [Sommaire](README.md) · Suivant : [5 · Modération →](05-moderation.md)
 
+> **État au 10/12** · **fait** : les modèles et les pages statiques. **Reste** : toutes les vues dynamiques et l'API. C'est la plus grosse tâche.
+> Détail : [AVANCEMENT.md](../AVANCEMENT.md).
+
 Pages concernées : `fil.html` et `sujet.html`. C'est le cœur du sujet « chat
 centralisé » de l'énoncé : un **espace** est un salon, un **sujet** est une
 conversation, les **réponses** sont les messages. La fenêtre se

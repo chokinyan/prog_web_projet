@@ -1,0 +1,366 @@
+{% extends "head.html" %} {% load static %} {% block title %}{{ sujet.titre|default:'Sujet' }} · Agora{% endblock title %} {% block content %}
+<a class="evitement" href="#contenu">Aller au contenu</a>
+
+<div class="app">
+	{% include "marge.html" %}
+
+	<div class="app__principal">
+		<!-- ===== Barre du haut (bureau) ===== -->
+		<header class="barre-haut">
+			<form class="recherche" role="search" method="get" action="{% url 'forum:fil' %}">
+				<svg class="icon icon--18" aria-hidden="true">
+					<use
+						href="{% static 'assets/css/icons.svg' %}#search"></use>
+				</svg>
+				<label class="sr-only" for="recherche">Rechercher</label>
+				<input
+					id="recherche"
+					type="search"
+					placeholder="Chercher un sujet…"
+					name="q" />
+			</form>
+			<div class="barre-haut__actions">
+				<button class="bascule-theme" type="button" data-bascule-theme>
+					☾ nuit
+				</button>
+				<a
+					class="lien-icone"
+					href="{% url 'forum:notifications' %}"
+					aria-label="Notifications ({{ nb_notifications }} non lues)">
+					<svg class="icon icon--22" aria-hidden="true">
+						<use
+							href="{% static 'assets/css/icons.svg' %}#bell"></use>
+					</svg>
+				</a>
+				<button class="avatar avatar--s" type="button" aria-label="Mon compte" aria-haspopup="dialog" data-ouvre-dialogue="dialogue-compte">{{ user.initiales }}</button>
+			</div>
+		</header>
+
+		<!-- ===== Barre du haut (mobile) ===== -->
+		<header class="barre-mobile">
+			<button
+				class="barre-mobile__bouton"
+				type="button"
+				popovertarget="menu"
+				aria-label="Ouvrir le menu">
+				<svg class="icon icon--22" aria-hidden="true">
+					<use href="{% static 'assets/css/icons.svg' %}#menu"></use>
+				</svg>
+			</button>
+			<a
+				class="barre-mobile__bouton"
+				href="{% url 'forum:fil' %}"
+				aria-label="Retour au fil">
+				<svg class="icon icon--22" aria-hidden="true">
+					<use
+						href="{% static 'assets/css/icons.svg' %}#arrow-left"></use>
+				</svg>
+			</a>
+			<span class="barre-mobile__titre">{{ espace.nom|default:"Sujet" }}</span>
+			<div class="barre-mobile__actions">
+				<button
+					class="bascule-theme"
+					type="button"
+					data-bascule-theme
+					aria-label="Changer de thème">
+					☾
+				</button>
+				<a
+					class="lien-icone"
+					href="{% url 'forum:notifications' %}"
+					aria-label="Notifications ({{ nb_notifications }} non lues)">
+					<svg class="icon icon--22" aria-hidden="true">
+						<use
+							href="{% static 'assets/css/icons.svg' %}#bell"></use>
+					</svg>
+				</a>
+				<button class="avatar avatar--s" type="button" aria-label="Mon compte" aria-haspopup="dialog" data-ouvre-dialogue="dialogue-compte">{{ user.initiales }}</button>
+			</div>
+		</header>
+
+		<!-- ===== Contenu ===== -->
+		<main class="page page--sujet" id="contenu">
+			<div class="page__colonne">
+				<a class="btn btn--lien" href="{{ base_fil }}" style="align-self: flex-start">
+					<svg aria-hidden="true">
+						<use href="{% static 'assets/css/icons.svg' %}#arrow-left"></use>
+					</svg>
+					Retour {% if espace %}à {{ espace.nom }}{% else %}au fil{% endif %}
+				</a>
+
+				{% comment %}
+				Attend « sujet » et « reponses » dans le contexte
+				(SujetView.get_context_data).
+				{% endcomment %}
+				{% if sujet %}
+					<!-- ===== La question ===== -->
+					<article class="question">
+						<div class="question__meta">
+							{% if sujet.cours %}
+								<span class="surligneur surligneur--{{ sujet.cours.couleur }}">{{ sujet.cours.intitule }}</span>
+							{% endif %}
+							{% if sujet.statut == "resolu" %}
+								<span class="tampon tampon--vert">Résolu</span>
+							{% endif %}
+							<span class="question__vues">il y a {{ sujet.cree_le|timesince }}{% if sujet.edite_le %} · modifié{% endif %} · {{ sujet.nb_vues }} vue{% if sujet.nb_vues > 1 %}s{% endif %}</span>
+						</div>
+
+						<div class="question__titre">
+							<h1 class="t-display">{{ sujet.titre }}</h1>
+						</div>
+
+						<div class="question__auteur">
+							{% if sujet.anonyme and not user.est_admin %}
+								<span class="avatar avatar--m" aria-hidden="true">?</span>
+								<div><p class="identite-ligne__nom">Étudiant anonyme</p></div>
+							{% else %}
+								<span class="avatar avatar--m" aria-hidden="true">{{ sujet.auteur.initiales }}</span>
+								<div><p class="identite-ligne__nom">{{ sujet.auteur }}</p></div>
+							{% endif %}
+						</div>
+
+						<div class="t-body">{{ sujet.contenu|linebreaks }}</div>
+
+						<div class="question__actions">
+							<!-- Vote « utile » : envoyé au serveur par script.js (data-voter) -->
+							<button class="btn btn--crayon" type="button"
+								data-voter="{% url 'forum:voter' sujet.pk %}"
+								aria-pressed="{{ sujet.a_vote|yesno:'true,false' }}"
+								{% if sujet.auteur_id == user.pk %}disabled title="On ne vote pas pour soi"{% endif %}>
+								<svg aria-hidden="true">
+									<use href="{% static 'assets/css/icons.svg' %}#arrow-up"></use>
+								</svg>
+								<span data-score-affiche>{{ sujet.score|default:0 }}</span> · utile
+							</button>
+							<a class="btn btn--lien" href="#ta-reponse">Répondre</a>
+							{# L'auteur est toujours prévenu : pas besoin de « Suivre ». #}
+							{% if sujet.auteur_id != user.pk %}
+								<form method="post" action="{% url 'forum:suivre' sujet.pk %}">
+									{% csrf_token %}
+									<button class="btn btn--lien" type="submit" aria-pressed="{{ suivi|yesno:'true,false' }}">
+										{% if suivi %}Suivi ✓{% else %}Suivre{% endif %}
+									</button>
+								</form>
+							{% endif %}
+							{% if sujet.auteur_id == user.pk and not sujet.verrouille %}
+								{% include "mes-actions.html" with publication=sujet question="Supprimer ce sujet et ses réponses ?" %}
+							{% else %}
+								<button class="btn btn--lien" type="button" data-ouvre-dialogue="dialogue-signaler" data-action="{% url 'moderation:signaler' sujet.pk %}">
+									<svg aria-hidden="true">
+										<use href="{% static 'assets/css/icons.svg' %}#flag"></use>
+									</svg>
+									Signaler
+								</button>
+							{% endif %}
+						</div>
+					</article>
+
+					<!-- ===== Les réponses ===== -->
+					<section aria-labelledby="titre-reponses">
+						<div class="titre-annote">
+							<h2 class="t-title" id="titre-reponses">
+								<span data-nb-reponses>{{ reponses|length }}</span> réponse<span data-pluriel>{% if reponses|length > 1 %}s{% endif %}</span>
+							</h2>
+						</div>
+
+						<!-- script.js interroge data-url-api toutes les 5 s -->
+						<div
+							data-liste-reponses
+							data-url-api="{% url 'forum:reponses' sujet.pk %}"
+							data-dernier-id="{{ dernier_id }}">
+							{% for reponse in reponses %}
+								<article
+									class="reponse{% if reponse.pk == sujet.meilleure_reponse_id %} reponse--meilleure{% endif %}"
+									id="reponse-{{ reponse.pk }}"
+									data-id="{{ reponse.pk }}">
+									<div class="reponse__votes">
+										<button class="vote" type="button" aria-label="Voter pour cette réponse"
+											data-voter="{% url 'forum:voter' reponse.pk %}"
+											aria-pressed="{{ reponse.a_vote|yesno:'true,false' }}"
+											{% if reponse.auteur_id == user.pk %}disabled title="On ne vote pas pour soi"{% endif %}>
+											<svg class="icon icon--18" aria-hidden="true">
+												<use href="{% static 'assets/css/icons.svg' %}#arrow-up"></use>
+											</svg>
+										</button>
+										<span class="reponse__score" data-score-affiche>{{ reponse.score|default:0 }}</span>
+									</div>
+									{% if reponse.pk == sujet.meilleure_reponse_id %}
+										<div class="reponse__statut">
+											<span class="tampon tampon--vert">Meilleure réponse</span>
+										</div>
+									{% endif %}
+									<div class="reponse__entete">
+										{% if reponse.anonyme and not user.est_admin %}
+											<span class="avatar avatar--s" aria-hidden="true">?</span>
+											<span class="reponse__nom">Étudiant anonyme</span>
+										{% else %}
+											<span class="avatar avatar--s" aria-hidden="true">{{ reponse.auteur.initiales }}</span>
+											<span class="reponse__nom">{{ reponse.auteur }}</span>
+										{% endif %}
+										<span class="reponse__date">· il y a {{ reponse.cree_le|timesince }}{% if reponse.edite_le %} · modifié{% endif %}</span>
+									</div>
+									<div class="reponse__texte">{{ reponse.contenu|linebreaks }}</div>
+									<div class="reponse__actions">
+										<a class="btn btn--lien" href="#ta-reponse">Répondre</a>
+										{% if sujet.auteur_id == user.pk and not sujet.verrouille %}
+											<form method="post" action="{% url 'forum:meilleure' reponse.pk %}">
+												{% csrf_token %}
+												{% if reponse.pk == sujet.meilleure_reponse_id %}
+													<button class="btn btn--lien" type="submit" title="Ne plus la marquer comme meilleure réponse">Dévalider</button>
+												{% else %}
+													<button class="btn btn--lien" type="submit" title="Choisir comme meilleure réponse">✓ Valider</button>
+												{% endif %}
+											</form>
+										{% endif %}
+										{% if reponse.auteur_id == user.pk and not sujet.verrouille %}
+											{% include "mes-actions.html" with publication=reponse question="Supprimer ta réponse ?" %}
+										{% else %}
+											<button class="btn btn--lien" type="button" data-ouvre-dialogue="dialogue-signaler" data-action="{% url 'moderation:signaler' reponse.pk %}">
+												Signaler
+											</button>
+										{% endif %}
+									</div>
+								</article>
+							{% endfor %}
+						</div>
+					</section>
+
+					<!-- ===== Formulaire de réponse ===== -->
+					{% if sujet.verrouille %}
+						<p class="note">Ce sujet est verrouillé : on ne peut plus répondre.</p>
+					{% else %}
+						<form class="ta-reponse" id="ta-reponse" method="post" action="{{ sujet.get_absolute_url }}">
+							{% csrf_token %}
+							<div class="champ">
+								<label class="champ__libelle" for="{{ form.contenu.id_for_label }}">{{ form.contenu.label }}</label>
+								{{ form.contenu }}
+								{% for erreur in form.contenu.errors %}<p class="formulaire__erreur" role="alert">{{ erreur }}</p>{% endfor %}
+							</div>
+							<div class="ta-reponse__envoi">
+								{% if sujet.espace.anonymat_autorise %}
+									<label class="interrupteur">
+										{{ form.anonyme }}<span>{{ form.anonyme.label }}</span>
+									</label>
+								{% endif %}
+								<button class="btn btn--encre" type="submit">
+									Publier la réponse
+								</button>
+							</div>
+							{% for erreur in form.anonyme.errors %}<p class="formulaire__erreur" role="alert">{{ erreur }}</p>{% endfor %}
+							{% if sujet.espace.anonymat_autorise %}
+								<p class="mention">
+									<svg class="icon icon--14" aria-hidden="true">
+										<use href="{% static 'assets/css/icons.svg' %}#lock"></use>
+									</svg>
+									anonyme pour la promo, pas pour les admins en cas d'abus
+								</p>
+							{% endif %}
+						</form>
+					{% endif %}
+				{% else %}
+					<p class="note">Aucun sujet à afficher.</p>
+				{% endif %}
+			</div>
+
+			<!-- ===== Colonne de côté ===== -->
+			<aside class="page__cote" aria-label="Autour du sujet">
+				{% if sujets_proches %}
+					<div>
+						<h2 class="bloc-titre">Dans le même espace</h2>
+						<nav class="liens-cote" aria-label="Sujets proches">
+							{% for proche in sujets_proches %}
+								<a href="{{ proche.get_absolute_url }}">{{ proche.titre }}
+									<small>{{ proche.nb_reponses }} réponse{% if proche.nb_reponses > 1 %}s{% endif %}</small></a>
+							{% endfor %}
+						</nav>
+					</div>
+				{% endif %}
+
+				<div class="postit postit--vert rot" style="--rot: -1deg">
+					<p class="postit__titre">Astuce</p>
+					<p class="postit__texte">
+						Coche la meilleure réponse quand ton problème est réglé
+						: ça aide ceux qui chercheront après toi.
+					</p>
+				</div>
+			</aside>
+		</main>
+
+		<!-- ===== Onglets du bas (mobile) ===== -->
+		{% include "onglets-mobiles.html" %}
+	</div>
+</div>
+
+<!-- ===== Boîte de dialogue « Signaler » ===== -->
+<dialog
+	class="dialogue"
+	id="dialogue-signaler"
+	aria-labelledby="titre-dialogue-signaler">
+	<!-- action : remplie par script.js avec le data-action du bouton cliqué -->
+	<form class="dialogue__corps" method="post">
+		{% csrf_token %}
+		<div class="dialogue__entete">
+			<div>
+				<p class="note note--rouge">
+					les modérateurs de l'espace seront prévenus
+				</p>
+				<h2 class="t-title" id="titre-dialogue-signaler">
+					Signaler ce contenu
+				</h2>
+			</div>
+			<button
+				class="dialogue__fermer"
+				type="button"
+				data-ferme-dialogue
+				aria-label="Fermer">
+				<svg class="icon icon--22" aria-hidden="true">
+					<use href="{% static 'assets/css/icons.svg' %}#x"></use>
+				</svg>
+			</button>
+		</div>
+
+		<fieldset class="motifs">
+			<legend class="champ__libelle">Motif</legend>
+			<label
+				><input type="radio" name="motif" value="corrige" required />
+				Corrigé non autorisé</label
+			>
+			<label
+				><input type="radio" name="motif" value="harcelement" />
+				Harcèlement</label
+			>
+			<label><input type="radio" name="motif" value="spam" /> Spam</label>
+			<label
+				><input type="radio" name="motif" value="hors-sujet" />
+				Hors-sujet</label
+			>
+			<label
+				><input type="radio" name="motif" value="donnees" /> Données
+				personnelles</label
+			>
+		</fieldset>
+
+		<div class="champ">
+			<label class="champ__libelle" for="signal-detail"
+				>Pourquoi ? (facultatif)</label
+			>
+			<textarea
+				class="champ__saisie champ__saisie--zone"
+				id="signal-detail"
+				name="detail"
+				rows="3"
+				placeholder="Aide les modérateurs à comprendre…"></textarea>
+		</div>
+
+		<div class="dialogue__pied">
+			<button class="btn btn--crayon" type="button" data-ferme-dialogue>
+				Annuler
+			</button>
+			<button class="btn btn--rouge" type="submit">
+				Envoyer le signalement
+			</button>
+		</div>
+	</form>
+</dialog>
+{% include "compte.html" %}
+{% endblock content %}

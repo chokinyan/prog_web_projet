@@ -1,0 +1,77 @@
+{% load static %}
+{% comment %}
+Marge des pages d'administration. Attend « nb_a_traiter » (MargeAdminMixin).
+Les modérateurs d'espace n'ont que les signalements.
+{% endcomment %}
+<nav class="marge" id="menu" popover aria-label="Navigation de l'administration">
+	<button class="marge__fermer" type="button" popovertarget="menu" popovertargetaction="hide" aria-label="Fermer le menu">
+		<svg class="icon icon--22" aria-hidden="true">
+			<use href="{% static 'assets/css/icons.svg' %}#x"></use>
+		</svg>
+	</button>
+	<a class="marge__logo" href="{% url 'moderation:signalements' %}">
+		<span class="marge__nom">Agora</span>
+		<span class="marge__sous-titre">salle des profs ✎</span>
+	</a>
+
+	{% if user.est_admin %}
+		<a class="nav-item" href="{% url 'moderation:tableau_de_bord' %}" {% if request.resolver_match.url_name == "tableau_de_bord" %}aria-current="page"{% endif %}>
+			<svg class="icon" aria-hidden="true">
+				<use href="{% static 'assets/css/icons.svg' %}#chart"></use>
+			</svg>
+			<span class="nav-item__label">Tableau de bord</span>
+		</a>
+		<a class="nav-item" href="{% url 'moderation:utilisateurs' %}" {% if request.resolver_match.url_name == "utilisateurs" %}aria-current="page"{% endif %}>
+			<svg class="icon" aria-hidden="true">
+				<use href="{% static 'assets/css/icons.svg' %}#users"></use>
+			</svg>
+			<span class="nav-item__label">Utilisateurs</span>
+		</a>
+	{% endif %}
+
+	<p class="marge__rubrique">Modération</p>
+	<a class="nav-item" href="{% url 'moderation:signalements' %}" {% if request.resolver_match.url_name == "signalements" %}aria-current="page"{% endif %}>
+			<svg class="icon" aria-hidden="true">
+				<use href="{% static 'assets/css/icons.svg' %}#flag"></use>
+			</svg>
+			<span class="nav-item__label">Signalements</span>
+			{% if nb_a_traiter %}<span class="nav-item__compteur">{{ nb_a_traiter }}</span>{% endif %}
+		</a>
+
+	{# Écrans de l'administration de Django. #}
+	{% if user.is_staff %}
+		<p class="marge__rubrique">Django</p>
+		<a class="nav-item" href="{% url 'admin:comptes_utilisateur_changelist' %}">
+			<svg class="icon" aria-hidden="true">
+				<use href="{% static 'assets/css/icons.svg' %}#users"></use>
+			</svg>
+			<span class="nav-item__label">Comptes</span>
+		</a>
+		<a class="nav-item" href="{% url 'admin:forum_espace_changelist' %}">
+			<svg class="icon" aria-hidden="true">
+				<use href="{% static 'assets/css/icons.svg' %}#layers"></use>
+			</svg>
+			<span class="nav-item__label">Espaces</span>
+		</a>
+		<a class="nav-item" href="{% url 'admin:moderation_entreeaudit_changelist' %}">
+			<svg class="icon" aria-hidden="true">
+				<use href="{% static 'assets/css/icons.svg' %}#shield"></use>
+			</svg>
+			<span class="nav-item__label">Journal d'audit</span>
+		</a>
+	{% endif %}
+
+	<a class="btn btn--lien marge__retour" href="{% url 'forum:fil' %}">
+		<svg aria-hidden="true">
+			<use href="{% static 'assets/css/icons.svg' %}#arrow-left"></use>
+		</svg>
+		Retour au forum
+	</a>
+	<div class="marge__moi">
+		<span class="avatar avatar--m" aria-hidden="true">{{ user.initiales }}</span>
+		<div>
+			<p class="marge__moi-nom">{{ user }}</p>
+			<p class="marge__moi-role">{% if user.est_admin %}administrateur{% else %}modération{% endif %}</p>
+		</div>
+	</div>
+</nav>

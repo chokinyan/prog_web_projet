@@ -1,5 +1,7 @@
 {% extends "head.html" %} {% load static %} {% block title %}Connexion · Agora
-{% endblock title %} {% block content %}
+{% endblock title %} {# Cette page écrit ses messages dans le formulaire. #}
+{% block annonces %}{% endblock %}
+{% block content %}
 <a class="evitement" href="#formulaire">Aller au formulaire</a>
 
 <main class="entree">
@@ -47,7 +49,7 @@
 			<div class="methodes">
 				<a
 					class="methode methode--avant"
-					href="{% url 'comptes:connexion_mot_de_passe' %}">
+					href="{% url 'comptes:connexion_mot_de_passe' %}{% if request.GET.next %}?next={{ request.GET.next|urlencode }}{% endif %}">
 					<svg class="icon icon--24" aria-hidden="true">
 						<use
 							href="{% static 'assets/css/icons.svg' %}#lock"></use>
@@ -78,8 +80,7 @@
 			<aside class="postit postit--jaune rot" style="--rot: -1.2deg">
 				<p class="postit__titre">Pas encore de compte ?</p>
 				<p class="postit__texte">
-					Inscription sur invitation, ou avec une adresse étudiante
-					validée par un admin.
+					Inscris-toi avec ton adresse étudiante : un admin valide la demande.
 				</p>
 				<a
 					class="btn btn--crayon"

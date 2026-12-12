@@ -1,0 +1,307 @@
+{% extends "head.html" %} {% load static %} {% block title %}{{ espace.nom|default:'Mes espaces' }} · Agora{% endblock title %} {% block content %}
+<a class="evitement" href="#contenu">Aller au contenu</a>
+
+<div class="app">
+	{% include "marge.html" %}
+
+	<div class="app__principal">
+		<!-- ===== Barre du haut (bureau) ===== -->
+		<header class="barre-haut">
+			<form class="recherche" role="search" method="get">
+				{% if filtre != "recents" %}<input type="hidden" name="filtre" value="{{ filtre }}" />{% endif %}
+				{% if cours_choisi %}<input type="hidden" name="cours" value="{{ cours_choisi }}" />{% endif %}
+				<svg class="icon icon--18" aria-hidden="true">
+					<use
+						href="{% static 'assets/css/icons.svg' %}#search"></use>
+				</svg>
+				<label class="sr-only" for="recherche">Rechercher</label>
+				<input
+					id="recherche"
+					type="search"
+					name="q"
+					value="{{ request.GET.q }}"
+					placeholder="Chercher un sujet…" />
+			</form>
+			<div class="barre-haut__actions">
+				<button class="bascule-theme" type="button" data-bascule-theme>
+					☾ nuit
+				</button>
+				<a
+					class="lien-icone"
+					href="{% url 'forum:notifications' %}"
+					aria-label="Notifications ({{ nb_notifications }} non lues)">
+					<svg class="icon icon--22" aria-hidden="true">
+						<use
+							href="{% static 'assets/css/icons.svg' %}#bell"></use>
+					</svg>
+				</a>
+				{% if user.is_authenticated %}
+					<button class="avatar avatar--s" type="button" aria-label="Détails du compte" aria-haspopup="dialog" aria-controls="dialogue-compte" data-ouvre-dialogue="dialogue-compte">{{ user.initiales }}</button>
+				{% else %}
+					<a class="avatar avatar--s" href="{% url 'comptes:connexion' %}" aria-label="Se connecter">?</a>
+				{% endif %}
+			</div>
+		</header>
+
+		<!-- ===== Barre du haut (mobile) ===== -->
+		<header class="barre-mobile">
+			<button
+				class="barre-mobile__bouton"
+				type="button"
+				popovertarget="menu"
+				aria-label="Ouvrir le menu">
+				<svg class="icon icon--22" aria-hidden="true">
+					<use href="{% static 'assets/css/icons.svg' %}#menu"></use>
+				</svg>
+			</button>
+			<a class="barre-mobile__logo" href="{% url 'forum:fil' %}">Agora</a>
+			<div class="barre-mobile__actions">
+				<button
+					class="bascule-theme"
+					type="button"
+					data-bascule-theme
+					aria-label="Changer de thème">
+					☾
+				</button>
+				<a
+					class="lien-icone"
+					href="{% url 'forum:notifications' %}"
+					aria-label="Notifications ({{ nb_notifications }} non lues)">
+					<svg class="icon icon--22" aria-hidden="true">
+						<use
+							href="{% static 'assets/css/icons.svg' %}#bell"></use>
+					</svg>
+				</a>
+				{% if user.is_authenticated %}
+					<button class="avatar avatar--s" type="button" aria-label="Détails du compte" aria-haspopup="dialog" aria-controls="dialogue-compte" data-ouvre-dialogue="dialogue-compte">{{ user.initiales }}</button>
+				{% else %}
+					<a class="avatar avatar--s" href="{% url 'comptes:connexion' %}" aria-label="Se connecter">?</a>
+				{% endif %}
+			</div>
+		</header>
+
+		<!-- ===== Contenu ===== -->
+		<main class="page" id="contenu">
+			<div class="page__colonne">
+				<div class="entete">
+					<div class="entete__titres">
+						<p class="entete__date">{% now "l j F" %}</p>
+						<h1 class="entete__titre">{{ espace.nom|default:"Mes espaces" }}</h1>
+						<p class="entete__sous-titre">
+							{% if espace %}
+								{% with nb=espace.membres.count %}
+									{{ espace.get_visibilite_display }} · {{ nb }} membre{{ nb|pluralize }}
+								{% endwith %}
+							{% else %}
+								tous les sujets que tu peux voir
+							{% endif %}
+						</p>
+					</div>
+					<button
+						class="btn btn--encre"
+						type="button"
+						data-ouvre-dialogue="dialogue-sujet">
+						<svg aria-hidden="true">
+							<use
+								href="{% static 'assets/css/icons.svg' %}#pen"></use>
+						</svg>
+						Écrire un sujet
+					</button>
+				</div>
+
+				<div class="onglets-et-liste">
+					<!-- Onglets : chaque lien recharge le fil filtré par FilView.sujets() -->
+					<nav class="intercalaires" aria-label="Trier les sujets">
+						{% for code, libelle in filtres %}
+							<a
+								class="intercalaire"
+								href="{% querystring filtre=code %}"
+								{% if code == filtre %}aria-current="page"{% endif %}>{{ libelle }}</a>
+						{% endfor %}
+					</nav>
+
+					<div class="liste-sujets">
+						<!-- Raccourci « écrire » : ouvre la même boîte de dialogue -->
+						<div class="ecrire">
+							<span class="avatar avatar--m" aria-hidden="true">{{ user.initiales }}</span>
+							<div class="champ">
+								<label
+									class="champ__libelle"
+									for="ecrire-rapide"
+									>une question pour la promo ?</label
+								>
+								<input
+									class="champ__saisie"
+									id="ecrire-rapide"
+									placeholder="Écris ici, {{ user.first_name }}…"
+									data-ouvre-dialogue="dialogue-sujet"
+									readonly />
+							</div>
+						</div>
+
+						<div data-liste-sujets>
+							{% comment %}
+							« sujets » vient de FilView ; score et nb_reponses sont
+							calculés par Sujet.objects.avec_compteurs().
+							{% endcomment %}
+							{% for sujet in sujets %}
+								<article class="sujet">
+									<div class="sujet__votes">
+										<button
+											class="vote"
+											type="button"
+											data-voter="{% url 'forum:voter' sujet.pk %}"
+											aria-pressed="{{ sujet.a_vote|yesno:'true,false' }}"
+											{% if sujet.auteur_id == user.pk %}disabled title="On ne vote pas pour soi"{% endif %}
+											aria-label="Voter pour ce sujet">
+											<svg class="icon icon--18" aria-hidden="true">
+												<use href="{% static 'assets/css/icons.svg' %}#arrow-up"></use>
+											</svg>
+										</button>
+										<span class="sujet__score" data-score-affiche>{{ sujet.score|default:0 }}</span>
+									</div>
+									<div class="sujet__tags">
+										{% if sujet.cours %}
+											<span class="surligneur surligneur--{{ sujet.cours.couleur }}">{{ sujet.cours.intitule }}</span>
+										{% endif %}
+									</div>
+									<div class="sujet__auteur">
+										{% if sujet.anonyme and not user.est_admin %}
+											<span class="avatar avatar--s" aria-hidden="true">?</span>
+											<span class="sujet__nom">Étudiant anonyme</span>
+										{% else %}
+											<span class="avatar avatar--s" aria-hidden="true">{{ sujet.auteur.initiales }}</span>
+											<span class="sujet__nom">{{ sujet.auteur }}</span>
+										{% endif %}
+										<span class="sujet__date">· il y a {{ sujet.cree_le|timesince }}</span>
+									</div>
+									<div class="sujet__statut">
+										{% if sujet.epingle %}
+											<span class="tampon tampon--bleu">Épinglé</span>
+										{% elif sujet.statut == "resolu" %}
+											<span class="tampon tampon--vert">Résolu</span>
+										{% elif sujet.nb_reponses == 0 %}
+											<span class="tampon tampon--rouge">Sans réponse</span>
+										{% endif %}
+									</div>
+									<h2 class="sujet__titre">
+										<a href="{{ sujet.get_absolute_url }}">{{ sujet.titre }}</a>
+									</h2>
+									<p class="sujet__extrait">{{ sujet.contenu|truncatewords:30 }}</p>
+									<p class="sujet__pied">
+										<svg class="icon icon--16" aria-hidden="true">
+											<use href="{% static 'assets/css/icons.svg' %}#message"></use>
+										</svg>
+										{{ sujet.nb_reponses|default:0 }} réponse{% if sujet.nb_reponses > 1 %}s{% endif %}
+										{# Sur « tous mes espaces », on dit d'où vient le sujet. #}
+										{% if not espace %}· {{ sujet.espace.nom }}{% endif %}
+										{% if sujet.auteur_id == user.pk %}
+											<span class="note">← c'est toi !</span>
+										{% endif %}
+									</p>
+								</article>
+							{% empty %}
+								<p class="liste-vide note">rien par ici… pour l'instant !</p>
+							{% endfor %}
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<!-- ===== Colonne de côté ===== -->
+			<aside class="page__cote" aria-label="À propos de l'espace">
+				<div class="postit postit--jaune rot" style="--rot: 1.2deg">
+					<p class="postit__titre">Règles de la classe</p>
+					<p class="postit__texte">
+						{{ espace.regles|default:"1. On reste sympa. 2. Pas de corrigés avant la date de rendu. 3. Pas de numéros ni d'adresses. 4. Anonyme ≠ impuni."|linebreaksbr }}
+					</p>
+				</div>
+
+				{% if espace %}
+					<ul class="a-propos" role="list">
+						<li><h2 class="bloc-titre">À propos</h2></li>
+						<li>
+							<svg class="icon icon--16" aria-hidden="true">
+								<use href="{% static 'assets/css/icons.svg' %}#lock"></use></svg
+							>{{ espace.get_visibilite_display }}
+						</li>
+						{% if espace.anonymat_autorise %}
+							<li>
+								<svg class="icon icon--16" aria-hidden="true">
+									<use href="{% static 'assets/css/icons.svg' %}#eye-off"></use></svg
+								>Posts anonymes autorisés
+							</li>
+						{% endif %}
+					</ul>
+				{% endif %}
+			</aside>
+		</main>
+
+		<!-- ===== Onglets du bas (mobile) ===== -->
+		{% include "onglets-mobiles.html" with actif="fil" %}
+	</div>
+</div>
+
+<!-- ===== Boîte de dialogue « Écrire un sujet » (élément <dialog> natif) ===== -->
+<!-- data-ouvre-au-chargement : script.js la rouvre si la saisie est refusée -->
+<dialog
+	class="dialogue"
+	id="dialogue-sujet"
+	aria-labelledby="titre-dialogue-sujet"
+	{% if form.errors or request.GET.ecrire %}data-ouvre-au-chargement{% endif %}>
+	<form class="dialogue__corps" method="post">
+		{% csrf_token %}
+		<div class="dialogue__entete">
+			<div>
+				<h2 class="t-title" id="titre-dialogue-sujet">
+					Écrire un sujet
+				</h2>
+			</div>
+			<button
+				class="dialogue__fermer"
+				type="button"
+				data-ferme-dialogue
+				aria-label="Fermer">
+				<svg class="icon icon--22" aria-hidden="true">
+					<use href="{% static 'assets/css/icons.svg' %}#x"></use>
+				</svg>
+			</button>
+		</div>
+
+		{% for erreur in form.non_field_errors %}<p class="formulaire__erreur" role="alert">{{ erreur }}</p>{% endfor %}
+		<div class="champ">
+			<label class="champ__libelle" for="{{ form.espace.id_for_label }}">{{ form.espace.label }}</label>
+			{{ form.espace }}
+			{% for erreur in form.espace.errors %}<p class="formulaire__erreur" role="alert">{{ erreur }}</p>{% endfor %}
+		</div>
+		<div class="champ">
+			<label class="champ__libelle" for="{{ form.cours.id_for_label }}">{{ form.cours.label }}</label>
+			{{ form.cours }}
+			{% for erreur in form.cours.errors %}<p class="formulaire__erreur" role="alert">{{ erreur }}</p>{% endfor %}
+		</div>
+		<div class="champ">
+			<label class="champ__libelle" for="{{ form.titre.id_for_label }}">{{ form.titre.label }}</label>
+			{{ form.titre }}
+			{% for erreur in form.titre.errors %}<p class="formulaire__erreur" role="alert">{{ erreur }}</p>{% endfor %}
+		</div>
+		<div class="champ">
+			<label class="champ__libelle" for="{{ form.contenu.id_for_label }}">{{ form.contenu.label }}</label>
+			{{ form.contenu }}
+			{% for erreur in form.contenu.errors %}<p class="formulaire__erreur" role="alert">{{ erreur }}</p>{% endfor %}
+		</div>
+
+		<div class="dialogue__pied">
+			<label class="interrupteur">
+				{{ form.anonyme }}<span>{{ form.anonyme.label }}</span>
+			</label>
+			<button class="btn btn--crayon" type="button" data-ferme-dialogue>
+				Annuler
+			</button>
+			<button class="btn btn--encre" type="submit">Publier</button>
+		</div>
+		{% for erreur in form.anonyme.errors %}<p class="formulaire__erreur" role="alert">{{ erreur }}</p>{% endfor %}
+	</form>
+</dialog>
+
+{% include "compte.html" %}
+{% endblock content %}

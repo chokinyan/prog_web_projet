@@ -1,0 +1,32 @@
+{% load static %}
+{% comment %}
+Barres du haut des pages d'administration (ordinateur et mobile).
+Variables : titre et note (facultative).
+{% endcomment %}
+<header class="barre-haut">
+	<p class="barre-haut__titre">
+		{{ titre }} {% if note %}<span class="note">{{ note }}</span>{% endif %}
+	</p>
+	<div class="barre-haut__actions">
+		<button class="bascule-theme" type="button" data-bascule-theme>☾ nuit</button>
+		<a class="lien-icone" href="{% url 'forum:notifications' %}" aria-label="Notifications">
+			<svg class="icon icon--22" aria-hidden="true">
+				<use href="{% static 'assets/css/icons.svg' %}#bell"></use>
+			</svg>
+		</a>
+		<span class="avatar avatar--s" aria-hidden="true">{{ user.initiales }}</span>
+	</div>
+</header>
+
+<header class="barre-mobile">
+	<button class="barre-mobile__bouton" type="button" popovertarget="menu" aria-label="Ouvrir le menu">
+		<svg class="icon icon--22" aria-hidden="true">
+			<use href="{% static 'assets/css/icons.svg' %}#menu"></use>
+		</svg>
+	</button>
+	<span class="barre-mobile__titre">{{ titre }}</span>
+	<div class="barre-mobile__actions">
+		<button class="bascule-theme" type="button" data-bascule-theme aria-label="Changer de thème">☾</button>
+		<span class="avatar avatar--s" aria-hidden="true">{{ user.initiales }}</span>
+	</div>
+</header>

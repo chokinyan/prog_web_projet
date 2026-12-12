@@ -2,6 +2,9 @@
 
 [← 4 · Forum et API](04-forum-et-api.md) · [Sommaire](README.md) · Suivant : [6 · Qualité, déploiement, rendu →](06-qualite-deploiement-rendu.md)
 
+> **État au 10/12** · **fait** : modèles et vue de signalement. **Reste** : tout le reste, voir la [fiche de tâches](../a_faire/2-moderation-admin.md).
+> Détail : [AVANCEMENT.md](../AVANCEMENT.md).
+
 Pages concernées : dialogue « Signaler » de `sujet.html`,
 `admin-tableau-de-bord.html`, `admin-utilisateurs.html`,
 `admin-signalements.html`. C'est la **« fonction de modération »** et la

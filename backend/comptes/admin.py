@@ -6,6 +6,7 @@ from .models import Campus, DomaineMail, Etablissement, Invitation, Utilisateur
 
 @admin.register(Utilisateur)
 class UtilisateurAdmin(UserAdmin):
+    """Écran des comptes de /admin/, adapté à la connexion par e-mail."""
     ordering = ('email',)
     list_display = ('email', 'pseudo', 'genre', 'role_global', 'statut', 'is_active')
     list_filter = ('genre', 'role_global', 'statut', 'is_active')
@@ -21,10 +22,16 @@ class UtilisateurAdmin(UserAdmin):
     add_fieldsets = (
         (None, {
             'classes': ('wide',),
-            'fields': ('email', 'password1', 'password2'),
+            'fields': ('email', 'first_name', 'last_name', 'statut',
+                       'password1', 'password2'),
         }),
     )
     search_fields = ('email', 'pseudo', 'first_name', 'last_name')
+
+    def get_changeform_initial_data(self, request):
+        """Un compte créé par un admin est « actif » : il peut se connecter."""
+        return {'statut': Utilisateur.Statut.ACTIF,
+                **super().get_changeform_initial_data(request)}
 
 
 admin.site.register([Etablissement, DomaineMail, Campus, Invitation])

@@ -12,5 +12,7 @@
 	</head>
 	<body>
 		{% block content %}{% endblock %}
+		{# Messages du serveur, affichés par script.js : ici pour qu'aucune page ne les oublie. #}
+		{% block annonces %}{% for message in messages %}<p data-annonce hidden>{{ message }}</p>{% endfor %}{% endblock %}
 	</body>
 </html>
